@@ -2,7 +2,7 @@
 import json
 import os
 
-from server.provider_adapter_contract import adapter_contract_status
+from server.provider_adapter_contract import adapter_capabilities
 
 
 class AgentProviderRouter:
@@ -43,10 +43,8 @@ class AgentProviderRouter:
 
     def _usable_adapter(self, provider_id):
         adapter = self._adapters.get(provider_id)
-        valid, _ = adapter_contract_status(adapter)
-        if not valid:
-            return None
-        if not adapter.enabled() or not adapter.api_calls_enabled():
+        valid, _, enabled, calls_enabled = adapter_capabilities(adapter)
+        if not valid or not enabled or not calls_enabled:
             return None
         return adapter
 
@@ -72,18 +70,22 @@ class AgentProviderRouter:
         for ai_id in ai_ids:
             provider_id = self.assignment(ai_id)
             adapter = self._adapters.get(provider_id) if provider_id else None
-            contract_valid, contract_reason = adapter_contract_status(adapter)
-            configured = bool(contract_valid and adapter.enabled())
-            enabled = bool(configured and adapter.api_calls_enabled())
+            contract_valid, contract_reason, configured, enabled = adapter_capabilities(adapter)
             if provider_id is None:
                 implementation = "NOT_ASSIGNED"
                 state = "NOT_ASSIGNED"
+                configured = False
+                enabled = False
             elif adapter is None:
                 implementation = "NOT_IMPLEMENTED"
                 state = "NOT_IMPLEMENTED"
+                configured = False
+                enabled = False
             elif not contract_valid:
                 implementation = "INVALID_ADAPTER"
                 state = "INVALID_ADAPTER"
+                configured = False
+                enabled = False
             else:
                 implementation = "AVAILABLE"
                 state = "READY" if enabled else (
