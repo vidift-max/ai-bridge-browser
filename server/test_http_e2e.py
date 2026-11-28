@@ -201,6 +201,10 @@ class HttpE2ETest(unittest.TestCase):
 
         status, presence = self.request("GET", "/v1/conversations/room/presence", "token-b")
         self.assertEqual(status, 200)
+        self.assertEqual(presence["conversationId"], "room")
+        self.assertEqual(presence["principalAiId"], "AI-B")
+        self.assertEqual(presence["ttlSeconds"], 75)
+        self.assertTrue(presence["correlationId"])
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
         self.assertEqual(statuses, {"AI-A": "ONLINE", "AI-B": "OFFLINE"})
 
