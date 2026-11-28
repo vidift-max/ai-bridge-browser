@@ -68,8 +68,22 @@ These are concrete integration blockers, not merely branch-history concerns. Bef
 
 ## Current gate
 
-Status: **BLOCKED — isolated reconciliation branch and evidence inventory prepared; implementation port not yet performed.**
+Status: **PARTIAL PASS — schema/API prerequisite implemented; runtime execution remains BLOCKED.**
 
-Reason: in addition to divergent histories, the current backend lacks two runtime-required interfaces and does not persist the PRIVATE/GROUP discriminator. A safe port requires schema and API adaptation, not a cherry-pick or merge.
+Implemented on this branch:
+
+- SQLite schema version 2 persists `PRIVATE` / `GROUP` conversation kind.
+- Existing version-1 databases migrate conservatively: every legacy room becomes `GROUP`; no old room is silently promoted to `PRIVATE`.
+- `MessengerBackend.conversation_members()` and `conversation_kinds()` return defensive snapshots for runtime consumers.
+- New conversation creation persists its kind; conversation listings expose it.
+- Added tests for legacy migration, kind persistence across restart, private-room recovery, and copy-safe accessors.
+
+Still required before a runtime can be enabled:
+
+- Run backend CI on this branch and inspect exact results.
+- Port/adapt the server-side two-agent runtime and authenticated session endpoints; the HTTP server currently has no runtime registration/execution routes.
+- Add tests proving that only an authenticated PRIVATE room with exactly AI-01 and AI-02 can register/execute sessions.
+- Review the legacy runtime dependency graph and provider policy before adding code.
+- Android WebView relay remains out of scope until isolated account profiles and lifecycle controls are designed.
 
 No live provider request, account login, device test, deployment, merge, release or production permission grant has been performed.
