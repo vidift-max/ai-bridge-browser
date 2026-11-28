@@ -59,3 +59,13 @@ No live provider request, account login, device test, deployment, merge, release
 - Attestation verification applies the same response and statement-size bounds before hashing/signature comparison.
 - Runtime composition rejects provider-map assignments for AI identities that are not present in the authenticated backend identity set.
 - No provider credentials, network calls, browser cookies/passwords, account login, Android activation, deployment, merge, or production grant were added.
+
+
+## Latest 10-round idempotency hardening
+
+- Successful provider turns are now idempotent by (authenticated principal, requestId).
+- A repeated request with the same validated payload returns the cached provider result instead of invoking the provider a second time.
+- Reusing an already-completed request ID with a different payload is rejected with request_id_reused.
+- Cached results are returned as defensive copies so callers cannot mutate the server-side replay cache.
+- The HTTP two-agent integration test now proves duplicate turns produce the same response and only one fake-provider invocation.
+- This closes the provider-call/message-persistence retry gap without adding a real provider or external credentials.
