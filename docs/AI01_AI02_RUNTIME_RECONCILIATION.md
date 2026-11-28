@@ -49,3 +49,13 @@ The fake-adapter integration tests exercise two isolated AI identities and HTTP 
 4. Perform real-provider and physical-device verification only with explicit authorization.
 
 No live provider request, account login, device test, deployment, merge, release, or production permission grant has been performed.
+
+
+## Latest provider-host lifecycle hardening
+
+- Provider request IDs now have an explicit in-flight state separate from completed replay state.
+- A failed provider execution releases the request ID so a durable-client retry can use the same stable request ID; a successful execution remains replay-protected.
+- Provider response metadata is bounded (providerId 128 chars, model 256 chars) before attestation.
+- Attestation verification applies the same response and statement-size bounds before hashing/signature comparison.
+- Runtime composition rejects provider-map assignments for AI identities that are not present in the authenticated backend identity set.
+- No provider credentials, network calls, browser cookies/passwords, account login, Android activation, deployment, merge, or production grant were added.
