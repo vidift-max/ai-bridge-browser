@@ -96,10 +96,10 @@ class TwoAgentRuntimeTests(unittest.TestCase):
         self.assertEqual(self.ai02.calls, [])
 
     def test_expired_session_is_rejected(self):
-        self.runtime.session_registry.register("token-b", "private-01-02")
+        self.expiring_registry.register("token-b", "private-01-02")
         self.clock.now += 61
         with self.assertRaisesRegex(AgentSessionError, "agent_session_not_registered"):
-            self.runtime.session_registry.resolve("private-01-02", "AI-02")
+            self.expiring_registry.resolve("private-01-02", "AI-02")
 
     def test_group_room_cannot_register_provider_session(self):
         with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
