@@ -690,6 +690,12 @@ public final class MessengerActivity extends Activity {
     }
 
     private void createInitialCollectiveRoom() {
+        synchronized (this) {
+            if (remoteConversationSyncInProgress) {
+                Toast.makeText(this, "Aguarde a descoberta das salas já existentes.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
         android.content.SharedPreferences config = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
         String own = config.getString("ai_id", "").trim();
         if (config.getString("base_url", "").trim().isEmpty()) {
