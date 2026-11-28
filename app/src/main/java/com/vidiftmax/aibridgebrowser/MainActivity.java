@@ -127,15 +127,15 @@ public final class MainActivity extends Activity {
     private void buildChrome() {
         LinearLayout root = new LinearLayout(this);
         rootLayout = root;
-        root.setOrientation(LinearLayout.VERTICAL);
+        root.setOrientation(LinearLayout.VERTICAL);\n        root.setBackgroundColor(0xFF0C0D11);
 
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(dp(6), dp(4), dp(6), dp(4));
+        controls.setPadding(dp(8), dp(6), dp(8), dp(6));\n        controls.setBackgroundColor(0xFF1B1C22);
 
         addressBar = new EditText(this);
         addressBar.setSingleLine(true);
-        addressBar.setTextSize(14);
+        addressBar.setTextSize(14);\n        addressBar.setTextColor(0xFFF6F2E9);\n        addressBar.setHintTextColor(0xFFA6A39A);\n        addressBar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFD4B470));
         addressBar.setHint("Endereço HTTPS");
         addressBar.setImeOptions(EditorInfo.IME_ACTION_GO);
         controls.addView(addressBar, new LinearLayout.LayoutParams(0, dp(46), 1));
@@ -174,6 +174,16 @@ public final class MainActivity extends Activity {
         add.setContentDescription("Nova aba");
         controls.addView(add);
         add.setOnClickListener(v -> addTab(HOME_URL, true));
+
+        Button menu = new Button(this);
+        menu.setText("☰");
+        menu.setContentDescription("Abrir menu principal");
+        controls.addView(menu);
+        menu.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("AI Bridge Browser")
+                .setItems(new String[]{"Configurações"}, (dialog, which) ->
+                        startActivity(new android.content.Intent(this, SettingsActivity.class)))
+                .show());
 
         addressBar.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_GO ||
