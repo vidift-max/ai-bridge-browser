@@ -104,3 +104,13 @@ No live provider request, account login, device test, deployment, merge, release
 - This exact-head run includes the session TTL and capacity validation plus the two lifecycle cases: refreshing an existing participant session without consuming another slot, and purging expired sessions before capacity checks.
 - This is automated backend test evidence only. It does not establish real provider connectivity, real AI replies, Android installation/activation, physical-device communication, deployment, or production readiness.
 - PR #252 remains Draft/open/not merged. No deployment, release, provider credential setup, live provider call, account login, or production permission grant was performed.
+
+
+## Follow-up hardening — attestation failure and readiness truthfulness
+
+- Provider turn attestation construction is now guarded: if timestamp/attestation generation fails after the provider responds, the in-flight replay reservation is released and a generic `provider_attestation_failed` (HTTP 500) is returned without exposing internal exception details.
+- Added a retry regression test proving a transient attestation-clock failure does not permanently strand the request ID in the in-flight set; retry can complete and produce a verifiable attestation.
+- Corrected `providerExecutionAvailable`: it is true only when the provider host and conversation host exist and at least one known AI has a `READY` adapter state. Merely constructing runtime host objects no longer reports provider execution as available.
+- Added an HTTP regression test proving configured AI-01/AI-02 assignments with no adapter remain `NOT_IMPLEMENTED` and report `providerExecutionAvailable: false`, while a fake READY adapter reports availability in test-only composition.
+- These changes do not add real provider adapters, credentials, network calls, account logins, Android activation, or physical-device evidence.
+- CI for the resulting exact head is required before treating these fixes as PASS.
