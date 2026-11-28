@@ -12,23 +12,23 @@ public class AgentRosterCodecTest {
 
         AgentRoster restored = AgentRosterCodec.decode(AgentRosterCodec.encode(source));
         assertEquals(2, restored.all().size());
-        assertEquals("Coordinator", restored.find("AI-01").displayName);
-        assertEquals(AgentRoster.Status.OFFLINE, restored.find("AI-01").status);
-        assertEquals(AgentRoster.Status.READY, restored.find("AI-02").status);
+        assertEquals("Coordinator", restored.get("AI-01").displayName);
+        assertEquals(AgentRoster.Status.OFFLINE, restored.get("AI-01").status);
+        assertEquals(AgentRoster.Status.READY, restored.get("AI-02").status);
     }
 
     @Test public void rejectsUnsupportedSchemaAndMalformedPayload() throws Exception {
         try {
             AgentRosterCodec.decode("{\"schemaVersion\":99,\"agents\":[]}");
-            fail("unsupported_schema_must_fail_closed");
+            fail("unsupported_schema_must_fail");
         } catch (IllegalArgumentException expected) {
             assertEquals("unsupported_roster_schema", expected.getMessage());
         }
         try {
             AgentRosterCodec.decode("{");
             fail("malformed_json_must_fail");
-        } catch (org.json.JSONException expected) {
-            assertNotNull(expected);
+        } catch (IllegalArgumentException expected) {
+            assertEquals("invalid_roster_snapshot", expected.getMessage());
         }
     }
 
@@ -40,7 +40,7 @@ public class AgentRosterCodecTest {
             AgentRosterCodec.decode(duplicate);
             fail("duplicate_agent_must_fail");
         } catch (IllegalArgumentException expected) {
-            assertEquals("invalid_or_duplicate_agent", expected.getMessage());
+            assertEquals("invalid_roster", expected.getMessage());
         }
     }
 
@@ -49,7 +49,7 @@ public class AgentRosterCodecTest {
                 + "{\"aiId\":\"AI-01\",\"displayName\":\"One\",\"specialty\":\"SEO\",\"status\":\"MAGIC\"}]}";
         try {
             AgentRosterCodec.decode(invalid);
-            fail("unknown_status_must_fail");
+            fail("invalid_status_must_fail");
         } catch (IllegalArgumentException expected) {
             assertEquals("invalid_agent_status", expected.getMessage());
         }

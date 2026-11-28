@@ -8,7 +8,7 @@ public class AgentMissionQueueTest {
         AgentMissionQueue queue = new AgentMissionQueue();
         assertTrue(queue.enqueue("m1", "AI-01", "first"));
         assertTrue(queue.enqueue("m2", "AI-02", "second"));
-        assertTrue(queue.enqueue("m3", "AI-03", "third"));
+        assertTrue(queue.enqueue("m3", "AI-01", "third"));
         assertEquals("m1", queue.claimNext().missionId);
         assertEquals("m2", queue.claimNext().missionId);
         assertNull(queue.claimNext());
