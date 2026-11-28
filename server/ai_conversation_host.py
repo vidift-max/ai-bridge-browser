@@ -109,7 +109,8 @@ class TwoAgentConversationHost:
         members = self._backend.conversation_members().get(conversation_id, set())
         kinds = self._backend.conversation_kinds()
         if (len(members) != 2 or requester_ai_id not in members
-                or target_ai_id not in members or kinds.get(conversation_id) != "PRIVATE"):
+                or target_ai_id not in members or target_ai_id == requester_ai_id
+                or kinds.get(conversation_id) != "PRIVATE"):
             raise AgentSessionError("private_two_member_room_required", 403)
 
         target_token = self._sessions.resolve(conversation_id, target_ai_id)
