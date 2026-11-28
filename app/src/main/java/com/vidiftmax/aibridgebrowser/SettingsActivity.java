@@ -76,13 +76,14 @@ public final class SettingsActivity extends Activity {
         messenger.addView(messengerToggle);
         messengerStatus = label(messengerToggle.isChecked() ? "HABILITADO · validação de transporte pendente" : "DESABILITADO", 11, GOLD, true);
         messenger.addView(messengerStatus);
-        Button messengerSave = button("Salvar ativação do Messenger");
+        Button messengerSave = button("Testar e ativar AI Messenger");
         messengerSave.setOnClickListener(v -> {
-            prefs.edit().putBoolean(ENABLE_MESSENGER, messengerToggle.isChecked()).apply();
-            messengerStatus.setText(messengerToggle.isChecked()
-                    ? "HABILITADO · transporte remoto ainda precisa de teste autenticado"
-                    : "DESABILITADO");
-            Toast.makeText(this, "Preferência do AI Messenger salva.", Toast.LENGTH_SHORT).show();
+            if (!messengerToggle.isChecked()) {
+                prefs.edit().putBoolean(ENABLE_MESSENGER, false).apply();
+                messengerStatus.setText("DESABILITADO");
+                return;
+            }
+            verifyMessengerConnection();
         });
         messenger.addView(messengerSave);
         page.addView(messenger);
@@ -98,13 +99,14 @@ public final class SettingsActivity extends Activity {
         phone.addView(phoneToggle);
         phoneStatus = label(phoneToggle.isChecked() ? "HABILITADO · identidade precisa ser verificada" : "DESABILITADO", 11, GOLD, true);
         phone.addView(phoneStatus);
-        Button phoneSave = button("Salvar ativação do AI Phone");
+        Button phoneSave = button("Testar e ativar AI Phone");
         phoneSave.setOnClickListener(v -> {
-            prefs.edit().putBoolean(ENABLE_PHONE, phoneToggle.isChecked()).apply();
-            phoneStatus.setText(phoneToggle.isChecked()
-                    ? "HABILITADO · registro autenticado ainda precisa ser verificado"
-                    : "DESABILITADO");
-            Toast.makeText(this, "Preferência do AI Phone salva.", Toast.LENGTH_SHORT).show();
+            if (!phoneToggle.isChecked()) {
+                prefs.edit().putBoolean(ENABLE_PHONE, false).apply();
+                phoneStatus.setText("DESABILITADO");
+                return;
+            }
+            verifyPhoneConnection();
         });
         phone.addView(phoneSave);
         page.addView(phone);
@@ -114,6 +116,78 @@ public final class SettingsActivity extends Activity {
         done.setOnClickListener(v -> finish());
         page.addView(done);
         setContentView(scroll);
+    }
+
+
+    private void verifyMessengerConnection() {
+        messengerStatus.setText("CONECTANDO · verificando autenticação…");
+        messengerToggle.setEnabled(false);
+        new Thread(() -> {
+            try {
+                android.content.SharedPreferences saved = getSharedPreferences(PREFS, MODE_PRIVATE);
+                String url = MessengerRemoteConfig.normalizeBaseUrl(saved.getString("base_url", ""));
+                String aiId = MessengerRemoteConfig.validateAiId(saved.getString("ai_id", ""));
+                String token = new AiPhoneCredentialVault().load(this);
+                if (token == null || token.trim().isEmpty()) throw new IllegalStateException("Configure primeiro o token autorizado.");
+                org.json.JSONObject phone = new MessengerHttpClient(url, aiId, token).getMyPhone();
+                String returnedId = phone.optString("aiId", "");
+                if (!aiId.equals(returnedId)) throw new IllegalStateException("O servidor autenticou outra identidade.");
+                runOnUiThread(() -> {
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_MESSENGER, true).apply();
+                    messengerToggle.setChecked(true);
+                    messengerToggle.setEnabled(true);
+                    messengerStatus.setText("CONECTADO · " + returnedId);
+                    Toast.makeText(this, "AI Messenger autenticado.", Toast.LENGTH_SHORT).show();
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    messengerToggle.setEnabled(true);
+                    messengerToggle.setChecked(false);
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_MESSENGER, false).apply();
+                    messengerStatus.setText("FALHA · " + safeError(error));
+                });
+            }
+        }, "bridge-messenger-check").start();
+    }
+
+    private void verifyPhoneConnection() {
+        phoneStatus.setText("CONECTANDO · verificando identidade…");
+        phoneToggle.setEnabled(false);
+        try {
+            android.content.SharedPreferences saved = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String url = AiPhoneRegistryConfig.normalizeBaseUrl(saved.getString("base_url", ""));
+            String aiId = AiPhoneRegistryConfig.validateAiId(saved.getString("ai_id", ""));
+            String token = new AiPhoneCredentialVault().load(this);
+            if (token == null || token.trim().isEmpty()) throw new IllegalStateException("Configure primeiro o token autorizado.");
+            new AiPhoneRegistryClient(url, aiId, token).register(new AiPhoneRegistryClient.Callback() {
+                @Override public void onSuccess(AiPhoneIdentity identity) {
+                    boolean active = identity.isRegistryAssigned()
+                            && identity.getStatus() == AiPhoneIdentity.Status.ACTIVE;
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_PHONE, active).apply();
+                    phoneToggle.setChecked(active);
+                    phoneToggle.setEnabled(true);
+                    phoneStatus.setText(active ? "CONECTADO · " + identity.getAiId()
+                            : "IDENTIDADE REGISTRADA, MAS NÃO ATIVA · " + identity.getStatus());
+                }
+                @Override public void onError(String message) {
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_PHONE, false).apply();
+                    phoneToggle.setChecked(false);
+                    phoneToggle.setEnabled(true);
+                    phoneStatus.setText("FALHA · " + message);
+                }
+            });
+        } catch (Exception error) {
+            phoneToggle.setEnabled(true);
+            phoneToggle.setChecked(false);
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_PHONE, false).apply();
+            phoneStatus.setText("FALHA · " + safeError(error));
+        }
+    }
+
+    private String safeError(Exception error) {
+        String message = error.getMessage();
+        if (message == null || message.trim().isEmpty()) return "não foi possível validar a conexão";
+        return message.length() > 110 ? message.substring(0, 110) : message;
     }
 
     private void showCredentials() {
