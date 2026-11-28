@@ -711,7 +711,12 @@ public final class MessengerActivity extends Activity {
         String conversationId = "collective-ai01-ai02-" + UUID.randomUUID();
         new Thread(() -> {
             try {
-                JSONObject created = remoteClient().createConversation(conversationId, members, "PRIVATE");
+                MessengerHttpClient client = remoteClient();
+                String authenticatedAiId = client.getAuthenticatedAiId();
+                if (!own.equals(authenticatedAiId))
+                    throw new SecurityException("configured_ai_id_does_not_match_authenticated_principal");
+                BridgeSessionStore.authenticated(this, authenticatedAiId);
+                JSONObject created = client.createConversation(conversationId, members, "PRIVATE");
                 runOnUiThread(() -> {
                     try {
                         JSONObject item = new JSONObject();
