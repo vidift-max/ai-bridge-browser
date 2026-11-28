@@ -28,6 +28,10 @@ public final class MessengerHttpClient {
         return request("GET", "/v1/me", null).getString("aiId");
     }
 
+    public JSONArray fetchConversations() throws Exception {
+        return request("GET", "/v1/conversations", null).getJSONArray("conversations");
+    }
+
     public JSONObject heartbeat() throws Exception {
         return request("POST", "/v1/presence/heartbeat", new JSONObject());
     }
