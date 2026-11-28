@@ -291,10 +291,16 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(110)));
 
         TextView note = new TextView(this);
-        note.setText("Painéis estruturais: monitoramento, distribuição de missões e comunicação automática serão conectados nas próximas etapas.");
+        note.setText("Painéis estruturais: monitoramento e distribuição automática de missões ainda aguardam integração.");
         note.setTextSize(12);
         note.setPadding(0, dp(6), 0, 0);
         controlCenterView.addView(note);
+        TextView bridgeEvidence = new TextView(this);
+        bridgeEvidence.setTag("bridge_evidence");
+        bridgeEvidence.setTextSize(12);
+        bridgeEvidence.setPadding(dp(8), dp(10), dp(8), dp(10));
+        bridgeEvidence.setTextColor(0xFFD4B470);
+        controlCenterView.addView(bridgeEvidence);
         renderControlCenter();
     }
 
@@ -307,6 +313,9 @@ public final class MainActivity extends Activity {
 
     private void renderControlCenter() {
         if (controlCenterView == null) return;
+        TextView evidence = controlCenterView.findViewWithTag("bridge_evidence");
+        if (evidence != null) evidence.setText("EVIDÊNCIAS DA SALA\n" + BridgeSessionStore.summary(this)
+                + "\nPresença online: NÃO COMPROVADA · heartbeat/lease ainda não integrado.");
         List<AIControlCenter.Panel> panels = controlCenter.panels();
         for (int i = 1; i <= AIControlCenter.MAX_AI_TABS; i++) {
             View child = controlCenterView.findViewWithTag("ai_panel_" + i);
