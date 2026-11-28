@@ -29,17 +29,28 @@ public final class MessengerHttpClient {
     }
 
     public JSONArray fetchConversations() throws Exception {
-        return request("GET", "/v1/conversations", null).getJSONArray("conversations");
+        JSONObject response = request("GET", "/v1/conversations", null);
+        requireAuthenticatedIdentity(response.optString("principalAiId", ""));
+        return response.getJSONArray("conversations");
     }
 
     public JSONObject heartbeat() throws Exception {
-        return request("POST", "/v1/presence/heartbeat", new JSONObject());
+        JSONObject response = request("POST", "/v1/presence/heartbeat", new JSONObject());
+        requireAuthenticatedIdentity(response.optString("aiId", ""));
+        return response;
     }
 
     public JSONObject fetchConversationPresence(String conversationId) throws Exception {
         if (conversationId == null || conversationId.trim().isEmpty() || conversationId.length() > 200)
             throw new IllegalArgumentException("invalid_conversation_id");
-        return request("GET", "/v1/conversations/" + encodePath(conversationId) + "/presence", null);
+        JSONObject response = request("GET", "/v1/conversations/" + encodePath(conversationId) + "/presence", null);
+        requireAuthenticatedIdentity(response.optString("principalAiId", ""));
+        return response;
+    }
+
+    private void requireAuthenticatedIdentity(String authenticatedAiId) {
+        if (!aiId.equals(authenticatedAiId))
+            throw new SecurityException("configured_ai_id_does_not_match_authenticated_principal");
     }
 
     public JSONObject createConversation(String conversationId, JSONArray memberAiIds, String kind) throws Exception {
