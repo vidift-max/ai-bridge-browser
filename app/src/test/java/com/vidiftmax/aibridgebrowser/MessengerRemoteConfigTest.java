@@ -9,6 +9,13 @@ import org.json.JSONObject;
 import java.util.Set;
 
 public class MessengerRemoteConfigTest {
+    @Test public void authenticatedPrincipalMustMatchConfiguredAiId() {
+        assertTrue(MessengerHttpClient.authenticatedPrincipalMatches("AI-01", "AI-01"));
+        assertFalse(MessengerHttpClient.authenticatedPrincipalMatches("AI-01", "AI-02"));
+        assertFalse(MessengerHttpClient.authenticatedPrincipalMatches("AI-01", ""));
+        assertFalse(MessengerHttpClient.authenticatedPrincipalMatches("", "AI-01"));
+    }
+
     @Test public void acceptsHttpsAndRemovesTrailingSlash() {
         assertEquals("https://messenger.example", MessengerRemoteConfig.normalizeBaseUrl("https://messenger.example///"));
     }
