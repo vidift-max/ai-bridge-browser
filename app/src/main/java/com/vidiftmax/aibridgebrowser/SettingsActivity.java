@@ -136,7 +136,7 @@ public final class SettingsActivity extends Activity {
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_MESSENGER, true).apply();
                     messengerToggle.setChecked(true);
                     messengerToggle.setEnabled(true);
-                    messengerStatus.setText("CONECTADO · " + returnedId);
+                    messengerStatus.setText("AUTENTICADO · " + returnedId);
                     Toast.makeText(this, "AI Messenger autenticado.", Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception error) {
