@@ -134,6 +134,25 @@ class RuntimeConfigTest(unittest.TestCase):
                 else:
                     os.environ[key] = value
 
+    def test_provider_host_key_hex_is_optional_but_strict(self):
+        old = os.environ.get("AI_PROVIDER_HOST_HMAC_KEY_HEX")
+        try:
+            os.environ.pop("AI_PROVIDER_HOST_HMAC_KEY_HEX", None)
+            self.assertEqual(RuntimeConfig.provider_host_key_hex(), "")
+            os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = "ab" * 32
+            self.assertEqual(RuntimeConfig.provider_host_key_hex(), "ab" * 32)
+            os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = "bad"
+            with self.assertRaisesRegex(RuntimeError, "AI_PROVIDER_HOST_HMAC_KEY_HEX"):
+                RuntimeConfig.provider_host_key_hex()
+            os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = "gg" * 32
+            with self.assertRaisesRegex(RuntimeError, "AI_PROVIDER_HOST_HMAC_KEY_HEX"):
+                RuntimeConfig.provider_host_key_hex()
+        finally:
+            if old is None:
+                os.environ.pop("AI_PROVIDER_HOST_HMAC_KEY_HEX", None)
+            else:
+                os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = old
+
 if __name__ == "__main__":
     unittest.main()
 
