@@ -226,6 +226,12 @@ class TwoAgentRuntimeTests(unittest.TestCase):
                 self.backend, self.tokens, self.adapters, host_key_hex="bad",
                 assignments={"AI-01": "openai", "AI-02": "anthropic"})
 
+    def test_unknown_provider_assignment_identity_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "MESSENGER_AI_PROVIDER_MAP"):
+            build_two_agent_runtime(
+                self.backend, self.tokens, self.adapters, host_key_hex="",
+                assignments={"AI-03": "openai"})
+
 
 if __name__ == "__main__":
     unittest.main()
