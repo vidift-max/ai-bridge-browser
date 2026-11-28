@@ -93,6 +93,26 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
                 raise RuntimeError("temporary provider failure")
             return {"text": "retry ok", "providerId": "local-test", "model": "fake-v1"}
 
+    def test_provider_exception_does_not_leak_internal_message(self):
+        def provider(_prompt):
+            raise RuntimeError("SECRET_PROVIDER_INTERNAL_DETAILS")
+
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: provider,
+            attestation_key=b"e" * 32,
+        )
+        with self.assertRaisesRegex(ProviderHostError, "provider_execution_failed") as error:
+            host.execute("token", self.request)
+        self.assertNotIn("SECRET_PROVIDER_INTERNAL_DETAILS", str(error.exception))
+
+    def test_invalid_request_id_characters_are_rejected_before_provider(self):
+        request = dict(self.request, requestId="bad id")
+        with self.assertRaisesRegex(ProviderHostError, "invalid_request_id"):
+            self.host.execute("good-token", request)
+        self.assertEqual(self.calls, [])
+
         host = AuthenticatedProviderHost(
             authenticate=lambda _token: "AI-ALPHA",
             authorize_agent=lambda *_args: True,
