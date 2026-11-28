@@ -49,6 +49,7 @@ public final class MessengerActivity extends Activity {
     private final Handler presenceHandler = new Handler(Looper.getMainLooper());
     private boolean presenceLoopActive = false;
     private boolean remoteSyncInProgress = false;
+    private boolean presencePollInProgress = false;
     private static final long PRESENCE_INTERVAL_MS = 25_000L;
     private final Runnable presenceLoop = new Runnable() {
         @Override public void run() {
@@ -592,6 +593,10 @@ public final class MessengerActivity extends Activity {
             return;
         }
         final String cid = selectedConversationId;
+        synchronized (this) {
+            if (presencePollInProgress) return;
+            presencePollInProgress = true;
+        }
         new Thread(() -> {
             try {
                 MessengerHttpClient client = remoteClient();
@@ -623,6 +628,8 @@ public final class MessengerActivity extends Activity {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed())
                         presenceStatus.setText("PRESENÇA INDISPONÍVEL · " + remoteError(error));
                 });
+            } finally {
+                synchronized (this) { presencePollInProgress = false; }
             }
         }).start();
     }
