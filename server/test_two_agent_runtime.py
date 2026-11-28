@@ -121,6 +121,12 @@ class TwoAgentRuntimeTests(unittest.TestCase):
             })
         self.assertEqual(self.ai02.calls, [])
 
+    def test_session_registry_rejects_invalid_ttl_types_and_bounds(self):
+        from server.ai_conversation_host import AgentSessionRegistry
+        for value in (True, 60.0, "60", 59, 86401):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "invalid_session_ttl"):
+                    AgentSessionRegistry(self.backend, ttl_seconds=value)
     def test_session_registry_rejects_invalid_capacity_values(self):
         from server.ai_conversation_host import AgentSessionRegistry
         for value in (True, 1.5, "10", 0, -1):
