@@ -55,10 +55,21 @@ PR #247 contains `AgentCoordinator.java`, `AgentToolDispatcher.java`, Tool Hub s
 6. Add CI for the new branch, then collect exact commit and run evidence.
 7. Only then open a Draft PR targeting the current stack head.
 
+## Additional compatibility findings
+
+The current #251 backend is not yet a drop-in runtime backend:
+
+- Current `MessengerBackend` exposes `authenticate`, but does not expose the `conversation_members()` and `conversation_kinds()` methods required by the old `AgentSessionRegistry` and `TwoAgentConversationHost`.
+- Current SQLite conversation persistence stores only `conversation_id` and member IDs. The old runtime requires the conversation kind to be available and to remain `PRIVATE` after restart. The current store therefore cannot safely establish that invariant from persisted data.
+- The current HTTP server uses `HTTPServer`; the old runtime's HTTP integration was written against a different server composition. Endpoint registration and lifecycle must be ported explicitly.
+- The old Android bridge imports `ChatGPTDomBridge` and uses separate WebViews. It is not connected to the current Messenger activity or current settings/session lifecycle. Porting it without an explicit profile/session design could mix accounts.
+
+These are concrete integration blockers, not merely branch-history concerns. Before enabling runtime sessions, add a schema migration that persists conversation kind, compatibility tests for old databases, and authenticated backend accessors that return immutable/copy-safe membership and kind snapshots. Then add HTTP tests proving only PRIVATE rooms with exactly AI-01 and AI-02 can register and execute sessions.
+
 ## Current gate
 
-Status: **BLOCKED — inventory and isolated branch prepared; implementation port not yet performed.**
+Status: **BLOCKED — isolated reconciliation branch and evidence inventory prepared; implementation port not yet performed.**
 
-Reason: the old runtime and Android bridge have missing dependencies and divergent histories. A safe port requires dependency-by-dependency adaptation, not a cherry-pick or merge.
+Reason: in addition to divergent histories, the current backend lacks two runtime-required interfaces and does not persist the PRIVATE/GROUP discriminator. A safe port requires schema and API adaptation, not a cherry-pick or merge.
 
 No live provider request, account login, device test, deployment, merge, release or production permission grant has been performed.
