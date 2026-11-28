@@ -127,15 +127,20 @@ public final class MainActivity extends Activity {
     private void buildChrome() {
         LinearLayout root = new LinearLayout(this);
         rootLayout = root;
-        root.setOrientation(LinearLayout.VERTICAL);\n        root.setBackgroundColor(0xFF0C0D11);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF0C0D11);
 
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(dp(8), dp(6), dp(8), dp(6));\n        controls.setBackgroundColor(0xFF1B1C22);
+        controls.setPadding(dp(8), dp(6), dp(8), dp(6));
+        controls.setBackgroundColor(0xFF1B1C22);
 
         addressBar = new EditText(this);
         addressBar.setSingleLine(true);
-        addressBar.setTextSize(14);\n        addressBar.setTextColor(0xFFF6F2E9);\n        addressBar.setHintTextColor(0xFFA6A39A);\n        addressBar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFD4B470));
+        addressBar.setTextSize(14);
+        addressBar.setTextColor(0xFFF6F2E9);
+        addressBar.setHintTextColor(0xFFA6A39A);
+        addressBar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFD4B470));
         addressBar.setHint("Endereço HTTPS");
         addressBar.setImeOptions(EditorInfo.IME_ACTION_GO);
         controls.addView(addressBar, new LinearLayout.LayoutParams(0, dp(46), 1));
@@ -308,9 +313,11 @@ public final class MainActivity extends Activity {
                 AIControlCenter.Panel panel = panels.get(i - 1);
                 Tab boundTab = findTab(panel.tabId, panel.profileId);
                 String tabTitle = boundTab == null ? "aba indisponível" : boundTab.title;
-                row.setText("IA " + i + " · " + panel.aiId + "\nResposta: " +
+                row.setText("IA " + i + " · " + panel.aiId + "
+Resposta: " +
                         panel.responseState + " · Contexto: " + panel.contextState +
-                        "\n" + tabTitle + " · toque para abrir");
+                        "
+" + tabTitle + " · toque para abrir");
                 row.setContentDescription("Painel " + panel.aiId + ", estado " +
                         panel.responseState + ". Toque para abrir a aba vinculada.");
                 row.setOnClickListener(v -> {
