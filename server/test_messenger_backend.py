@@ -19,6 +19,12 @@ class MessengerBackendTest(unittest.TestCase):
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
         self.assertEqual(statuses, {"AI-A": "ONLINE", "AI-B": "OFFLINE"})
 
+    def test_presence_lease_is_online_at_exact_ttl_boundary(self):
+        self.backend.heartbeat("opaque-a", now=100.0)
+        presence = self.backend.conversation_presence("opaque-b", "room-1", now=175.0)
+        statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
+        self.assertEqual(statuses["AI-A"], "ONLINE")
+
     def test_presence_lease_expires_after_ttl(self):
         self.backend.heartbeat("opaque-a", now=100.0)
         presence = self.backend.conversation_presence("opaque-b", "room-1", now=176.0)
