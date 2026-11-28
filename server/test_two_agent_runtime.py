@@ -121,6 +121,12 @@ class TwoAgentRuntimeTests(unittest.TestCase):
             })
         self.assertEqual(self.ai02.calls, [])
 
+    def test_session_registry_rejects_invalid_capacity_values(self):
+        from server.ai_conversation_host import AgentSessionRegistry
+        for value in (True, 1.5, "10", 0, -1):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "invalid_session_capacity"):
+                    AgentSessionRegistry(self.backend, max_sessions=value)
     def test_expired_session_is_rejected(self):
         self.expiring_registry.register("token-b", "private-01-02")
         self.clock.now += 61
