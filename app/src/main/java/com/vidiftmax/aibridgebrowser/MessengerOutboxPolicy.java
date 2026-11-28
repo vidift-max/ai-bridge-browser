@@ -20,6 +20,14 @@ final class MessengerOutboxPolicy {
         return ACCEPTED;
     }
 
+    static boolean canStartOutbox(boolean outboxInProgress, boolean inboxInProgress) {
+        return !outboxInProgress && !inboxInProgress;
+    }
+
+    static boolean canStartInbox(boolean inboxInProgress, boolean outboxInProgress) {
+        return !inboxInProgress && !outboxInProgress;
+    }
+
     static boolean countsAsPendingDelivery(String status) {
         return isRetryable(status) || ACCEPTED.equals(status);
     }
