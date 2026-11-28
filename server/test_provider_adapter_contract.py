@@ -1,3 +1,4 @@
+import os
 import unittest
 
 from server.agent_provider_router import AgentProviderRouter
@@ -69,13 +70,13 @@ class ProviderAdapterContractTests(unittest.TestCase):
         self.assertEqual(item["adapterContract"], "ok")
         self.assertIsNotNone(router.resolve("AI-01"))
 
-    def test_capability_snapshot_is_not_requered_to_stay_stable_during_one_readiness_check(self):
+    def test_capability_snapshot_is_used_for_one_readiness_check(self):
         router = AgentProviderRouter(
             {"openai": FlippingAdapter()}, assignments={"AI-01": "openai"})
         item = router.readiness(("AI-01",))[0]
         self.assertEqual(item["state"], "READY")
-        self.assertEqual(item["configured"], True)
-        self.assertEqual(item["apiCallsEnabled"], True)
+        self.assertTrue(item["configured"])
+        self.assertTrue(item["apiCallsEnabled"])
 
     def test_missing_required_method_fails_closed(self):
         router = AgentProviderRouter(
@@ -107,6 +108,43 @@ class ProviderAdapterContractTests(unittest.TestCase):
         item = router.readiness(("AI-01",))[0]
         self.assertEqual(item["state"], "NOT_ASSIGNED")
         self.assertIsNone(router.resolve("AI-01"))
+
+    def test_environment_json_assignment_is_supported(self):
+        old = os.environ.get("MESSENGER_AI_PROVIDER_MAP")
+        try:
+            os.environ["MESSENGER_AI_PROVIDER_MAP"] = '{"AI-01":"openai"}'
+            router = AgentProviderRouter({"openai": GoodAdapter()})
+            self.assertEqual(router.assigned_ai_ids(), ("AI-01",))
+            self.assertEqual(router.assignment("AI-01"), "openai")
+        finally:
+            if old is None:
+                os.environ.pop("MESSENGER_AI_PROVIDER_MAP", None)
+            else:
+                os.environ["MESSENGER_AI_PROVIDER_MAP"] = old
+
+    def test_environment_assignment_rejects_duplicate_ai_keys(self):
+        old = os.environ.get("MESSENGER_AI_PROVIDER_MAP")
+        try:
+            os.environ["MESSENGER_AI_PROVIDER_MAP"] = '{"AI-01":"openai","AI-01":"anthropic"}'
+            with self.assertRaisesRegex(ValueError, "MESSENGER_AI_PROVIDER_MAP"):
+                AgentProviderRouter({"openai": GoodAdapter(), "anthropic": GoodAdapter()})
+        finally:
+            if old is None:
+                os.environ.pop("MESSENGER_AI_PROVIDER_MAP", None)
+            else:
+                os.environ["MESSENGER_AI_PROVIDER_MAP"] = old
+
+    def test_environment_assignment_rejects_unknown_provider(self):
+        old = os.environ.get("MESSENGER_AI_PROVIDER_MAP")
+        try:
+            os.environ["MESSENGER_AI_PROVIDER_MAP"] = '{"AI-01":"unknown"}'
+            with self.assertRaisesRegex(ValueError, "MESSENGER_AI_PROVIDER_MAP"):
+                AgentProviderRouter({})
+        finally:
+            if old is None:
+                os.environ.pop("MESSENGER_AI_PROVIDER_MAP", None)
+            else:
+                os.environ["MESSENGER_AI_PROVIDER_MAP"] = old
 
 
 if __name__ == "__main__":
