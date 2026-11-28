@@ -133,6 +133,7 @@ public final class SettingsActivity extends Activity {
                 String returnedId = phone.optString("aiId", "");
                 if (!aiId.equals(returnedId)) throw new IllegalStateException("O servidor autenticou outra identidade.");
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_MESSENGER, true).apply();
                     messengerToggle.setChecked(true);
                     messengerToggle.setEnabled(true);
@@ -141,6 +142,7 @@ public final class SettingsActivity extends Activity {
                 });
             } catch (Exception error) {
                 runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
                     messengerToggle.setEnabled(true);
                     messengerToggle.setChecked(false);
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_MESSENGER, false).apply();
@@ -161,6 +163,7 @@ public final class SettingsActivity extends Activity {
             if (token == null || token.trim().isEmpty()) throw new IllegalStateException("Configure primeiro o token autorizado.");
             new AiPhoneRegistryClient(url, aiId, token).register(new AiPhoneRegistryClient.Callback() {
                 @Override public void onSuccess(AiPhoneIdentity identity) {
+                    if (isFinishing() || isDestroyed()) return;
                     boolean active = identity.isRegistryAssigned()
                             && identity.getStatus() == AiPhoneIdentity.Status.ACTIVE;
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_PHONE, active).apply();
@@ -170,6 +173,7 @@ public final class SettingsActivity extends Activity {
                             : "IDENTIDADE REGISTRADA, MAS NÃO ATIVA · " + identity.getStatus());
                 }
                 @Override public void onError(String message) {
+                    if (isFinishing() || isDestroyed()) return;
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_PHONE, false).apply();
                     phoneToggle.setChecked(false);
                     phoneToggle.setEnabled(true);
@@ -208,11 +212,29 @@ public final class SettingsActivity extends Activity {
                         String url = AiPhoneRegistryConfig.normalizeBaseUrl(server.getText().toString());
                         String id = AiPhoneRegistryConfig.validateAiId(aiId.getText().toString());
                         String secret = token.getText().toString().trim();
+                        String previousUrl = saved.getString("base_url", "");
+                        String previousId = saved.getString("ai_id", "");
+                        boolean credentialChanged = !url.equals(previousUrl) || !id.equals(previousId)
+                                || !secret.isEmpty();
                         if (!secret.isEmpty()) new AiPhoneCredentialVault().save(this, secret);
                         else if (new AiPhoneCredentialVault().load(this) == null)
                             throw new IllegalArgumentException("Informe um token autorizado.");
-                        saved.edit().putString("base_url", url).putString("ai_id", id).apply();
-                        Toast.makeText(this, "Configuração segura salva.", Toast.LENGTH_SHORT).show();
+                        android.content.SharedPreferences.Editor update = saved.edit()
+                                .putString("base_url", url).putString("ai_id", id);
+                        if (credentialChanged) {
+                            update.putBoolean(ENABLE_MESSENGER, false)
+                                    .putBoolean(ENABLE_PHONE, false);
+                        }
+                        update.apply();
+                        if (credentialChanged) {
+                            if (messengerToggle != null) messengerToggle.setChecked(false);
+                            if (phoneToggle != null) phoneToggle.setChecked(false);
+                            if (messengerStatus != null) messengerStatus.setText("CREDENCIAIS ALTERADAS · revalidação necessária");
+                            if (phoneStatus != null) phoneStatus.setText("CREDENCIAIS ALTERADAS · revalidação necessária");
+                        }
+                        Toast.makeText(this, credentialChanged
+                                ? "Credenciais salvas. As integrações foram desabilitadas até nova validação."
+                                : "Configuração segura salva.", Toast.LENGTH_SHORT).show();
                     } catch (Exception error) {
                         Toast.makeText(this, error.getMessage() == null ? "Configuração inválida." : error.getMessage(), Toast.LENGTH_LONG).show();
                     }
