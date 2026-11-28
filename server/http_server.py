@@ -98,6 +98,19 @@ class MessengerHandler(BaseHTTPRequestHandler):
             except ValueError:
                 self._json(400,{"error":"invalid_identity"})
             return
+        if len(parts)==5 and parts[1:3]==["v1","conversations"] and parts[4]=="presence":
+            try:
+                identity=self._principal()
+                principal=identity.principal
+                self.backend.assert_authenticated_principal(self._auth(), principal)
+                presence=self.backend.conversation_presence(self._auth(), parts[3])
+                self._audit(identity, "PRESENCE_READ", parts[3],
+                            online_count=str(sum(1 for item in presence["participants"] if item["status"]=="ONLINE")))
+                self._json(200, {**presence, "principalAiId":principal.ai_id,
+                                 "correlationId":identity.correlation_id})
+            except PermissionError as exc:
+                self._json(401 if str(exc)=="authentication_required" else 403,self._permission_error(exc))
+            return
         if len(parts)==4 and parts[1:3]==["v1","phones"]:
             try:
                 identity=self._principal()
@@ -133,6 +146,27 @@ class MessengerHandler(BaseHTTPRequestHandler):
         self._json(404,{"error":"not_found"})
 
     def do_POST(self):
+        if self.path=="/v1/presence/heartbeat":
+            try:
+                identity=self._principal()
+                principal=identity.principal
+                self.backend.assert_authenticated_principal(self._auth(), principal)
+                self.rate_limiter.allow(principal.ai_id)
+                payload=self._read_json()
+                if payload:
+                    self._json(400, {"error":"heartbeat_payload_must_be_empty"})
+                    return
+                result=self.backend.heartbeat(self._auth())
+                self._audit(identity, "PRESENCE_HEARTBEAT", principal.ai_id,
+                            ttl_seconds=str(result["ttlSeconds"]))
+                self._json(200, {**result, "correlationId":identity.correlation_id})
+            except RateLimitExceeded:
+                self._json(429,{"error":"rate_limit_exceeded"})
+            except PermissionError as exc:
+                self._json(401 if str(exc)=="authentication_required" else 403,self._permission_error(exc))
+            except (TypeError,ValueError,json.JSONDecodeError):
+                self._json(400,{"error":"invalid_heartbeat"})
+            return
         if self.path=="/v1/me/phone":
             try:
                 identity=self._principal()
