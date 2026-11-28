@@ -2,6 +2,7 @@ import threading
 import unittest
 
 from server.ai_provider_host import AuthenticatedProviderHost, ProviderHostError
+from server.provider_adapter_contract import ProviderPolicyDisabled
 
 
 class AuthenticatedProviderHostTest(unittest.TestCase):
@@ -28,6 +29,19 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
             "requestId": "req-001",
             "prompt": "Olá, IA.",
         }
+
+    def test_policy_revocation_returns_503_and_releases_request(self):
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: lambda _prompt: (_ for _ in ()).throw(
+                ProviderPolicyDisabled("provider_disabled_by_policy")),
+            attestation_key=b"p" * 32,
+        )
+        with self.assertRaisesRegex(ProviderHostError, "provider_disabled_by_policy") as error:
+            host.execute("token", self.request)
+        self.assertEqual(error.exception.status, 503)
+        self.assertEqual(host._inflight, set())
 
     def test_missing_bearer_is_rejected_before_provider(self):
         with self.assertRaisesRegex(ProviderHostError, "authentication_required") as error:
