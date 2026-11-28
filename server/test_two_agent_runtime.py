@@ -88,16 +88,16 @@ class TwoAgentRuntimeTests(unittest.TestCase):
 
     def test_retry_after_message_store_failure_reuses_provider_result(self):
         self.register_both()
-        original_submit = self.backend.submit
+        original_save = self.backend._store.save_message_with_idempotency
         failures = {"remaining": 1}
 
-        def fail_once(*args, **kwargs):
+        def fail_once(message):
             if failures["remaining"]:
                 failures["remaining"] -= 1
                 raise RuntimeError("simulated_message_store_failure")
-            return original_submit(*args, **kwargs)
+            return original_save(message)
 
-        self.backend.submit = fail_once
+        self.backend._store.save_message_with_idempotency = fail_once
         request = {
             "conversationId": "private-01-02",
             "agentId": "AI-02",
