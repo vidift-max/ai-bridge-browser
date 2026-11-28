@@ -12,6 +12,8 @@ import re
 import threading
 import time
 
+from server.provider_adapter_contract import ProviderPolicyDisabled
+
 
 class ProviderHostError(Exception):
     def __init__(self, code, status=400):
@@ -123,6 +125,10 @@ class AuthenticatedProviderHost:
             with self._lock:
                 self._inflight.discard(replay_key)
             raise
+        except ProviderPolicyDisabled as exc:
+            with self._lock:
+                self._inflight.discard(replay_key)
+            raise ProviderHostError("provider_disabled_by_policy", 503) from exc
         except Exception as exc:
             with self._lock:
                 self._inflight.discard(replay_key)
