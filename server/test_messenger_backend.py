@@ -13,23 +13,23 @@ class MessengerBackendTest(unittest.TestCase):
     def test_authenticated_heartbeat_marks_only_its_identity_online(self):
         result = self.backend.heartbeat("opaque-a", now=100.0)
         self.assertEqual(result["aiId"], "AI-A")
-        self.assertEqual(result["status"], "ONLINE")
+        self.assertEqual(result["status"], "CLIENT_ONLINE")
         self.assertEqual(result["ttlSeconds"], 75)
         presence = self.backend.conversation_presence("opaque-b", "room-1", now=101.0)
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
-        self.assertEqual(statuses, {"AI-A": "ONLINE", "AI-B": "OFFLINE"})
+        self.assertEqual(statuses, {"AI-A": "CLIENT_ONLINE", "AI-B": "CLIENT_OFFLINE"})
 
     def test_presence_lease_is_online_at_exact_ttl_boundary(self):
         self.backend.heartbeat("opaque-a", now=100.0)
         presence = self.backend.conversation_presence("opaque-b", "room-1", now=175.0)
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
-        self.assertEqual(statuses["AI-A"], "ONLINE")
+        self.assertEqual(statuses["AI-A"], "CLIENT_ONLINE")
 
     def test_presence_lease_expires_after_ttl(self):
         self.backend.heartbeat("opaque-a", now=100.0)
         presence = self.backend.conversation_presence("opaque-b", "room-1", now=176.0)
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
-        self.assertEqual(statuses["AI-A"], "OFFLINE")
+        self.assertEqual(statuses["AI-A"], "CLIENT_OFFLINE")
 
     def test_presence_requires_authenticated_conversation_member(self):
         with self.assertRaises(PermissionError):
