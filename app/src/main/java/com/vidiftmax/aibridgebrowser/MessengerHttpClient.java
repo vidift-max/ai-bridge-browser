@@ -77,10 +77,20 @@ public final class MessengerHttpClient {
     }
 
     public JSONObject sendMessage(String conversationId, JSONArray recipients, String bodyText) throws Exception {
+        return sendMessage(conversationId, recipients, bodyText,
+                UUID.randomUUID().toString(), UUID.randomUUID().toString());
+    }
+
+    /** Retry-safe send: callers persist both identifiers before the first network attempt. */
+    public JSONObject sendMessage(String conversationId, JSONArray recipients, String bodyText,
+                                  String messageId, String clientRequestId) throws Exception {
         if (conversationId == null || conversationId.trim().isEmpty() || conversationId.length() > 200)
             throw new IllegalArgumentException("invalid_conversation_id");
         if (bodyText == null || bodyText.trim().isEmpty() || bodyText.length() > 5000)
             throw new IllegalArgumentException("invalid_message_body");
+        if (messageId == null || messageId.trim().isEmpty() || messageId.length() > 200 ||
+                clientRequestId == null || clientRequestId.trim().isEmpty() || clientRequestId.length() > 200)
+            throw new IllegalArgumentException("invalid_message_idempotency_keys");
         if (recipients == null || recipients.length() < 1)
             throw new IllegalArgumentException("message_recipients_required");
         java.util.HashSet<String> uniqueRecipients = new java.util.HashSet<>();
@@ -90,12 +100,12 @@ public final class MessengerHttpClient {
                 throw new IllegalArgumentException("invalid_message_recipient");
         }
         JSONObject body = new JSONObject();
-        body.put("messageId", UUID.randomUUID().toString());
+        body.put("messageId", messageId.trim());
         body.put("conversationId", conversationId);
         body.put("senderAiId", aiId);
         body.put("recipientAiIds", recipients);
         body.put("body", bodyText);
-        body.put("clientRequestId", UUID.randomUUID().toString());
+        body.put("clientRequestId", clientRequestId.trim());
         return request("POST", "/v1/messages", body);
     }
 
