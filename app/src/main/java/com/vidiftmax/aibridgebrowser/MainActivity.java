@@ -313,11 +313,9 @@ public final class MainActivity extends Activity {
                 AIControlCenter.Panel panel = panels.get(i - 1);
                 Tab boundTab = findTab(panel.tabId, panel.profileId);
                 String tabTitle = boundTab == null ? "aba indisponível" : boundTab.title;
-                row.setText("IA " + i + " · " + panel.aiId + "
-Resposta: " +
+                row.setText("IA " + i + " · " + panel.aiId + "\nResposta: " +
                         panel.responseState + " · Contexto: " + panel.contextState +
-                        "
-" + tabTitle + " · toque para abrir");
+                        "\n" + tabTitle + " · toque para abrir");
                 row.setContentDescription("Painel " + panel.aiId + ", estado " +
                         panel.responseState + ". Toque para abrir a aba vinculada.");
                 row.setOnClickListener(v -> {
