@@ -11,7 +11,7 @@ public class AgentRosterTest {
             assertTrue(roster.register(id, "Agent " + i, "Specialty " + i));
         }
         assertEquals(20, roster.all().size());
-        assertEquals(AgentRoster.Status.OFFLINE, roster.find("AI-01").status);
+        assertEquals(AgentRoster.Status.OFFLINE, roster.get("AI-01").status);
         assertFalse(roster.register("AI-21", "Agent 21", "Extra"));
     }
 
@@ -30,11 +30,11 @@ public class AgentRosterTest {
         assertTrue(roster.register("AI-01", "One", "Coordination"));
         assertTrue(roster.register("AI-02", "Two", "Research"));
         assertTrue(roster.setStatus("AI-02", AgentRoster.Status.BUSY));
-        assertEquals(AgentRoster.Status.OFFLINE, roster.find("AI-01").status);
-        assertEquals(AgentRoster.Status.BUSY, roster.find("AI-02").status);
+        assertEquals(AgentRoster.Status.OFFLINE, roster.get("AI-01").status);
+        assertEquals(AgentRoster.Status.BUSY, roster.get("AI-02").status);
         assertFalse(roster.setStatus("AI-03", AgentRoster.Status.READY));
         assertTrue(roster.remove("AI-01"));
-        assertNull(roster.find("AI-01"));
+        assertNull(roster.get("AI-01"));
         assertEquals(1, roster.all().size());
     }
 
