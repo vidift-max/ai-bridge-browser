@@ -1122,7 +1122,8 @@ public final class MessengerActivity extends Activity {
                 JSONObject message = messages.optJSONObject(i);
                 if (message == null || !selectedConversationId.equals(message.optString("conversationId"))) continue;
                 String state = message.optString("status", "");
-                if ("QUEUED_ON_SERVER".equals(state) || "ACCEPTED_BY_SERVER".equals(state)) outbox++;
+                if (MessengerOutboxPolicy.countsAsPendingDelivery(state) ||
+                        "ACCEPTED_BY_SERVER".equals(state)) outbox++;
                 if ("RECEIVED_FROM_SERVER".equals(state)) inbox++;
             }
         }
@@ -1158,9 +1159,15 @@ public final class MessengerActivity extends Activity {
             String stamp = time > 0 ? DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                     .format(new Date(time)) : "horário indisponível";
             String localState = item.optString("localState", MessengerLocalState.SAVED_LOCAL);
-            String transportLabel = item.optString("status", "").contains("SERVER") ||
-                    item.optString("status", "").contains("QUEUED") ? "SERVIDOR" : "LOCAL";
+            String messageStatus = item.optString("status", "");
+            String transportLabel;
+            if (MessengerOutboxPolicy.isRetryable(messageStatus)) transportLabel = "FILA LOCAL · REENVIO PENDENTE";
+            else if (messageStatus.contains("SERVER") || messageStatus.contains("QUEUED")) transportLabel = "SERVIDOR";
+            else transportLabel = "LOCAL";
             bubble.addView(text(stamp + " · " + transportLabel + " · " + localState, 11, ACCENT, true));
+            String lastError = item.optString("lastError", "");
+            if (!lastError.isEmpty() && MessengerOutboxPolicy.isRetryable(messageStatus))
+                bubble.addView(text("Última tentativa: " + lastError, 10, MUTED, false));
             if (MessengerLocalState.SAVED_LOCAL.equals(localState)) {
                 Button read = new Button(this);
                 read.setText("Marcar como lida localmente");
