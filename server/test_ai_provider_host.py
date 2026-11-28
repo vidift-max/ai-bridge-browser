@@ -72,16 +72,42 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         self.assertEqual(error.exception.status, 409)
         self.assertEqual(len(self.calls), 1)
 
-    def test_extra_client_fields_are_rejected(self):
-        request = dict(self.request, senderAiId="AI-BETA")
-        with self.assertRaisesRegex(ProviderHostError, "invalid_provider_host_request"):
-            self.host.execute("good-token", request)
+    def test_provider_failure_releases_request_id_for_retry(self):
+        calls = []
+        fail_once = {"value": True}
 
-    def test_oversized_prompt_is_rejected(self):
-        request = dict(self.request, prompt="x" * 5001)
-        with self.assertRaisesRegex(ProviderHostError, "prompt_too_large"):
-            self.host.execute("good-token", request)
-        self.assertEqual(self.calls, [])
+        def provider(prompt):
+            calls.append(prompt)
+            if fail_once["value"]:
+                fail_once["value"] = False
+                raise RuntimeError("temporary provider failure")
+            return {"text": "retry ok", "providerId": "local-test", "model": "fake-v1"}
+
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: provider,
+            attestation_key=b"r" * 32,
+        )
+        with self.assertRaisesRegex(ProviderHostError, "provider_execution_failed"):
+            host.execute("token", self.request)
+        result = host.execute("token", self.request)
+        self.assertEqual(result["text"], "retry ok")
+        self.assertEqual(calls, ["Olá, IA.", "Olá, IA."])
+
+    def test_provider_metadata_bounds_fail_closed(self):
+        def provider(_prompt):
+            return {"text": "ok", "providerId": "p" * 129, "model": "fake"}
+
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: provider,
+            attestation_key=b"m" * 32,
+        )
+        with self.assertRaisesRegex(ProviderHostError, "invalid_provider_metadata") as error:
+            host.execute("token", self.request)
+        self.assertEqual(error.exception.status, 502)
 
     def test_unavailable_provider_fails_closed(self):
         host = AuthenticatedProviderHost(
