@@ -150,7 +150,9 @@ class AiRuntimeHttpTests(unittest.TestCase):
             "POST", "/v1/ai/conversation/turn", "token-a", payload)
         self.assertEqual(status_one, 201)
         self.assertEqual(status_two, 201)
-        self.assertEqual(second, first)
+        self.assertEqual(second["message"], first["message"])
+        self.assertEqual(second["attestation"], first["attestation"])
+        self.assertNotEqual(second["correlationId"], first["correlationId"])
         self.assertEqual(
             self.ai02.calls.count("uma pergunta idempotente"), 1)
 
