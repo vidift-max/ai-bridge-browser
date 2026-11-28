@@ -54,7 +54,7 @@ The fake-adapter integration tests exercise two isolated AI identities and the H
 
 - Recovery/schema compatibility CI: run 46196820943 — SUCCESS, 202 tests.
 - Runtime foundation CI: run 46197009756 — SUCCESS, 221 tests.
-- The newest HTTP integration and self-invocation guard changes are awaiting the latest CI run; do not treat them as validated until that exact head completes successfully.
+- Exact latest head `94e1dd3d1dacb05f5d66df3aa3b88c23c5270654` CI run `46197304265` — SUCCESS; 227 tests passed in 11.542 seconds.
 
 ## Remaining blockers
 
