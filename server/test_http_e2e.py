@@ -188,6 +188,37 @@ class HttpE2ETest(unittest.TestCase):
                 else:
                     os.environ[key] = value
 
+    def test_authenticated_room_presence_heartbeat_and_restart_expiry(self):
+        status, heartbeat = self.request("POST", "/v1/presence/heartbeat", "token-a", {})
+        self.assertEqual(status, 200)
+        self.assertEqual(heartbeat["aiId"], "AI-A")
+        self.assertEqual(heartbeat["status"], "ONLINE")
+        self.assertEqual(heartbeat["ttlSeconds"], 75)
+
+        status, presence = self.request("GET", "/v1/conversations/room/presence", "token-b")
+        self.assertEqual(status, 200)
+        statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
+        self.assertEqual(statuses, {"AI-A": "ONLINE", "AI-B": "OFFLINE"})
+
+        status, forbidden = self.request("GET", "/v1/conversations/unknown-room/presence", "token-a")
+        self.assertEqual(status, 403)
+        self.assertEqual(forbidden["error"], "forbidden")
+
+        status, unauthenticated = self.request("POST", "/v1/presence/heartbeat", "invalid", {})
+        self.assertEqual(status, 401)
+        self.assertEqual(unauthenticated["error"], "authentication_required")
+
+        # Presence is deliberately process-local and must not survive a server restart.
+        self.backend.close()
+        self.store = SQLiteMessengerStore(self.tmp.name)
+        self.backend = MessengerBackend(self.tokens, {"room": {"AI-A", "AI-B"}},
+                                        self.store, authenticator=self.auth)
+        MessengerHandler.backend = self.backend
+        status, after_restart = self.request("GET", "/v1/conversations/room/presence", "token-b")
+        self.assertEqual(status, 200)
+        self.assertEqual({item["aiId"]: item["status"] for item in after_restart["participants"]},
+                         {"AI-A": "OFFLINE", "AI-B": "OFFLINE"})
+
     def test_two_principal_http_flow(self):
         status, sent = self.request("POST", "/v1/messages", "token-a", {
             "messageId": "m-http-1", "conversationId": "room",
