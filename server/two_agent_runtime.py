@@ -26,6 +26,11 @@ def build_two_agent_runtime(backend, tokens, adapters, *, host_key_hex="", assig
     invalid non-empty keys fail startup. Provider adapters remain policy-gated.
     """
     router = AgentProviderRouter(adapters, assignments)
+    known_ai_ids = set(tokens.values())
+    unknown_assignments = set(router.assigned_ai_ids()) - known_ai_ids
+    if unknown_assignments:
+        raise ValueError("invalid_runtime_config:MESSENGER_AI_PROVIDER_MAP")
+
     if not isinstance(host_key_hex, str) or not host_key_hex.strip():
         return TwoAgentRuntime(router=router)
     if (len(host_key_hex) != 64
@@ -43,8 +48,6 @@ def build_two_agent_runtime(backend, tokens, adapters, *, host_key_hex="", assig
         kinds = backend.conversation_kinds()
         return (principal_id == agent_id and len(members) == 2
                 and agent_id in members and kinds.get(conversation_id) == "PRIVATE")
-
-    known_ai_ids = set(tokens.values())
 
     def resolve_agent_provider(agent_id):
         if agent_id not in known_ai_ids:
