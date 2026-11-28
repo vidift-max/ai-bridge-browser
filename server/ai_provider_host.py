@@ -128,25 +128,30 @@ class AuthenticatedProviderHost:
                 self._inflight.discard(replay_key)
             raise ProviderHostError("provider_execution_failed", 502) from exc
 
-        issued_at = int(self._clock())
-        statement = {
-            "conversationId": validated["conversationId"],
-            "agentId": validated["agentId"],
-            "requestId": validated["requestId"],
-            "principal": str(principal),
-            "serverIdentity": self.server_identity,
-            "providerId": result["providerId"],
-            "model": result["model"],
-            "responseSha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-            "issuedAt": issued_at,
-        }
-        signature = hmac.new(self._key, self._canonical(statement),
-                             hashlib.sha256).hexdigest()
-        result = {
-            "text": text,
-            "attestation": {"statement": statement, "signature": signature,
-                            "algorithm": "HMAC-SHA256"},
-        }
+        try:
+            issued_at = int(self._clock())
+            statement = {
+                "conversationId": validated["conversationId"],
+                "agentId": validated["agentId"],
+                "requestId": validated["requestId"],
+                "principal": str(principal),
+                "serverIdentity": self.server_identity,
+                "providerId": result["providerId"],
+                "model": result["model"],
+                "responseSha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                "issuedAt": issued_at,
+            }
+            signature = hmac.new(self._key, self._canonical(statement),
+                                 hashlib.sha256).hexdigest()
+            result = {
+                "text": text,
+                "attestation": {"statement": statement, "signature": signature,
+                                "algorithm": "HMAC-SHA256"},
+            }
+        except Exception as exc:
+            with self._lock:
+                self._inflight.discard(replay_key)
+            raise ProviderHostError("provider_attestation_failed", 500) from exc
         with self._lock:
             self._inflight.discard(replay_key)
             self._seen[replay_key] = {"request": validated, "result": result}
