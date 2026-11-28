@@ -25,10 +25,11 @@ final class AgentToolDispatcher {
         this.coordinator = coordinator;
     }
 
-    boolean bindClient(MessengerHttpClient client) {
+    boolean bindClient(MessengerHttpClient client) throws Exception {
         if (client == null) return false;
         String aiId = client.getAiId();
         if (!AgentRosterPolicy.isProviderSessionAllowedForCurrentMission(aiId)) return false;
+        if (!aiId.equals(client.getAuthenticatedPrincipalAiId())) return false;
         invokers.put(aiId, client::invokeTool);
         return true;
     }
