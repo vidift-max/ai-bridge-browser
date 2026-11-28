@@ -27,9 +27,27 @@ public final class MessengerHttpClient {
         return request("GET", "/v1/me/phone", null).getJSONObject("phone");
     }
 
-    /** Returns only tools explicitly granted to this authenticated AI principal. */
+    /** Verifies the server-derived bearer principal matches this client's configured AI_ID. */
+    public String getAuthenticatedPrincipalAiId() throws Exception {
+        JSONObject response = request("GET", "/v1/tools/capabilities", null);
+        String principalAiId = response.optString("principalAiId", "");
+        if (!authenticatedPrincipalMatches(aiId, principalAiId))
+            throw new SecurityException("authenticated_agent_identity_mismatch");
+        return principalAiId;
+    }
+
+    static boolean authenticatedPrincipalMatches(String configuredAiId, String serverPrincipalAiId) {
+        return configuredAiId != null && !configuredAiId.isEmpty()
+                && configuredAiId.equals(serverPrincipalAiId);
+    }
+
+    /** Returns only tools explicitly granted to the verified authenticated AI principal. */
     public JSONArray getToolCapabilities() throws Exception {
-        return request("GET", "/v1/tools/capabilities", null).getJSONArray("tools");
+        JSONObject response = request("GET", "/v1/tools/capabilities", null);
+        String principalAiId = response.optString("principalAiId", "");
+        if (!authenticatedPrincipalMatches(aiId, principalAiId))
+            throw new SecurityException("authenticated_agent_identity_mismatch");
+        return response.getJSONArray("tools");
     }
 
     /** Invokes a catalog version using this client's bearer; AI identity is derived server-side. */
