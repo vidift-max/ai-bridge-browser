@@ -63,6 +63,8 @@ The fake-adapter integration tests exercise two isolated AI identities and the H
 - Runtime code head `685c29b2e6206c85a115a6749c48e93b44e228a2` CI run `46197981628` — SUCCESS (235 tests).
 - Final documented head `1aa6ada48046b3e7cfedb4e8b9a435088b48511c` CI run `46198026110` — SUCCESS (235 tests).
 
+- Provider-readiness hardening head `aba6b8b7d9b24b18cec6c434e6a7fec22ed0783e` CI run `46198976453` — SUCCESS, 240 tests in 11.547 seconds. This run includes the readiness execution gate and complete configured-AI identity reporting.
+
 ## Remaining blockers
 
 1. Decide and implement the approved provider connectivity strategy. No API keys or account credentials are assumed.
