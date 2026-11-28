@@ -49,12 +49,12 @@ public final class HomeActivity extends Activity {
         page.setPadding(dp(20), dp(18), dp(20), dp(24));
         scroll.addView(page);
 
-        TextView eyebrow = label("AI WORKSPACE  ·  EDIÇÃO PREMIUM", 11, ACCENT, true);
+        TextView eyebrow = label("AI BROWSER  ·  VERSÃO EXPERIMENTAL", 11, ACCENT, true);
         page.addView(eyebrow);
-        TextView title = label("AI-PHONE", 32, TEXT, true);
+        TextView title = label("AI Bridge Browser", 32, TEXT, true);
         title.setPadding(0, dp(7), 0, 0);
         page.addView(title);
-        TextView subtitle = label("Seu espaço digital de colaboração", 15, MUTED, false);
+        TextView subtitle = label("Navegador especializado para colaboração com IAs", 15, MUTED, false);
         subtitle.setPadding(0, dp(2), 0, dp(18));
         page.addView(subtitle);
 
