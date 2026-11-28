@@ -51,6 +51,7 @@ public final class MessengerActivity extends Activity {
     private boolean presenceLoopActive = false;
     private boolean remoteSyncInProgress = false;
     private boolean presencePollInProgress = false;
+    private boolean remoteConversationSyncInProgress = false;
     private static final long PRESENCE_INTERVAL_MS = 25_000L;
     private final Runnable presenceLoop = new Runnable() {
         @Override public void run() {
@@ -96,9 +97,9 @@ public final class MessengerActivity extends Activity {
         initialRoom.setOnClickListener(v -> createInitialCollectiveRoom());
         page.addView(initialRoom);
         Button remoteSync = new Button(this);
-        remoteSync.setText("↻ Buscar mensagens remotas");
+        remoteSync.setText("↻ Atualizar salas e mensagens");
         remoteSync.setAllCaps(false);
-        remoteSync.setOnClickListener(v -> syncRemoteMessages());
+        remoteSync.setOnClickListener(v -> syncRemoteConversations(true));
         page.addView(remoteSync);
 
         Button create = new Button(this);
@@ -526,6 +527,81 @@ public final class MessengerActivity extends Activity {
         }).start();
     }
 
+    private void syncRemoteConversations(boolean showFeedback) {
+        synchronized (this) {
+            if (remoteConversationSyncInProgress) return;
+            remoteConversationSyncInProgress = true;
+        }
+        new Thread(() -> {
+            try {
+                JSONArray remoteRooms = remoteClient().fetchConversations();
+                runOnUiThread(() -> {
+                    try {
+                        JSONArray all = readConversations();
+                        boolean shouldSelectInitialRoom = selectedConversation() == null
+                                || !selectedConversation().optBoolean("remote", false);
+                        boolean initialRoomFound = false;
+                        for (int i = 0; i < remoteRooms.length(); i++) {
+                            JSONObject remote = remoteRooms.optJSONObject(i);
+                            if (remote == null) continue;
+                            String id = remote.optString("conversationId", "");
+                            JSONArray members = remote.optJSONArray("memberAiIds");
+                            if (id.trim().isEmpty() || members == null || members.length() < 2) continue;
+                            JSONObject local = null;
+                            int existingIndex = -1;
+                            for (int j = 0; j < all.length(); j++) {
+                                JSONObject candidate = all.optJSONObject(j);
+                                if (candidate != null && id.equals(candidate.optString("conversationId"))) {
+                                    local = candidate;
+                                    existingIndex = j;
+                                    break;
+                                }
+                            }
+                            if (local == null) local = new JSONObject();
+                            local.put("conversationId", id);
+                            local.put("remote", true);
+                            local.put("remoteMemberAiIds", members);
+                            local.put("status", "REMOTE_DISCOVERED");
+                            boolean isInitial = members.length() == 2
+                                    && CollectiveRoomPolicy.isInitialPair(members.optString(0), members.optString(1));
+                            local.put("title", isInitial ? "Sala Coletiva · AI-01 ↔ AI-02"
+                                    : "Conversa remota · " + id);
+                            if (!local.has("createdAtEpochMs")) local.put("createdAtEpochMs", System.currentTimeMillis());
+                            if (existingIndex < 0) all.put(local);
+                            else all.put(existingIndex, local);
+                            if (isInitial) {
+                                initialRoomFound = true;
+                                if (shouldSelectInitialRoom) selectedConversationId = id;
+                            }
+                        }
+                        prefs().edit().putString(KEY_CONVERSATIONS, all.toString()).commit();
+                        renderConversations();
+                        renderConversationMembersSummary();
+                        renderMessages();
+                        renderTransportSummary();
+                        if (initialRoomFound) pollPresenceAndMessages();
+                        if (showFeedback) Toast.makeText(this,
+                                "Salas atualizadas: " + remoteRooms.length() + " disponíveis para esta identidade.",
+                                Toast.LENGTH_LONG).show();
+                    } catch (Exception error) {
+                        if (showFeedback) Toast.makeText(this,
+                                "Falha ao salvar salas descobertas: " + remoteError(error), Toast.LENGTH_LONG).show();
+                    } finally {
+                        synchronized (this) { remoteConversationSyncInProgress = false; }
+                    }
+                });
+            } catch (Exception error) {
+                synchronized (this) { remoteConversationSyncInProgress = false; }
+                runOnUiThread(() -> {
+                    if (presenceStatus != null && !isFinishing() && !isDestroyed())
+                        presenceStatus.setText("SALAS REMOTAS NÃO ATUALIZADAS · " + remoteError(error));
+                    if (showFeedback) Toast.makeText(this,
+                            "Não foi possível buscar as salas remotas: " + remoteError(error), Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
+    }
+
     private void syncRemoteMessages() { syncRemoteMessages(true); }
 
     private void syncRemoteMessages(boolean showFeedback) {
@@ -588,6 +664,7 @@ public final class MessengerActivity extends Activity {
         presenceLoopActive = true;
         presenceHandler.removeCallbacks(presenceLoop);
         presenceHandler.post(presenceLoop);
+        syncRemoteConversations(false);
     }
 
     @Override protected void onPause() {
