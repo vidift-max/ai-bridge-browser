@@ -18,7 +18,7 @@ class HttpE2ETest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.NamedTemporaryFile(suffix=".sqlite", delete=False)
         self.tmp.close()
-        self.tokens = {"token-a": "AI-A", "token-b": "AI-B"}
+        self.tokens = {"token-a": "AI-A", "token-b": "AI-B", "token-c": "AI-C"}
         self.auth = Authenticator(self.tokens)
         self.store = SQLiteMessengerStore(self.tmp.name)
         self.backend = MessengerBackend(self.tokens, {"room": {"AI-A", "AI-B"}}, self.store, authenticator=self.auth)
@@ -226,6 +226,28 @@ class HttpE2ETest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual({item["aiId"]: item["status"] for item in after_restart["participants"]},
                          {"AI-A": "CLIENT_OFFLINE", "AI-B": "CLIENT_OFFLINE"})
+
+    def test_http_room_discovery_is_private_to_members(self):
+        status, created = self.request("POST", "/v1/conversations", "token-a", {
+            "conversationId": "collective-room",
+            "memberAiIds": ["AI-A", "AI-B"],
+            "kind": "PRIVATE"})
+        self.assertEqual(status, 201)
+        self.assertEqual(created["conversation"]["memberCount"], 2)
+
+        status, visible = self.request("GET", "/v1/conversations", "token-b")
+        self.assertEqual(status, 200)
+        self.assertEqual(visible["principalAiId"], "AI-B")
+        self.assertEqual([item["conversationId"] for item in visible["conversations"]],
+                         ["collective-room"])
+
+        status, hidden = self.request("GET", "/v1/conversations", "token-c")
+        self.assertEqual(status, 200)
+        self.assertEqual(hidden["conversations"], [])
+
+        status, denied = self.request("GET", "/v1/conversations", "invalid")
+        self.assertEqual(status, 401)
+        self.assertEqual(denied["error"], "authentication_required")
 
     def test_two_principal_http_flow(self):
         status, sent = self.request("POST", "/v1/messages", "token-a", {
