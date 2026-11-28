@@ -559,7 +559,7 @@ public final class MessengerActivity extends Activity {
         JSONObject selected = selectedConversation();
         if (selected == null || !selected.optBoolean("remote", false)) return;
         synchronized (this) {
-            if (outboxRetryInProgress) return;
+            if (outboxRetryInProgress || remoteSyncInProgress) return;
             outboxRetryInProgress = true;
         }
         new Thread(() -> {
@@ -672,7 +672,6 @@ public final class MessengerActivity extends Activity {
                         renderTransportSummary();
                         JSONObject selected = selectedConversation();
                         if (selected != null && selected.optBoolean("remote", false)) {
-                            retryPendingOutbox(false);
                             pollPresenceAndMessages();
                         }
                         if (showFeedback) Toast.makeText(this,
@@ -706,7 +705,7 @@ public final class MessengerActivity extends Activity {
         }
         final String cid=selectedConversationId;
         synchronized (this) {
-            if (remoteSyncInProgress) return;
+            if (remoteSyncInProgress || outboxRetryInProgress) return;
             remoteSyncInProgress = true;
         }
         new Thread(() -> {
@@ -750,6 +749,7 @@ public final class MessengerActivity extends Activity {
                 if (showFeedback) runOnUiThread(() -> Toast.makeText(this,"Sincronização falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
             } finally {
                 synchronized (this) { remoteSyncInProgress = false; }
+                retryPendingOutbox(false);
             }
         }).start();
     }
@@ -914,7 +914,6 @@ public final class MessengerActivity extends Activity {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) { presenceStatus.setText(text); renderPresenceParticipants(participants); }
                 });
                 syncRemoteMessages(false);
-                retryPendingOutbox(false);
             } catch (Exception error) {
                 runOnUiThread(() -> {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) {
