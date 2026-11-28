@@ -579,7 +579,8 @@ public final class MessengerActivity extends Activity {
                         renderConversationMembersSummary();
                         renderMessages();
                         renderTransportSummary();
-                        if (initialRoomFound) pollPresenceAndMessages();
+                        JSONObject selected = selectedConversation();
+                        if (selected != null && selected.optBoolean("remote", false)) pollPresenceAndMessages();
                         if (showFeedback) Toast.makeText(this,
                                 "Salas atualizadas: " + remoteRooms.length() + " disponíveis para esta identidade.",
                                 Toast.LENGTH_LONG).show();
@@ -681,7 +682,7 @@ public final class MessengerActivity extends Activity {
             return;
         }
         try {
-            String peer = CollectiveRoomPolicy.peerFor(own);
+            CollectiveRoomPolicy.peerFor(own);
             if (new AiPhoneCredentialVault().load(this).trim().isEmpty()) {
                 Toast.makeText(this, "Configure a credencial autorizada antes de criar a sala.", Toast.LENGTH_LONG).show();
                 return;
