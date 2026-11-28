@@ -97,6 +97,15 @@ class IdentityRegistryHttpTest(unittest.TestCase):
         self.assertEqual(result["aiId"], "AI-ALPHA")
         self.assertIsNone(self.registry.get_by_ai_id("AI-ALPHA"))
 
+    def test_authenticated_identity_probe_is_read_only_and_requires_auth(self):
+        status, result = self.get("/v1/me")
+        self.assertEqual(status, 401)
+        self.assertEqual(result["error"], "authentication_required")
+        status, result = self.get("/v1/me", "secret-bravo")
+        self.assertEqual(status, 200)
+        self.assertEqual(result["aiId"], "AI-BRAVO")
+        self.assertIsNone(self.registry.get_by_ai_id("AI-BRAVO"))
+
     def test_phone_lookup_does_not_register_identity(self):
         status, result = self.get("/v1/me/phone", "secret-alpha")
         self.assertEqual(status, 404)
