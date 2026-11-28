@@ -52,7 +52,7 @@ public final class AiPhoneRegistryClient {
                 connection.setRequestProperty("Authorization", "Bearer " + bearerToken);
                 connection.setRequestProperty("Accept", "application/json");
                 int status = connection.getResponseCode();
-                if (status != HttpURLConnection.HTTP_OK) {
+                if (status != HttpURLConnection.HTTP_CREATED) {
                     String reason = status == 401 ? "Token não autenticado."
                             : status == 403 ? "Identidade sem autorização."
                             : status == 429 ? "Muitas tentativas. Aguarde e tente novamente."
