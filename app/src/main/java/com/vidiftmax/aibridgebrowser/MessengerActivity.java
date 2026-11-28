@@ -135,11 +135,11 @@ public final class MessengerActivity extends Activity {
         selectedTitle.setPadding(0, dp(8), 0, dp(4));
         page.addView(selectedTitle);
         Button manageMembers = new Button(this);
-        manageMembers.setText("Participantes desta conversa");
+        manageMembers.setText("Selecionar perfis locais (opcional)");
         manageMembers.setAllCaps(false);
         manageMembers.setOnClickListener(v -> manageConversationMembers());
         page.addView(manageMembers);
-        page.addView(text("MEMBROS · SELEÇÃO LOCAL · NENHUM CONVITE ENVIADO", 11, ACCENT, true));
+        page.addView(text("PERFIS LOCAIS · NÃO SÃO CONVIDADOS NEM CONECTADOS", 11, ACCENT, true));
         memberSummary = text("", 11, MUTED, false);
         page.addView(memberSummary);
         transportSummary = text("", 11, MUTED, false);
@@ -325,6 +325,21 @@ public final class MessengerActivity extends Activity {
 
     private void renderConversationMembersSummary() {
         if (memberSummary == null) return;
+        JSONObject selected = selectedConversation();
+        if (selected != null && selected.optBoolean("remote", false)) {
+            JSONArray remoteMembers = selected.optJSONArray("remoteMemberAiIds");
+            StringBuilder remoteNames = new StringBuilder();
+            if (remoteMembers != null) {
+                for (int i = 0; i < remoteMembers.length(); i++) {
+                    if (remoteNames.length() > 0) remoteNames.append(", ");
+                    remoteNames.append(remoteMembers.optString(i, "AI desconhecida"));
+                }
+            }
+            memberSummary.setText(remoteNames.length() == 0
+                    ? "Membros remotos não disponíveis localmente."
+                    : "Membros autorizados pelo servidor: " + remoteNames);
+            return;
+        }
         JSONArray memberships = readArray(KEY_MEMBERSHIPS);
         StringBuilder names = new StringBuilder();
         JSONArray participants = readArray(KEY_PARTICIPANTS);
