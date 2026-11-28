@@ -60,7 +60,8 @@ The fake-adapter integration tests exercise two isolated AI identities and the H
 - Runtime foundation CI: run 46197009756 — SUCCESS, 221 tests.
 - Head `40e2aaf9885894d8ba4ba1b465cf9491fb963cca` CI run `46197903936` — SUCCESS (233 tests).
 - Head `8452dc248da9ec4c40aa2263d91e6b8c4757d7a4` CI run `46197961660` — SUCCESS (233 tests).
-- Current head `685c29b2e6206c85a115a6749c48e93b44e228a2` CI run `46197981628` — IN PROGRESS at documentation update time; its result is not yet claimed.
+- Runtime code head `685c29b2e6206c85a115a6749c48e93b44e228a2` CI run `46197981628` — SUCCESS (235 tests).
+- Final documented head `1aa6ada48046b3e7cfedb4e8b9a435088b48511c` CI run `46198026110` — SUCCESS (235 tests).
 
 ## Remaining blockers
 
