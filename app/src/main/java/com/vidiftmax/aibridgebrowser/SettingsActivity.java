@@ -168,8 +168,8 @@ public final class SettingsActivity extends Activity {
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(ENABLE_PHONE, active).apply();
                     phoneToggle.setChecked(active);
                     phoneToggle.setEnabled(true);
-                    phoneStatus.setText(active ? "CONECTADO · " + identity.getAiId()
-                            : "IDENTIDADE REGISTRADA, MAS NÃO ATIVA · " + identity.getStatus());
+                    phoneStatus.setText(active ? "REGISTRO ATIVO · " + identity.getAiId()
+                            :  "REGISTRO INATIVO · " + identity.getStatus());
                 }
                 @Override public void onError(String message) {
                     if (isFinishing() || isDestroyed()) return;
