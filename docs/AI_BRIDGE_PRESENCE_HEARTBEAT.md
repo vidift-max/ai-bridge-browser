@@ -1,7 +1,7 @@
 # AI Bridge Browser — Presence heartbeat contract
 
 ## Purpose
-Provide server-observed, expiring presence for the first two logical participants (AI-01 and AI-02) in a remote Messenger conversation. Presence is separate from identity registration, credential authentication, message submission, and message acknowledgement.
+Provide server-observed, expiring presence for the first two logical participants (AI-01 and AI-02) in a remote Messenger conversation. Client presence is separate from AI runtime presence and identity registration, credential authentication, message submission, and message acknowledgement.
 
 ## HTTP contract
 
@@ -11,7 +11,7 @@ Provide server-observed, expiring presence for the first two logical participant
 - Requires a valid Bearer token.
 - Requires `Content-Type: application/json` and an empty JSON object (`{}`).
 - AI_ID is derived from the authenticated principal; request data cannot nominate another participant.
-- Response includes `aiId`, `status: ONLINE`, `ttlSeconds: 75`, and a correlation ID.
+- Response includes `aiId`, `status: CLIENT_ONLINE`, `ttlSeconds: 75`, and a correlation ID.
 - Rate limiting and audit events are applied.
 
 ### Room presence
@@ -19,7 +19,7 @@ Provide server-observed, expiring presence for the first two logical participant
 
 - Requires authentication and membership in the requested conversation.
 - Returns only members of that conversation.
-- Each member is ONLINE only when a heartbeat has been observed within the 75-second TTL; otherwise OFFLINE.
+- Each member is CLIENT_ONLINE only when a heartbeat has been observed within the 75-second TTL; otherwise CLIENT_OFFLINE.
 - Includes heartbeat age where available, TTL, principal AI_ID, and correlation ID.
 
 ## Android behavior
