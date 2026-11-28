@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Authenticated HTTPS client for the AI-PHONE self-registration endpoint. */
+/** Authenticated HTTPS client for explicit AI-PHONE self-registration. */
 public final class AiPhoneRegistryClient {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -43,7 +43,9 @@ public final class AiPhoneRegistryClient {
             try {
                 URL endpoint = new URL(baseUrl + "/v1/me/phone");
                 connection = (HttpURLConnection) endpoint.openConnection();
-                connection.setRequestMethod("GET");
+                connection.setRequestMethod("POST");
+                connection.setDoOutput(true);
+                connection.setFixedLengthStreamingMode(0);
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(10000);
                 connection.setUseCaches(false);
