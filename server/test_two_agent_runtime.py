@@ -1,0 +1,146 @@
+import unittest
+
+from server.auth import Authenticator
+from server.messenger_backend import MessengerBackend
+from server.sqlite_store import SQLiteMessengerStore
+from server.ai_conversation_host import AgentSessionError
+from server.ai_provider_host import ProviderHostError
+from server.two_agent_runtime import build_two_agent_runtime
+
+
+class FakeClock:
+    def __init__(self):
+        self.now = 1000
+
+    def __call__(self):
+        return self.now
+
+
+class FakeAdapter:
+    def __init__(self, provider_id, *, calls_enabled=True):
+        self.provider_id = provider_id
+        self.calls_enabled = calls_enabled
+        self.calls = []
+
+    def enabled(self):
+        return True
+
+    def api_calls_enabled(self):
+        return self.calls_enabled
+
+    def respond(self, prompt):
+        self.calls.append(prompt)
+        return {"text": self.provider_id + " reply: " + prompt,
+                "providerId": self.provider_id, "model": self.provider_id + "-test"}
+
+
+class TwoAgentRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.tokens = {"token-a": "AI-01", "token-b": "AI-02"}
+        self.auth = Authenticator(self.tokens)
+        self.backend = MessengerBackend(
+            self.tokens, {}, SQLiteMessengerStore(":memory:"), authenticator=self.auth)
+        self.backend.create_conversation(
+            "token-a", "private-01-02", ["AI-01", "AI-02"], "PRIVATE")
+        self.backend.create_conversation(
+            "token-a", "group-01-02", ["AI-01", "AI-02"], "GROUP")
+        self.clock = FakeClock()
+        self.ai01 = FakeAdapter("openai")
+        self.ai02 = FakeAdapter("anthropic")
+        self.adapters = {"openai": self.ai01, "anthropic": self.ai02}
+        self.runtime = build_two_agent_runtime(
+            self.backend, self.tokens, self.adapters,
+            host_key_hex="ab" * 32,
+            assignments={"AI-01": "openai", "AI-02": "anthropic"})
+        # Replace the default registry with a deterministic clock for expiry tests.
+        from server.ai_conversation_host import AgentSessionRegistry, TwoAgentConversationHost
+        self.runtime.session_registry = AgentSessionRegistry(
+            self.backend, clock=self.clock, ttl_seconds=60, max_sessions=10)
+        self.runtime.conversation_host = TwoAgentConversationHost(
+            self.backend, self.runtime.provider_host, self.runtime.session_registry)
+
+    def tearDown(self):
+        self.backend.close()
+
+    def register_both(self):
+        self.runtime.session_registry.register("token-a", "private-01-02")
+        self.runtime.session_registry.register("token-b", "private-01-02")
+
+    def test_two_distinct_authenticated_sessions_complete_fake_round_trip(self):
+        self.register_both()
+        first = self.runtime.conversation_host.respond("token-a", {
+            "conversationId": "private-01-02", "agentId": "AI-02",
+            "requestId": "round-1", "prompt": "Olá, AI-02.",
+        })
+        second = self.runtime.conversation_host.respond("token-a", {
+            "conversationId": "private-01-02", "agentId": "AI-01",
+            "requestId": "round-2", "prompt": first["message"]["body"],
+        })
+        self.assertEqual(first["message"]["senderAiId"], "AI-02")
+        self.assertEqual(second["message"]["senderAiId"], "AI-01")
+        self.assertEqual(self.ai02.calls, ["Olá, AI-02."])
+        self.assertEqual(self.ai01.calls, [first["message"]["body"]])
+        self.assertTrue(self.runtime.provider_host.verify_attestation(
+            first["attestation"], first["message"]["body"]))
+        self.assertTrue(self.runtime.provider_host.verify_attestation(
+            second["attestation"], second["message"]["body"]))
+        self.assertEqual(len(self.backend.pending("token-a", "private-01-02")), 1)
+        self.assertEqual(len(self.backend.pending("token-b", "private-01-02")), 1)
+
+    def test_missing_peer_session_fails_before_provider_call(self):
+        self.runtime.session_registry.register("token-a", "private-01-02")
+        with self.assertRaisesRegex(AgentSessionError, "agent_session_not_registered"):
+            self.runtime.conversation_host.respond("token-a", {
+                "conversationId": "private-01-02", "agentId": "AI-02",
+                "requestId": "no-peer", "prompt": "Não deve executar.",
+            })
+        self.assertEqual(self.ai02.calls, [])
+
+    def test_expired_session_is_rejected(self):
+        self.runtime.session_registry.register("token-b", "private-01-02")
+        self.clock.now += 61
+        with self.assertRaisesRegex(AgentSessionError, "agent_session_not_registered"):
+            self.runtime.session_registry.resolve("private-01-02", "AI-02")
+
+    def test_group_room_cannot_register_provider_session(self):
+        with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
+            self.runtime.session_registry.register("token-a", "group-01-02")
+
+    def test_non_member_target_cannot_be_invoked(self):
+        self.register_both()
+        with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
+            self.runtime.conversation_host.respond("token-a", {
+                "conversationId": "private-01-02", "agentId": "AI-03",
+                "requestId": "outsider", "prompt": "Não deve executar.",
+            })
+        self.assertEqual(self.ai01.calls, [])
+        self.assertEqual(self.ai02.calls, [])
+
+    def test_provider_policy_disabled_fails_closed(self):
+        self.ai02.calls_enabled = False
+        self.register_both()
+        with self.assertRaises(ProviderHostError):
+            self.runtime.conversation_host.respond("token-a", {
+                "conversationId": "private-01-02", "agentId": "AI-02",
+                "requestId": "policy-off", "prompt": "Não deve executar.",
+            })
+        self.assertEqual(self.ai02.calls, [])
+
+    def test_missing_host_key_disables_runtime(self):
+        runtime = build_two_agent_runtime(
+            self.backend, self.tokens, self.adapters, host_key_hex="",
+            assignments={"AI-01": "openai", "AI-02": "anthropic"})
+        self.assertIsNotNone(runtime.router)
+        self.assertIsNone(runtime.provider_host)
+        self.assertIsNone(runtime.session_registry)
+        self.assertIsNone(runtime.conversation_host)
+
+    def test_invalid_host_key_is_rejected(self):
+        with self.assertRaisesRegex(RuntimeError, "AI_PROVIDER_HOST_HMAC_KEY_HEX"):
+            build_two_agent_runtime(
+                self.backend, self.tokens, self.adapters, host_key_hex="bad",
+                assignments={"AI-01": "openai", "AI-02": "anthropic"})
+
+
+if __name__ == "__main__":
+    unittest.main()
