@@ -10,6 +10,12 @@ class MessengerBackendTest(unittest.TestCase):
     def tearDown(self):
         self.backend.close()
 
+    def test_known_ai_ids_returns_sorted_defensive_snapshot(self):
+        self.assertEqual(self.backend.known_ai_ids(), ("AI-01", "AI-02"))
+        snapshot = self.backend.known_ai_ids()
+        self.assertIsInstance(snapshot, tuple)
+        self.assertEqual(snapshot, ("AI-01", "AI-02"))
+
     def test_authenticated_heartbeat_marks_only_its_identity_online(self):
         result = self.backend.heartbeat("opaque-a", now=100.0)
         self.assertEqual(result["aiId"], "AI-A")
