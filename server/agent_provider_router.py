@@ -2,7 +2,7 @@
 import json
 import os
 
-from server.provider_adapter_contract import adapter_capabilities
+from server.provider_adapter_contract import ProviderPolicyDisabled, adapter_capabilities
 
 
 class AgentProviderRouter:
@@ -57,6 +57,9 @@ class AgentProviderRouter:
             return None
 
         def invoke(prompt):
+            valid, _, enabled, calls_enabled = adapter_capabilities(adapter)
+            if not valid or not enabled or not calls_enabled:
+                raise ProviderPolicyDisabled("provider_disabled_by_policy")
             result = adapter.respond(prompt)
             return {
                 "text": result.get("text", ""),
