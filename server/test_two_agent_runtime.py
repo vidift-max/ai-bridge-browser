@@ -189,6 +189,28 @@ class TwoAgentRuntimeTests(unittest.TestCase):
             })
         self.assertEqual(self.ai02.calls, [])
 
+    def test_provider_readiness_distinguishes_unassigned_and_unimplemented(self):
+        from server.agent_provider_router import AgentProviderRouter
+
+        router = AgentProviderRouter({}, assignments={"AI-01": "openai"})
+        readiness = router.readiness(("AI-01", "AI-02"))
+        self.assertEqual(readiness[0]["implementation"], "NOT_IMPLEMENTED")
+        self.assertEqual(readiness[0]["state"], "NOT_IMPLEMENTED")
+        self.assertEqual(readiness[1]["implementation"], "NOT_ASSIGNED")
+        self.assertEqual(readiness[1]["state"], "NOT_ASSIGNED")
+
+    def test_provider_readiness_reports_policy_disabled_adapter(self):
+        from server.agent_provider_router import AgentProviderRouter
+
+        disabled = FakeAdapter("openai", calls_enabled=False)
+        router = AgentProviderRouter(
+            {"openai": disabled}, assignments={"AI-01": "openai"})
+        readiness = router.readiness(("AI-01",))
+        self.assertEqual(readiness[0]["implementation"], "AVAILABLE")
+        self.assertTrue(readiness[0]["configured"])
+        self.assertFalse(readiness[0]["apiCallsEnabled"])
+        self.assertEqual(readiness[0]["state"], "DISABLED_BY_POLICY")
+
     def test_missing_host_key_disables_runtime(self):
         runtime = build_two_agent_runtime(
             self.backend, self.tokens, self.adapters, host_key_hex="",
