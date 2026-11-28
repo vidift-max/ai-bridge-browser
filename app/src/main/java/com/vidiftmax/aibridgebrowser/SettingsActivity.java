@@ -129,8 +129,7 @@ public final class SettingsActivity extends Activity {
                 String aiId = MessengerRemoteConfig.validateAiId(saved.getString("ai_id", ""));
                 String token = new AiPhoneCredentialVault().load(this);
                 if (token == null || token.trim().isEmpty()) throw new IllegalStateException("Configure primeiro o token autorizado.");
-                org.json.JSONObject phone = new MessengerHttpClient(url, aiId, token).getMyPhone();
-                String returnedId = phone.optString("aiId", "");
+                String returnedId = new MessengerHttpClient(url, aiId, token).getAuthenticatedAiId();
                 if (!aiId.equals(returnedId)) throw new IllegalStateException("O servidor autenticou outra identidade.");
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
