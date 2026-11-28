@@ -28,7 +28,8 @@ Reviewed server-side components from historical PR #192 were ported selectively:
 
 - server/ai_conversation_host.py — bounded-TTL authenticated participant sessions and two-agent conversation host.
 - server/ai_provider_host.py — authenticated provider execution contract, replay rejection, response validation, and HMAC-SHA256 attestation.
-- server/agent_provider_router.py — explicit AI-to-provider assignments and deny-by-default provider resolution.
+- server/agent_provider_router.py — explicit AI-to-provider assignments, deny-by-default resolution, and adapter-contract validation.
+- server/provider_adapter_contract.py — provider-neutral required adapter surface and fail-closed status validation; it performs no network calls.
 - server/two_agent_runtime.py — shared composition factory.
 - server/http_server.py — authenticated endpoints:
   - GET /v1/ai/provider/readiness
@@ -45,12 +46,13 @@ Runtime invariants:
 - Each authenticated AI can revoke only its own session in the specified private room.
 - Malformed turn identities and oversized inputs are rejected before provider invocation.
 - Provider execution is unavailable when the HMAC host key is absent or an assigned adapter is unavailable.
+- An assigned adapter that lacks the required callable surface or returns non-boolean status values is reported as INVALID_ADAPTER and cannot execute.
 - Provider responses are bound to a server HMAC attestation; verification enforces the exact statement schema and rejects altered signatures, response bodies, and unexpected fields.
 - Provider tokens remain in server memory with bounded TTL; they are not returned in API responses.
 
 ## Current activation status
 
-The HTTP server composition currently supplies an empty provider-adapter map. This is intentional fail-closed behavior: no real provider is called, even if a provider assignment is present. Without AI_PROVIDER_HOST_HMAC_KEY_HEX, session registration and conversation execution remain unavailable. If a host key is supplied without an approved adapter, sessions can be registered but turns fail closed as provider unavailable. The authenticated readiness endpoint now reports providerExecutionAvailable separately from the logical conversation host and session registry, so a constructed orchestration host is not mistaken for an enabled provider execution path.
+The HTTP server composition currently supplies an empty provider-adapter map. This is intentional fail-closed behavior: no real provider is called, even if a provider assignment is present. Without AI_PROVIDER_HOST_HMAC_KEY_HEX, session registration and conversation execution remain unavailable. If a host key is supplied without an approved adapter, sessions can be registered but turns fail closed as provider unavailable. The authenticated readiness endpoint reports providerExecutionAvailable separately from the logical conversation host and session registry, so a constructed orchestration host is not mistaken for an enabled provider execution path.
 
 The fake-adapter integration tests exercise two isolated AI identities and the HTTP endpoints. They do not prove live OpenAI/Anthropic/Gemini calls, real model replies, account sessions, or two physical devices.
 
@@ -62,8 +64,8 @@ The fake-adapter integration tests exercise two isolated AI identities and the H
 - Head `8452dc248da9ec4c40aa2263d91e6b8c4757d7a4` CI run `46197961660` — SUCCESS (233 tests).
 - Runtime code head `685c29b2e6206c85a115a6749c48e93b44e228a2` CI run `46197981628` — SUCCESS (235 tests).
 - Final documented head `1aa6ada48046b3e7cfedb4e8b9a435088b48511c` CI run `46198026110` — SUCCESS (235 tests).
-
-- Provider-readiness hardening head `aba6b8b7d9b24b18cec6c434e6a7fec22ed0783e` CI run `46198976453` — SUCCESS, 240 tests in 11.547 seconds. This run includes the readiness execution gate and complete configured-AI identity reporting.
+- Provider-readiness hardening head `aba6b8b7d9b24b18cec6c434e6a7fec22ed0783e` CI run `46198976453` — SUCCESS, 240 tests in 11.547 seconds.
+- New adapter-contract hardening is pending CI on the current branch head.
 
 ## Remaining blockers
 
