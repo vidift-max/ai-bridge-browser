@@ -228,6 +228,34 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
             host.execute("token", self.request)
         self.assertEqual(error.exception.status, 503)
 
+    def test_invalid_replay_cache_capacity_is_rejected(self):
+        for value in (0, -1, True, 1.5, "10"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "invalid_max_requests"):
+                    AuthenticatedProviderHost(
+                        authenticate=lambda _token: "AI-ALPHA",
+                        authorize_agent=lambda *_args: True,
+                        resolve_provider=lambda _agent: None,
+                        attestation_key=b"v" * 32,
+                        max_requests=value,
+                    )
+
+    def test_replay_cache_capacity_fails_closed_without_eviction(self):
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: lambda _prompt: {
+                "text": "ok", "providerId": "local-test", "model": "fake-v1"
+            },
+            attestation_key=b"w" * 32,
+            max_requests=1,
+        )
+        host.execute("token", self.request)
+        second = dict(self.request, requestId="req-002")
+        with self.assertRaisesRegex(ProviderHostError, "host_capacity_reached") as error:
+            host.execute("token", second)
+        self.assertEqual(error.exception.status, 429)
+        self.assertEqual(len(host._seen), 1)
     def test_short_attestation_key_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "attestation_key_must_be_at_least_32_bytes"):
             AuthenticatedProviderHost(
