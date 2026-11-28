@@ -168,6 +168,18 @@ class AiRuntimeHttpTests(unittest.TestCase):
         self.assertEqual(status_turn, 409)
         self.assertEqual(turn_body["error"], "agent_session_not_registered")
 
+    def test_readiness_endpoint_exposes_provider_execution_gate(self):
+        original = MessengerHandler.provider_host
+        try:
+            MessengerHandler.provider_host = None
+            status, body = self.request(
+                "GET", "/v1/ai/provider/readiness", "token-a")
+            self.assertEqual(status, 200)
+            self.assertTrue(body["conversationHostAvailable"])
+            self.assertFalse(body["providerExecutionAvailable"])
+        finally:
+            MessengerHandler.provider_host = original
+
     def test_readiness_endpoint_reports_logical_runtime_only(self):
         status, body = self.request("GET", "/v1/ai/provider/readiness", "token-a")
         self.assertEqual(status, 200)
