@@ -317,7 +317,7 @@ public final class MainActivity extends Activity {
         if (controlCenterView == null) return;
         TextView evidence = controlCenterView.findViewWithTag("bridge_evidence");
         if (evidence != null) evidence.setText("EVIDÊNCIAS DA SALA\n" + BridgeSessionStore.summary(this)
-                + "\nPresença online: NÃO COMPROVADA · heartbeat/lease ainda não integrado.");
+                + "\nPresença: heartbeat autenticado com TTL de 75s; sem atualização, expira para OFFLINE.");
         List<AIControlCenter.Panel> panels = controlCenter.panels();
         for (int i = 1; i <= AIControlCenter.MAX_AI_TABS; i++) {
             View child = controlCenterView.findViewWithTag("ai_panel_" + i);
