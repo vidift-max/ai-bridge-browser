@@ -79,6 +79,7 @@ final class BridgeSessionStore {
         String message = p.getString(LAST_MESSAGE, "—");
         return "Messenger: " + event + " · " + aiId
                 + "\nConversa: " + conversation + " · Mensagem: " + message
+                + "\nHeartbeat: " + p.getLong(HEARTBEAT_AT, 0L) + " · TTL: " + p.getInt(HEARTBEAT_TTL, 0) + "s"
                 + "\nAutenticações: " + p.getInt(AUTH_COUNT, 0)
                 + " · Aceitas: " + p.getInt(ACCEPTED_COUNT, 0)
                 + " · Recebidas: " + p.getInt(RECEIVED_COUNT, 0)
