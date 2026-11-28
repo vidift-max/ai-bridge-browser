@@ -129,3 +129,5 @@ No live provider request, account login, device test, deployment, merge, release
 - Retrying the same authenticated request ID reuses the cached, attested provider result; the fake provider is invoked only once, and the Messenger message is persisted exactly once.
 - This validates recovery from an application-level persistence failure while the process and in-memory provider replay cache remain alive.
 - It does not prove durability of provider replay records across process restart or exactly-once execution across a crash after an external provider has responded.
+
+- Exact-head validation for this regression: code commit `6b797311e43519aa34ccd7e17081508332edd3aa`, workflow run `46203777456`, job `141161645539` — SUCCESS; **272 tests passed in 12.781 seconds**. The test log explicitly records `test_retry_after_message_store_failure_reuses_provider_result ... ok`.
