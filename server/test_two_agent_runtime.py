@@ -71,7 +71,7 @@ class TwoAgentRuntimeTests(unittest.TestCase):
             "conversationId": "private-01-02", "agentId": "AI-02",
             "requestId": "round-1", "prompt": "Olá, AI-02.",
         })
-        second = self.runtime.conversation_host.respond("token-a", {
+        second = self.runtime.conversation_host.respond("token-b", {
             "conversationId": "private-01-02", "agentId": "AI-01",
             "requestId": "round-2", "prompt": first["message"]["body"],
         })
