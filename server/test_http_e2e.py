@@ -192,7 +192,7 @@ class HttpE2ETest(unittest.TestCase):
         status, heartbeat = self.request("POST", "/v1/presence/heartbeat", "token-a", {})
         self.assertEqual(status, 200)
         self.assertEqual(heartbeat["aiId"], "AI-A")
-        self.assertEqual(heartbeat["status"], "ONLINE")
+        self.assertEqual(heartbeat["status"], "CLIENT_ONLINE")
         self.assertEqual(heartbeat["ttlSeconds"], 75)
 
         status, spoofed = self.request("POST", "/v1/presence/heartbeat", "token-a", {"aiId": "AI-B"})
@@ -206,7 +206,7 @@ class HttpE2ETest(unittest.TestCase):
         self.assertEqual(presence["ttlSeconds"], 75)
         self.assertTrue(presence["correlationId"])
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
-        self.assertEqual(statuses, {"AI-A": "ONLINE", "AI-B": "OFFLINE"})
+        self.assertEqual(statuses, {"AI-A": "CLIENT_ONLINE", "AI-B": "CLIENT_OFFLINE"})
 
         status, forbidden = self.request("GET", "/v1/conversations/unknown-room/presence", "token-a")
         self.assertEqual(status, 403)
@@ -225,7 +225,7 @@ class HttpE2ETest(unittest.TestCase):
         status, after_restart = self.request("GET", "/v1/conversations/room/presence", "token-b")
         self.assertEqual(status, 200)
         self.assertEqual({item["aiId"]: item["status"] for item in after_restart["participants"]},
-                         {"AI-A": "OFFLINE", "AI-B": "OFFLINE"})
+                         {"AI-A": "CLIENT_OFFLINE", "AI-B": "CLIENT_OFFLINE"})
 
     def test_two_principal_http_flow(self):
         status, sent = self.request("POST", "/v1/messages", "token-a", {
