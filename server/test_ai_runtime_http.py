@@ -1,0 +1,144 @@
+import http.client
+import json
+import threading
+import unittest
+from http.server import HTTPServer
+
+from server.auth import Authenticator
+from server.http_server import MessengerHandler
+from server.messenger_backend import MessengerBackend
+from server.sqlite_store import SQLiteMessengerStore
+from server.two_agent_runtime import build_two_agent_runtime
+
+
+class FakeAdapter:
+    def __init__(self, provider_id):
+        self.provider_id = provider_id
+        self.calls = []
+
+    def enabled(self):
+        return True
+
+    def api_calls_enabled(self):
+        return True
+
+    def respond(self, prompt):
+        self.calls.append(prompt)
+        return {"text": self.provider_id + " response: " + prompt,
+                "providerId": self.provider_id, "model": self.provider_id + "-test"}
+
+
+class AiRuntimeHttpTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tokens = {"token-a": "AI-01", "token-b": "AI-02"}
+        cls.auth = Authenticator(cls.tokens)
+        cls.backend = MessengerBackend(
+            cls.tokens, {}, SQLiteMessengerStore(":memory:"), authenticator=cls.auth)
+        cls.backend.create_conversation(
+            "token-a", "private-01-02", ["AI-01", "AI-02"], "PRIVATE")
+        cls.backend.create_conversation(
+            "token-a", "group-01-02", ["AI-01", "AI-02"], "GROUP")
+        cls.ai01 = FakeAdapter("openai")
+        cls.ai02 = FakeAdapter("anthropic")
+        runtime = build_two_agent_runtime(
+            cls.backend, cls.tokens,
+            {"openai": cls.ai01, "anthropic": cls.ai02},
+            host_key_hex="cd" * 32,
+            assignments={"AI-01": "openai", "AI-02": "anthropic"})
+        MessengerHandler.backend = cls.backend
+        MessengerHandler.authenticator = cls.auth
+        MessengerHandler.agent_provider_router = runtime.router
+        MessengerHandler.provider_host = runtime.provider_host
+        MessengerHandler.agent_session_registry = runtime.session_registry
+        MessengerHandler.conversation_host = runtime.conversation_host
+        MessengerHandler.operational = None
+        MessengerHandler.rate_limiter = __import__(
+            "server.rate_limit", fromlist=["SlidingWindowRateLimiter"]
+        ).SlidingWindowRateLimiter()
+        cls.server = HTTPServer(("127.0.0.1", 0), MessengerHandler)
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+        cls.backend.close()
+
+    def request(self, method, path, token=None, payload=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+        headers = {}
+        body = None
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+            body = json.dumps(payload)
+        connection.request(method, path, body=body, headers=headers)
+        response = connection.getresponse()
+        data = json.loads(response.read().decode("utf-8"))
+        status = response.status
+        connection.close()
+        return status, data
+
+    def test_registration_requires_authentication(self):
+        status, body = self.request(
+            "POST", "/v1/ai/conversation/session/register",
+            payload={"conversationId": "private-01-02"})
+        self.assertEqual(status, 401)
+        self.assertEqual(body["error"], "authentication_required")
+
+    def test_each_ai_registers_its_own_private_room_session(self):
+        status_a, session_a = self.request(
+            "POST", "/v1/ai/conversation/session/register", "token-a",
+            {"conversationId": "private-01-02"})
+        status_b, session_b = self.request(
+            "POST", "/v1/ai/conversation/session/register", "token-b",
+            {"conversationId": "private-01-02"})
+        self.assertEqual(status_a, 201)
+        self.assertEqual(status_b, 201)
+        self.assertEqual(session_a["session"]["aiId"], "AI-01")
+        self.assertEqual(session_b["session"]["aiId"], "AI-02")
+
+    def test_group_room_cannot_register_provider_session(self):
+        status, body = self.request(
+            "POST", "/v1/ai/conversation/session/register", "token-a",
+            {"conversationId": "group-01-02"})
+        self.assertEqual(status, 403)
+        self.assertEqual(body["error"], "private_two_member_room_required")
+
+    def test_two_ai_turns_are_authenticated_and_attested(self):
+        for token in ("token-a", "token-b"):
+            status, _ = self.request(
+                "POST", "/v1/ai/conversation/session/register", token,
+                {"conversationId": "private-01-02"})
+            self.assertEqual(status, 201)
+        status_one, first = self.request(
+            "POST", "/v1/ai/conversation/turn", "token-a",
+            {"conversationId": "private-01-02", "agentId": "AI-02",
+             "requestId": "http-turn-1", "prompt": "Olá, AI-02."})
+        self.assertEqual(status_one, 201)
+        self.assertEqual(first["message"]["senderAiId"], "AI-02")
+        self.assertEqual(first["attestation"]["algorithm"], "HMAC-SHA256")
+        status_two, second = self.request(
+            "POST", "/v1/ai/conversation/turn", "token-a",
+            {"conversationId": "private-01-02", "agentId": "AI-01",
+             "requestId": "http-turn-2", "prompt": first["message"]["body"]})
+        self.assertEqual(status_two, 201)
+        self.assertEqual(second["message"]["senderAiId"], "AI-01")
+        self.assertEqual(self.ai02.calls[-1], "Olá, AI-02.")
+        self.assertEqual(self.ai01.calls[-1], first["message"]["body"])
+
+    def test_readiness_endpoint_reports_logical_runtime_only(self):
+        status, body = self.request("GET", "/v1/ai/provider/readiness", "token-a")
+        self.assertEqual(status, 200)
+        self.assertTrue(body["conversationHostAvailable"])
+        self.assertTrue(body["sessionRegistryAvailable"])
+        self.assertEqual(len(body["assignments"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
