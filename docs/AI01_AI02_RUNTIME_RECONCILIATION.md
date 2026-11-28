@@ -69,3 +69,5 @@ No live provider request, account login, device test, deployment, merge, release
 - Cached results are returned as defensive copies so callers cannot mutate the server-side replay cache.
 - The HTTP two-agent integration test now proves duplicate turns produce the same response and only one fake-provider invocation.
 - This closes the provider-call/message-persistence retry gap without adding a real provider or external credentials.
+
+- Added regression coverage proving provider exception details are not exposed through ProviderHostError, invalid request IDs are rejected before provider execution, and oversized prompts are rejected before provider execution.
