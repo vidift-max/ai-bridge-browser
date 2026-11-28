@@ -239,7 +239,7 @@ class HttpE2ETest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(visible["principalAiId"], "AI-B")
         self.assertEqual([item["conversationId"] for item in visible["conversations"]],
-                         ["collective-room"])
+                         ["collective-room", "room"])
 
         status, hidden = self.request("GET", "/v1/conversations", "token-c")
         self.assertEqual(status, 200)
