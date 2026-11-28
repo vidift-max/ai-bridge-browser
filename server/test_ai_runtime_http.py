@@ -226,7 +226,27 @@ class AiRuntimeHttpTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertTrue(body["conversationHostAvailable"])
         self.assertTrue(body["sessionRegistryAvailable"])
+        self.assertTrue(body["providerExecutionAvailable"])
         self.assertEqual(len(body["assignments"]), 2)
+
+    def test_readiness_does_not_claim_execution_without_usable_adapter(self):
+        from server.agent_provider_router import AgentProviderRouter
+
+        original = MessengerHandler.agent_provider_router
+        try:
+            MessengerHandler.agent_provider_router = AgentProviderRouter(
+                {}, assignments={"AI-01": "openai", "AI-02": "anthropic"})
+            status, body = self.request(
+                "GET", "/v1/ai/provider/readiness", "token-a")
+            self.assertEqual(status, 200)
+            self.assertTrue(body["conversationHostAvailable"])
+            self.assertTrue(body["sessionRegistryAvailable"])
+            self.assertFalse(body["providerExecutionAvailable"])
+            self.assertEqual(
+                [item["state"] for item in body["assignments"]],
+                ["NOT_IMPLEMENTED", "NOT_IMPLEMENTED"])
+        finally:
+            MessengerHandler.agent_provider_router = original
 
 
 if __name__ == "__main__":
