@@ -13,13 +13,15 @@ public class BridgeSessionCoordinatorTest {
         assertEquals(2, c.participants().size());
     }
 
-    @Test public void registrationDoesNotMeanOnline() {
+    @Test public void registrationAndAuthenticationDoNotProveOnlinePresence() {
         BridgeSessionCoordinator c = new BridgeSessionCoordinator();
         assertTrue(c.registerParticipant("AI-01", "subject-01", true));
         assertFalse(c.isOnline("AI-01", 10_000L));
         assertTrue(c.observeConnectivity("AI-01",
-                BridgeSessionCoordinator.Connectivity.ONLINE, 10_000L));
-        assertTrue(c.isOnline("AI-01", 10_001L));
+                BridgeSessionCoordinator.Connectivity.AUTHENTICATED, 10_000L));
+        assertFalse(c.isOnline("AI-01", 10_001L));
+        assertThrows(IllegalArgumentException.class, () -> c.observeConnectivity("AI-01",
+                BridgeSessionCoordinator.Connectivity.ONLINE, 10_002L));
         assertFalse(c.isOnline("AI-01", 70_001L));
     }
 
