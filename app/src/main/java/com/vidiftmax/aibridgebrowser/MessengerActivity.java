@@ -52,6 +52,7 @@ public final class MessengerActivity extends Activity {
     private boolean remoteSyncInProgress = false;
     private boolean presencePollInProgress = false;
     private boolean remoteConversationSyncInProgress = false;
+    private boolean outboxRetryInProgress = false;
     private static final long PRESENCE_INTERVAL_MS = 25_000L;
     private final Runnable presenceLoop = new Runnable() {
         @Override public void run() {
@@ -101,6 +102,11 @@ public final class MessengerActivity extends Activity {
         remoteSync.setAllCaps(false);
         remoteSync.setOnClickListener(v -> syncRemoteConversations(true));
         page.addView(remoteSync);
+        Button retryOutbox = new Button(this);
+        retryOutbox.setText("↻ Reenviar mensagens pendentes com segurança");
+        retryOutbox.setAllCaps(false);
+        retryOutbox.setOnClickListener(v -> retryPendingOutbox(true));
+        page.addView(retryOutbox);
 
         Button create = new Button(this);
         create.setText("＋ Nova conversa local");
@@ -504,41 +510,111 @@ public final class MessengerActivity extends Activity {
         }
     }
 
-    private void sendRemoteMessage(String body,JSONObject conversation) {
-        JSONArray members=conversation.optJSONArray("remoteMemberAiIds");
-        if(members==null) { Toast.makeText(this,"Lista de participantes remotos ausente.",Toast.LENGTH_LONG).show(); return; }
-        String own=getSharedPreferences(REMOTE_PREFS,MODE_PRIVATE).getString("ai_id","");
-        JSONArray recipients=new JSONArray();
-        for(int i=0;i<members.length();i++) {
-            String id=members.optString(i,""); if(!own.equals(id)) recipients.put(id);
+    private void sendRemoteMessage(String body, JSONObject conversation) {
+        JSONArray members = conversation.optJSONArray("remoteMemberAiIds");
+        if (members == null) {
+            Toast.makeText(this, "Lista de participantes remotos ausente.", Toast.LENGTH_LONG).show();
+            return;
         }
-        if(recipients.length()==0) { Toast.makeText(this,"Não há destinatários nesta conversa.",Toast.LENGTH_LONG).show(); return; }
-        final String cid=selectedConversationId;
+        String own = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", "");
+        JSONArray recipients = new JSONArray();
+        for (int i = 0; i < members.length(); i++) {
+            String id = members.optString(i, "");
+            if (!own.equals(id)) recipients.put(id);
+        }
+        if (recipients.length() == 0) {
+            Toast.makeText(this, "Não há destinatários nesta conversa.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        String cid = selectedConversationId;
+        String messageId = UUID.randomUUID().toString();
+        String clientRequestId = UUID.randomUUID().toString();
+        try {
+            JSONObject item = new JSONObject();
+            item.put("messageId", messageId);
+            item.put("clientRequestId", clientRequestId);
+            item.put("conversationId", cid);
+            item.put("senderLabel", own);
+            item.put("recipientAiIds", recipients);
+            item.put("body", body);
+            item.put("createdAtEpochMs", System.currentTimeMillis());
+            item.put("status", MessengerOutboxPolicy.PENDING);
+            item.put("localState", MessengerOutboxPolicy.PENDING);
+            JSONArray all = readMessages();
+            all.put(item);
+            boolean saved = prefs().edit().putString(KEY_MESSAGES, all.toString()).commit();
+            if (!saved) throw new IllegalStateException("outbox_persistence_failed_before_send");
+            composer.setText("");
+            renderMessages();
+            renderTransportSummary();
+            retryPendingOutbox(true);
+        } catch (JSONException | IllegalStateException error) {
+            Toast.makeText(this, "Mensagem não enviada: não foi possível salvar a fila local.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Retries persisted outbox records with their original idempotency keys. */
+    private void retryPendingOutbox(boolean showFeedback) {
+        final String cid = selectedConversationId;
+        JSONObject selected = selectedConversation();
+        if (selected == null || !selected.optBoolean("remote", false)) return;
+        synchronized (this) {
+            if (outboxRetryInProgress) return;
+            outboxRetryInProgress = true;
+        }
         new Thread(() -> {
+            int accepted = 0;
+            int failed = 0;
             try {
-                JSONObject response=remoteClient().sendMessage(cid,recipients,body);
-                String acceptedMessageId=response.optString("messageId", "");
-                if (acceptedMessageId.trim().isEmpty()) throw new IllegalStateException("server_message_id_missing");
-                BridgeSessionStore.serverAccepted(this, own, cid, acceptedMessageId);
-                runOnUiThread(() -> {
+                JSONArray all = readMessages();
+                for (int i = 0; i < all.length(); i++) {
+                    JSONObject item = all.optJSONObject(i);
+                    if (item == null || !cid.equals(item.optString("conversationId")) ||
+                            !MessengerOutboxPolicy.isRetryable(item.optString("status"))) continue;
+                    String messageId = item.optString("messageId", "");
+                    String requestId = item.optString("clientRequestId", "");
+                    String own = item.optString("senderLabel", "");
+                    JSONArray recipients = item.optJSONArray("recipientAiIds");
                     try {
-                        JSONObject item=new JSONObject();
-                        item.put("messageId",response.optString("messageId"));
-                        item.put("conversationId",cid); item.put("senderLabel",own);
-                        item.put("body",body); item.put("createdAtEpochMs",System.currentTimeMillis());
-                        item.put("sequence",response.optInt("sequence")); item.put("status","QUEUED_ON_SERVER");
-                        item.put("localState","SERVER_ACCEPTED");
-                        JSONArray all=readMessages(); all.put(item);
-                        prefs().edit().putString(KEY_MESSAGES,all.toString()).apply();
-                        composer.setText(""); renderMessages(); renderTransportSummary();
-                        Toast.makeText(this,"Mensagem enfileirada no servidor. Ainda não confirma leitura.",Toast.LENGTH_LONG).show();
-                    } catch(JSONException error) {
-                        Toast.makeText(this,"Mensagem enfileirada, mas o histórico local falhou.",Toast.LENGTH_LONG).show();
+                        if (messageId.trim().isEmpty() || requestId.trim().isEmpty() || recipients == null)
+                            throw new IllegalStateException("outbox_record_incomplete");
+                        JSONObject response = remoteClient().sendMessage(cid, recipients,
+                                item.optString("body", ""), messageId, requestId);
+                        if (!messageId.equals(response.optString("messageId", "")))
+                            throw new IllegalStateException("server_idempotency_response_mismatch");
+                        item.put("sequence", response.optInt("sequence"));
+                        item.put("status", MessengerOutboxPolicy.afterAcceptance());
+                        item.put("localState", "SERVER_ACCEPTED");
+                        item.remove("lastError");
+                        boolean saved = prefs().edit().putString(KEY_MESSAGES, all.toString()).commit();
+                        if (!saved) throw new IllegalStateException("accepted_message_local_update_failed");
+                        BridgeSessionStore.serverAccepted(this, own, cid, messageId);
+                        accepted++;
+                    } catch (Exception error) {
+                        item.put("status", MessengerOutboxPolicy.afterFailure());
+                        item.put("localState", MessengerOutboxPolicy.afterFailure());
+                        item.put("lastError", remoteError(error));
+                        prefs().edit().putString(KEY_MESSAGES, all.toString()).commit();
+                        failed++;
                     }
-                });
-            } catch(Exception error) {
-                runOnUiThread(() -> Toast.makeText(this,"Envio remoto falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
+                }
+            } catch (Exception error) {
+                failed++;
+            } finally {
+                synchronized (this) { outboxRetryInProgress = false; }
             }
+            final int acceptedCount = accepted;
+            final int failedCount = failed;
+            runOnUiThread(() -> {
+                if (cid.equals(selectedConversationId) && !isFinishing() && !isDestroyed()) {
+                    renderMessages();
+                    renderTransportSummary();
+                }
+                if (showFeedback) Toast.makeText(this,
+                        "Fila processada: " + acceptedCount + " aceita(s) pelo servidor · "
+                                + failedCount + " pendente(s) para nova tentativa.",
+                        Toast.LENGTH_LONG).show();
+            });
         }).start();
     }
 
@@ -595,7 +671,10 @@ public final class MessengerActivity extends Activity {
                         renderMessages();
                         renderTransportSummary();
                         JSONObject selected = selectedConversation();
-                        if (selected != null && selected.optBoolean("remote", false)) pollPresenceAndMessages();
+                        if (selected != null && selected.optBoolean("remote", false)) {
+                            retryPendingOutbox(false);
+                            pollPresenceAndMessages();
+                        }
                         if (showFeedback) Toast.makeText(this,
                                 "Salas atualizadas: " + remoteRooms.length() + " disponíveis para esta identidade.",
                                 Toast.LENGTH_LONG).show();
@@ -835,6 +914,7 @@ public final class MessengerActivity extends Activity {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) { presenceStatus.setText(text); renderPresenceParticipants(participants); }
                 });
                 syncRemoteMessages(false);
+                retryPendingOutbox(false);
             } catch (Exception error) {
                 runOnUiThread(() -> {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) {
