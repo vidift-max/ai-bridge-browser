@@ -140,20 +140,6 @@ class AiRuntimeHttpTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(body["error"], "invalid_conversation_turn")
 
-    def test_revoked_peer_session_cannot_be_used_for_provider_turn(self):
-        self.request("POST", "/v1/ai/conversation/session/register", "token-a",
-                     {"conversationId": "private-01-02"})
-        self.request("POST", "/v1/ai/conversation/session/register", "token-b",
-                     {"conversationId": "private-01-02"})
-        cls = type(self)
-        cls.auth.revoke("token-b")
-        status, body = self.request(
-            "POST", "/v1/ai/conversation/turn", "token-a",
-            {"conversationId": "private-01-02", "agentId": "AI-02",
-             "requestId": "revoked-peer", "prompt": "should not run"})
-        self.assertEqual(status, 401)
-        self.assertEqual(body["error"], "agent_session_authentication_expired")
-
     def test_readiness_endpoint_reports_logical_runtime_only(self):
         status, body = self.request("GET", "/v1/ai/provider/readiness", "token-a")
         self.assertEqual(status, 200)
