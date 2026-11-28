@@ -8,6 +8,9 @@ from server.sqlite_store import SQLiteMessengerStore
 from server.identity_registry import IdentityRegistry
 from server.rate_limit import SlidingWindowRateLimiter, RateLimitExceeded
 from server.request_context import authenticate_request, bearer_token
+from server.ai_conversation_host import AgentSessionError
+from server.ai_provider_host import ProviderHostError
+from server.two_agent_runtime import build_two_agent_runtime
 
 class MessengerHandler(BaseHTTPRequestHandler):
     backend=None
@@ -15,6 +18,10 @@ class MessengerHandler(BaseHTTPRequestHandler):
     rate_limiter=SlidingWindowRateLimiter()
     operational=None
     identity_registry=None
+    agent_provider_router=None
+    provider_host=None
+    agent_session_registry=None
+    conversation_host=None
 
     def _auth(self):
         return bearer_token(self.headers)
@@ -98,6 +105,29 @@ class MessengerHandler(BaseHTTPRequestHandler):
             except ValueError:
                 self._json(400,{"error":"invalid_identity"})
             return
+        if parsed.path == "/v1/ai/provider/readiness":
+            try:
+                identity = self._principal()
+                principal = identity.principal
+                self.backend.assert_authenticated_principal(self._auth(), principal)
+                self.rate_limiter.allow(principal.ai_id)
+                router = self.agent_provider_router
+                if router is None:
+                    self._json(503, {"error": "agent_provider_router_unavailable"})
+                    return
+                self._audit(identity, "AGENT_PROVIDER_READINESS_READ", principal.ai_id)
+                self._json(200, {
+                    "assignments": router.readiness(router.assigned_ai_ids()),
+                    "conversationHostAvailable": self.conversation_host is not None,
+                    "sessionRegistryAvailable": self.agent_session_registry is not None,
+                    "correlationId": identity.correlation_id,
+                })
+            except RateLimitExceeded:
+                self._json(429, {"error": "rate_limit_exceeded"})
+            except PermissionError as exc:
+                self._json(401 if str(exc) == "authentication_required" else 403,
+                           self._permission_error(exc))
+            return
         if parsed.path == "/v1/conversations":
             try:
                 identity=self._principal()
@@ -160,6 +190,60 @@ class MessengerHandler(BaseHTTPRequestHandler):
         self._json(404,{"error":"not_found"})
 
     def do_POST(self):
+        request_path = urlsplit(self.path).path
+        if request_path == "/v1/ai/conversation/session/register":
+            try:
+                if self.agent_session_registry is None:
+                    self._json(503, {"error": "agent_session_registry_unavailable"})
+                    return
+                identity = self._principal()
+                self.backend.assert_authenticated_principal(self._auth(), identity.principal)
+                self.rate_limiter.allow(identity.principal.ai_id)
+                payload = self._read_json()
+                if set(payload) != {"conversationId"}:
+                    raise ValueError("invalid_session_registration")
+                session = self.agent_session_registry.register(
+                    self._auth(), payload["conversationId"])
+                self._audit(identity, "AI_CONVERSATION_SESSION_REGISTERED",
+                            payload["conversationId"], session_ai_id=session["aiId"])
+                self._json(201, {"session": session,
+                                 "correlationId": identity.correlation_id})
+            except AgentSessionError as exc:
+                self._json(exc.status, {"error": exc.code})
+            except RateLimitExceeded:
+                self._json(429, {"error": "rate_limit_exceeded"})
+            except PermissionError as exc:
+                self._json(401 if str(exc) == "authentication_required" else 403,
+                           self._permission_error(exc))
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+                self._json(400, {"error": "invalid_session_registration"})
+            return
+        if request_path == "/v1/ai/conversation/turn":
+            try:
+                if self.conversation_host is None:
+                    self._json(503, {"error": "conversation_host_unavailable"})
+                    return
+                identity = self._principal()
+                self.backend.assert_authenticated_principal(self._auth(), identity.principal)
+                self.rate_limiter.allow(identity.principal.ai_id)
+                payload = self._read_json(max_length=12000)
+                result = self.conversation_host.respond(self._auth(), payload)
+                self._audit(identity, "AI_CONVERSATION_AGENT_TURN",
+                            result["message"]["messageId"],
+                            invoked_ai_id=result["message"]["senderAiId"])
+                self._json(201, {**result, "correlationId": identity.correlation_id})
+            except AgentSessionError as exc:
+                self._json(exc.status, {"error": exc.code})
+            except ProviderHostError as exc:
+                self._json(exc.status, {"error": exc.code})
+            except RateLimitExceeded:
+                self._json(429, {"error": "rate_limit_exceeded"})
+            except PermissionError as exc:
+                self._json(401 if str(exc) == "authentication_required" else 403,
+                           self._permission_error(exc))
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+                self._json(400, {"error": "invalid_conversation_turn"})
+            return
         if self.path=="/v1/presence/heartbeat":
             try:
                 identity=self._principal()
@@ -263,6 +347,15 @@ def serve(host="127.0.0.1",port=8080):
     MessengerHandler.authenticator=authenticator
     identity_registry=IdentityRegistry(RuntimeConfig.storage_path())
     MessengerHandler.identity_registry=identity_registry
+    runtime = build_two_agent_runtime(
+        backend, tokens, {},
+        host_key_hex=RuntimeConfig.optional("AI_PROVIDER_HOST_HMAC_KEY_HEX", ""),
+        assignments=RuntimeConfig.optional("MESSENGER_AI_PROVIDER_MAP", ""),
+    )
+    MessengerHandler.agent_provider_router=runtime.router
+    MessengerHandler.provider_host=runtime.provider_host
+    MessengerHandler.agent_session_registry=runtime.session_registry
+    MessengerHandler.conversation_host=runtime.conversation_host
     from server.operational_runtime import OperationalRuntime
     MessengerHandler.operational=OperationalRuntime()
     try: HTTPServer((host,port),MessengerHandler).serve_forever()
