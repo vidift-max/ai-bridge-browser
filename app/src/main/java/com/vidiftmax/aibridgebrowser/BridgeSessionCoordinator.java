@@ -72,6 +72,9 @@ final class BridgeSessionCoordinator {
     synchronized boolean observeConnectivity(String aiId, Connectivity connectivity, long verifiedAtMs) {
         require(aiId, "aiId");
         if (connectivity == null || verifiedAtMs <= 0) throw new IllegalArgumentException("observation");
+        if (connectivity == Connectivity.ONLINE) {
+            throw new IllegalArgumentException("online_requires_verified_heartbeat");
+        }
         Participant current = participants.get(aiId);
         if (current == null) return false;
         if (connectivity == Connectivity.ONLINE && !current.identityRegistered) {
