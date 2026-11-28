@@ -53,6 +53,10 @@ class MessengerBackend:
             self._idempotency[(msg.sender_ai_id, msg.client_request_id)] = msg.message_id
             self._next_sequence[msg.conversation_id] = max(self._next_sequence.get(msg.conversation_id,0), msg.sequence)
 
+    def known_ai_ids(self) -> Tuple[str, ...]:
+        """Return a stable, defensive snapshot of configured AI identities."""
+        return tuple(sorted(self._known_ai_ids))
+
     def close(self):
         self._store.close()
 
