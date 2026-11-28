@@ -140,6 +140,34 @@ class AiRuntimeHttpTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(body["error"], "invalid_conversation_turn")
 
+    def test_session_revocation_requires_authentication(self):
+        status, body = self.request(
+            "DELETE", "/v1/ai/conversation/session/private-01-02")
+        self.assertEqual(status, 401)
+        self.assertEqual(body["error"], "authentication_required")
+
+    def test_ai_can_revoke_only_its_own_registered_session(self):
+        for token in ("token-a", "token-b"):
+            status, _ = self.request(
+                "POST", "/v1/ai/conversation/session/register", token,
+                {"conversationId": "private-01-02"})
+            self.assertEqual(status, 201)
+        status, body = self.request(
+            "DELETE", "/v1/ai/conversation/session/private-01-02", "token-a")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["aiId"], "AI-01")
+        self.assertTrue(body["revoked"])
+        status_again, body_again = self.request(
+            "DELETE", "/v1/ai/conversation/session/private-01-02", "token-a")
+        self.assertEqual(status_again, 200)
+        self.assertFalse(body_again["revoked"])
+        status_turn, turn_body = self.request(
+            "POST", "/v1/ai/conversation/turn", "token-b",
+            {"conversationId": "private-01-02", "agentId": "AI-01",
+             "requestId": "revoked-session-turn", "prompt": "must not execute"})
+        self.assertEqual(status_turn, 409)
+        self.assertEqual(turn_body["error"], "agent_session_not_registered")
+
     def test_readiness_endpoint_reports_logical_runtime_only(self):
         status, body = self.request("GET", "/v1/ai/provider/readiness", "token-a")
         self.assertEqual(status, 200)
