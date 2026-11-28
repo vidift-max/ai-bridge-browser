@@ -113,6 +113,12 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
             self.host.execute("good-token", request)
         self.assertEqual(self.calls, [])
 
+    def test_oversized_prompt_is_rejected_before_provider(self):
+        request = dict(self.request, prompt="x" * 5001)
+        with self.assertRaisesRegex(ProviderHostError, "prompt_too_large"):
+            self.host.execute("good-token", request)
+        self.assertEqual(self.calls, [])
+
         host = AuthenticatedProviderHost(
             authenticate=lambda _token: "AI-ALPHA",
             authorize_agent=lambda *_args: True,
