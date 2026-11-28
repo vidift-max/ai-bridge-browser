@@ -2,6 +2,8 @@
 import json
 import os
 
+from server.provider_adapter_contract import adapter_contract_status
+
 
 class AgentProviderRouter:
     ALLOWED_PROVIDERS = {"openai", "anthropic", "google_gemini"}
@@ -39,12 +41,21 @@ class AgentProviderRouter:
     def assignment(self, ai_id):
         return self._assignments.get(ai_id)
 
+    def _usable_adapter(self, provider_id):
+        adapter = self._adapters.get(provider_id)
+        valid, _ = adapter_contract_status(adapter)
+        if not valid:
+            return None
+        if not adapter.enabled() or not adapter.api_calls_enabled():
+            return None
+        return adapter
+
     def resolve(self, ai_id):
         provider_id = self.assignment(ai_id)
         if provider_id is None:
             return None
-        adapter = self._adapters.get(provider_id)
-        if adapter is None or not adapter.enabled() or not adapter.api_calls_enabled():
+        adapter = self._usable_adapter(provider_id)
+        if adapter is None:
             return None
 
         def invoke(prompt):
@@ -61,18 +72,29 @@ class AgentProviderRouter:
         for ai_id in ai_ids:
             provider_id = self.assignment(ai_id)
             adapter = self._adapters.get(provider_id) if provider_id else None
-            configured = bool(adapter is not None and adapter.enabled())
+            contract_valid, contract_reason = adapter_contract_status(adapter)
+            configured = bool(contract_valid and adapter.enabled())
             enabled = bool(configured and adapter.api_calls_enabled())
+            if provider_id is None:
+                implementation = "NOT_ASSIGNED"
+                state = "NOT_ASSIGNED"
+            elif adapter is None:
+                implementation = "NOT_IMPLEMENTED"
+                state = "NOT_IMPLEMENTED"
+            elif not contract_valid:
+                implementation = "INVALID_ADAPTER"
+                state = "INVALID_ADAPTER"
+            else:
+                implementation = "AVAILABLE"
+                state = "READY" if enabled else (
+                    "DISABLED_BY_POLICY" if configured else "NOT_CONFIGURED")
             result.append({
                 "aiId": ai_id,
                 "providerId": provider_id,
-                "implementation": "AVAILABLE" if adapter is not None else (
-                    "NOT_ASSIGNED" if provider_id is None else "NOT_IMPLEMENTED"),
+                "implementation": implementation,
                 "configured": configured,
                 "apiCallsEnabled": enabled,
-                "state": "READY" if enabled else (
-                    "DISABLED_BY_POLICY" if configured else (
-                        "NOT_IMPLEMENTED" if provider_id is not None and adapter is None else (
-                            "NOT_ASSIGNED" if provider_id is None else "NOT_CONFIGURED"))),
+                "state": state,
+                "adapterContract": contract_reason,
             })
         return result
