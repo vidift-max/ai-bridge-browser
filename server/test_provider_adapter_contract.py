@@ -70,6 +70,33 @@ class ProviderAdapterContractTests(unittest.TestCase):
         self.assertEqual(item["adapterContract"], "ok")
         self.assertIsNotNone(router.resolve("AI-01"))
 
+    def test_policy_revocation_after_resolution_blocks_invocation(self):
+        class MutablePolicyAdapter(GoodAdapter):
+            def __init__(self):
+                self.allowed = True
+                self.calls = []
+
+            def enabled(self):
+                return self.allowed
+
+            def api_calls_enabled(self):
+                return self.allowed
+
+            def respond(self, prompt):
+                self.calls.append(prompt)
+                return {"text": prompt, "model": "test-model"}
+
+        adapter = MutablePolicyAdapter()
+        router = AgentProviderRouter(
+            {"openai": adapter}, assignments={"AI-01": "openai"})
+        invoke = router.resolve("AI-01")
+        self.assertIsNotNone(invoke)
+        adapter.allowed = False
+        from server.provider_adapter_contract import ProviderPolicyDisabled
+        with self.assertRaisesRegex(ProviderPolicyDisabled, "provider_disabled_by_policy"):
+            invoke("must not be sent")
+        self.assertEqual(adapter.calls, [])
+
     def test_capability_snapshot_is_used_for_one_readiness_check(self):
         router = AgentProviderRouter(
             {"openai": FlippingAdapter()}, assignments={"AI-01": "openai"})
