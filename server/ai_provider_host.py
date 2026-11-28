@@ -38,6 +38,8 @@ class AuthenticatedProviderHost:
             raise ValueError("attestation_key_must_be_at_least_32_bytes")
         if not isinstance(server_identity, str) or not server_identity.strip():
             raise ValueError("server_identity_required")
+        if not isinstance(max_requests, int) or isinstance(max_requests, bool) or max_requests < 1:
+            raise ValueError("invalid_max_requests")
         self._authenticate = authenticate
         self._authorize_agent = authorize_agent
         self._resolve_provider = resolve_provider
