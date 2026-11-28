@@ -163,10 +163,24 @@ class AuthenticatedProviderHost:
                 or not isinstance(statement["issuedAt"], int)
                 or isinstance(statement["issuedAt"], bool)):
             return False
-        for field in ("conversationId", "agentId", "requestId", "principal",
-                      "serverIdentity", "providerId", "model"):
-            if not isinstance(statement[field], str) or not statement[field].strip():
+        if len(response_text) > 20000:
+            return False
+        field_limits = {
+            "conversationId": 128,
+            "agentId": 128,
+            "requestId": self.MAX_REQUEST_ID_CHARS,
+            "principal": 128,
+            "serverIdentity": 128,
+            "providerId": self.MAX_PROVIDER_ID_CHARS,
+            "model": self.MAX_MODEL_CHARS,
+        }
+        for field, limit in field_limits.items():
+            if (not isinstance(statement[field], str)
+                    or not statement[field].strip()
+                    or len(statement[field]) > limit):
                 return False
+        if not re.fullmatch(r"[A-Za-z0-9._:-]+", statement["requestId"]):
+            return False
         expected_digest = hashlib.sha256(response_text.encode("utf-8")).hexdigest()
         if (not isinstance(statement["responseSha256"], str)
                 or not hmac.compare_digest(statement["responseSha256"], expected_digest)):
