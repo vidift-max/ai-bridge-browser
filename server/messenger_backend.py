@@ -95,6 +95,19 @@ class MessengerBackend:
         return {"conversationId": conversation_id, "ttlSeconds": self.PRESENCE_TTL_SECONDS,
                 "participants": participants}
 
+    def list_conversations(self, bearer_token: str) -> List[Dict[str, object]]:
+        ai_id = self.authenticate(bearer_token)
+        visible = []
+        for conversation_id, members in sorted(self._conversations.items()):
+            if ai_id not in members:
+                continue
+            visible.append({
+                "conversationId": conversation_id,
+                "memberAiIds": sorted(members),
+                "memberCount": len(members),
+            })
+        return visible
+
     def create_conversation(self, bearer_token: str, conversation_id: str,
                             member_ai_ids: List[str], kind: str = "GROUP") -> Dict[str, object]:
         creator = self.authenticate(bearer_token)
