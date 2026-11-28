@@ -105,6 +105,16 @@ class TwoAgentRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
             self.runtime.session_registry.register("token-a", "group-01-02")
 
+    def test_requester_cannot_invoke_its_own_identity(self):
+        self.register_both()
+        with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
+            self.runtime.conversation_host.respond("token-a", {
+                "conversationId": "private-01-02", "agentId": "AI-01",
+                "requestId": "self-invoke", "prompt": "Não deve executar.",
+            })
+        self.assertEqual(self.ai01.calls, [])
+        self.assertEqual(self.ai02.calls, [])
+
     def test_non_member_target_cannot_be_invoked(self):
         self.register_both()
         with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
