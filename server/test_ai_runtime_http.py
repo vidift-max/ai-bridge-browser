@@ -132,6 +132,28 @@ class AiRuntimeHttpTests(unittest.TestCase):
         self.assertEqual(self.ai02.calls[-1], "Olá, AI-02.")
         self.assertEqual(self.ai01.calls[-1], first["message"]["body"])
 
+    def test_duplicate_ai_turn_is_idempotent_end_to_end(self):
+        for token in ("token-a", "token-b"):
+            status, _ = self.request(
+                "POST", "/v1/ai/conversation/session/register", token,
+                {"conversationId": "private-01-02"})
+            self.assertEqual(status, 201)
+        payload = {
+            "conversationId": "private-01-02",
+            "agentId": "AI-02",
+            "requestId": "http-idempotent-1",
+            "prompt": "uma pergunta idempotente",
+        }
+        status_one, first = self.request(
+            "POST", "/v1/ai/conversation/turn", "token-a", payload)
+        status_two, second = self.request(
+            "POST", "/v1/ai/conversation/turn", "token-a", payload)
+        self.assertEqual(status_one, 201)
+        self.assertEqual(status_two, 201)
+        self.assertEqual(second, first)
+        self.assertEqual(
+            self.ai02.calls.count("uma pergunta idempotente"), 1)
+
     def test_malformed_turn_payload_returns_400_not_server_error(self):
         status, body = self.request(
             "POST", "/v1/ai/conversation/turn", "token-a",
