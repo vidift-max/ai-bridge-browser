@@ -44,7 +44,7 @@ class AuthenticatedProviderHost:
         self.server_identity = server_identity
         self._clock = clock or time.time
         self._max_requests = max_requests
-        self._seen = set()
+        self._seen = {}
         self._inflight = set()
         self._lock = threading.Lock()
 
@@ -90,7 +90,12 @@ class AuthenticatedProviderHost:
 
         replay_key = (str(principal), validated["requestId"])
         with self._lock:
-            if replay_key in self._seen or replay_key in self._inflight:
+            cached = self._seen.get(replay_key)
+            if cached is not None:
+                if cached["request"] != validated:
+                    raise ProviderHostError("request_id_reused", 409)
+                return cached["result"]
+            if replay_key in self._inflight:
                 raise ProviderHostError("duplicate_request", 409)
             if len(self._seen) + len(self._inflight) >= self._max_requests:
                 raise ProviderHostError("host_capacity_reached", 429)
@@ -120,10 +125,6 @@ class AuthenticatedProviderHost:
                 self._inflight.discard(replay_key)
             raise ProviderHostError("provider_execution_failed", 502) from exc
 
-        with self._lock:
-            self._inflight.discard(replay_key)
-            self._seen.add(replay_key)
-
         issued_at = int(self._clock())
         statement = {
             "conversationId": validated["conversationId"],
@@ -138,11 +139,15 @@ class AuthenticatedProviderHost:
         }
         signature = hmac.new(self._key, self._canonical(statement),
                              hashlib.sha256).hexdigest()
-        return {
+        result = {
             "text": text,
             "attestation": {"statement": statement, "signature": signature,
                             "algorithm": "HMAC-SHA256"},
         }
+        with self._lock:
+            self._inflight.discard(replay_key)
+            self._seen[replay_key] = {"request": validated, "result": result}
+        return result
 
     def verify_attestation(self, attestation, response_text):
         if not isinstance(attestation, dict) or set(attestation) != {
