@@ -108,6 +108,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(0xFF0C0D11);
+        getWindow().setNavigationBarColor(0xFF0C0D11);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         buildChrome();
         if (savedInstanceState != null) automationPaused = savedInstanceState.getBoolean(STATE_PAUSED, false);
@@ -201,6 +203,7 @@ public final class MainActivity extends Activity {
 
         tabStrip = new LinearLayout(this);
         tabStrip.setOrientation(LinearLayout.HORIZONTAL);
+        tabStrip.setBackgroundColor(0xFF101116);
         HorizontalScrollView tabScroller = new HorizontalScrollView(this);
         tabScroller.setHorizontalScrollBarEnabled(false);
         tabScroller.addView(tabStrip);
@@ -573,12 +576,17 @@ public final class MainActivity extends Activity {
                             ? "perfil WebView separado atribuído; isolamento ainda requer teste no dispositivo"
                             : "perfil padrão compartilhado; contas diferentes não estão isoladas"));
             tabButton.setTextSize(11);
+            tabButton.setTextColor(0xFFD4B470);
+            tabButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    i == activeTab ? 0xFF34302A : 0xFF202127));
             tabButton.setOnClickListener(v -> selectTab(index));
             item.addView(tabButton);
 
             Button lock = new Button(this);
             lock.setText(tab.locked ? "🔒" : "🔓");
             lock.setTextSize(11);
+            lock.setTextColor(0xFFD4B470);
+            lock.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF202127));
             lock.setContentDescription(tab.locked ? "Desbloquear aba " + (index + 1) : "Bloquear aba " + (index + 1));
             lock.setOnClickListener(v -> {
                 tab.locked = !tab.locked;
