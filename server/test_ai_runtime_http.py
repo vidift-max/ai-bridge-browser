@@ -180,6 +180,23 @@ class AiRuntimeHttpTests(unittest.TestCase):
         finally:
             MessengerHandler.provider_host = original
 
+    def test_readiness_lists_known_ai_without_provider_assignment(self):
+        from server.agent_provider_router import AgentProviderRouter
+
+        original = MessengerHandler.agent_provider_router
+        try:
+            MessengerHandler.agent_provider_router = AgentProviderRouter(
+                {"openai": self.ai01}, assignments={"AI-01": "openai"})
+            status, body = self.request(
+                "GET", "/v1/ai/provider/readiness", "token-a")
+            self.assertEqual(status, 200)
+            self.assertEqual(
+                [item["aiId"] for item in body["assignments"]],
+                ["AI-01", "AI-02"])
+            self.assertEqual(body["assignments"][1]["state"], "NOT_ASSIGNED")
+        finally:
+            MessengerHandler.agent_provider_router = original
+
     def test_readiness_endpoint_reports_logical_runtime_only(self):
         status, body = self.request("GET", "/v1/ai/provider/readiness", "token-a")
         self.assertEqual(status, 200)
