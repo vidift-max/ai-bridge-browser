@@ -98,6 +98,20 @@ class MessengerHandler(BaseHTTPRequestHandler):
             except ValueError:
                 self._json(400,{"error":"invalid_identity"})
             return
+        if parsed.path == "/v1/conversations":
+            try:
+                identity=self._principal()
+                principal=identity.principal
+                self.backend.assert_authenticated_principal(self._auth(), principal)
+                conversations=self.backend.list_conversations(self._auth())
+                self._audit(identity, "CONVERSATIONS_LIST", principal.ai_id,
+                            count=str(len(conversations)))
+                self._json(200, {"principalAiId":principal.ai_id,
+                                 "correlationId":identity.correlation_id,
+                                 "conversations":conversations})
+            except PermissionError as exc:
+                self._json(401 if str(exc)=="authentication_required" else 403,self._permission_error(exc))
+            return
         if len(parts)==5 and parts[1:3]==["v1","conversations"] and parts[4]=="presence":
             try:
                 identity=self._principal()
@@ -105,7 +119,7 @@ class MessengerHandler(BaseHTTPRequestHandler):
                 self.backend.assert_authenticated_principal(self._auth(), principal)
                 presence=self.backend.conversation_presence(self._auth(), parts[3])
                 self._audit(identity, "PRESENCE_READ", parts[3],
-                            online_count=str(sum(1 for item in presence["participants"] if item["status"]=="ONLINE")))
+                            online_count=str(sum(1 for item in presence["participants"] if item["status"]=="CLIENT_ONLINE")))
                 self._json(200, {**presence, "principalAiId":principal.ai_id,
                                  "correlationId":identity.correlation_id})
             except PermissionError as exc:
