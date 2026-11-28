@@ -124,7 +124,7 @@ class AiRuntimeHttpTests(unittest.TestCase):
         self.assertEqual(first["message"]["senderAiId"], "AI-02")
         self.assertEqual(first["attestation"]["algorithm"], "HMAC-SHA256")
         status_two, second = self.request(
-            "POST", "/v1/ai/conversation/turn", "token-a",
+            "POST", "/v1/ai/conversation/turn", "token-b",
             {"conversationId": "private-01-02", "agentId": "AI-01",
              "requestId": "http-turn-2", "prompt": first["message"]["body"]})
         self.assertEqual(status_two, 201)
