@@ -6,6 +6,10 @@ usable. No provider network call is made by this module.
 """
 
 
+class ProviderPolicyDisabled(Exception):
+    """Raised when adapter policy is disabled at the instant of invocation."""
+
+
 REQUIRED_ADAPTER_METHODS = ("enabled", "api_calls_enabled", "respond")
 
 
