@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+import time
+import threading
 from typing import Dict, List, Set, Tuple
 from server.auth import Authenticator
 from server.sqlite_store import SQLiteMessengerStore
@@ -18,6 +20,7 @@ class MessengerBackend:
     MAX_BODY_LENGTH = 5000
     MAX_ID_LENGTH = 200
     MAX_ROOM_MEMBERS = 20
+    PRESENCE_TTL_SECONDS = 75
 
     def __init__(self, tokens: Dict[str, str], conversations: Dict[str, Set[str]], store=None, authenticator=None):
         self._tokens = dict(tokens)
@@ -34,6 +37,8 @@ class MessengerBackend:
             self._conversations.setdefault(conversation_id, normalized)
             self._store.save_conversation(conversation_id, sorted(normalized))
         self._messages: Dict[str, Message] = {}
+        self._presence = {}
+        self._presence_lock = threading.RLock()
         self._idempotency: Dict[Tuple[str, str], str] = {}
         self._next_sequence: Dict[str, int] = {}
         acknowledgements = self._store.load_acknowledgements()
@@ -63,6 +68,32 @@ class MessengerBackend:
         if current.ai_id != principal.ai_id or current.credential_generation != principal.credential_generation:
             raise PermissionError("stale_authenticated_principal")
         return current.ai_id
+
+    def heartbeat(self, bearer_token: str, now: float = None) -> Dict[str, object]:
+        ai_id = self.authenticate(bearer_token)
+        observed_at = time.monotonic() if now is None else float(now)
+        with self._presence_lock:
+            self._presence[ai_id] = observed_at
+        return {"aiId": ai_id, "status": "ONLINE", "ttlSeconds": self.PRESENCE_TTL_SECONDS}
+
+    def conversation_presence(self, bearer_token: str, conversation_id: str,
+                              now: float = None) -> Dict[str, object]:
+        ai_id = self.authenticate(bearer_token)
+        self.authorize_member(ai_id, conversation_id)
+        observed_at = time.monotonic() if now is None else float(now)
+        members = self._conversations[conversation_id]
+        with self._presence_lock:
+            participants = []
+            for member_ai_id in sorted(members):
+                last_seen = self._presence.get(member_ai_id)
+                online = last_seen is not None and 0 <= observed_at - last_seen <= self.PRESENCE_TTL_SECONDS
+                participants.append({
+                    "aiId": member_ai_id,
+                    "status": "ONLINE" if online else "OFFLINE",
+                    "lastHeartbeatAgeSeconds": None if last_seen is None else max(0, int(observed_at - last_seen))
+                })
+        return {"conversationId": conversation_id, "ttlSeconds": self.PRESENCE_TTL_SECONDS,
+                "participants": participants}
 
     def create_conversation(self, bearer_token: str, conversation_id: str,
                             member_ai_ids: List[str], kind: str = "GROUP") -> Dict[str, object]:
