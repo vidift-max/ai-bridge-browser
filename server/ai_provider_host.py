@@ -23,6 +23,8 @@ class AuthenticatedProviderHost:
     REQUIRED_FIELDS = {"conversationId", "agentId", "requestId", "prompt"}
     MAX_PROMPT_CHARS = 5000
     MAX_REQUEST_ID_CHARS = 128
+    MAX_PROVIDER_ID_CHARS = 128
+    MAX_MODEL_CHARS = 256
 
     def __init__(self, *, authenticate, authorize_agent, resolve_provider,
                  attestation_key, server_identity="AI-BRIDGE-HOST",
@@ -43,6 +45,7 @@ class AuthenticatedProviderHost:
         self._clock = clock or time.time
         self._max_requests = max_requests
         self._seen = set()
+        self._inflight = set()
         self._lock = threading.Lock()
 
     @staticmethod
@@ -87,11 +90,11 @@ class AuthenticatedProviderHost:
 
         replay_key = (str(principal), validated["requestId"])
         with self._lock:
-            if replay_key in self._seen:
+            if replay_key in self._seen or replay_key in self._inflight:
                 raise ProviderHostError("duplicate_request", 409)
-            if len(self._seen) >= self._max_requests:
+            if len(self._seen) + len(self._inflight) >= self._max_requests:
                 raise ProviderHostError("host_capacity_reached", 429)
-            self._seen.add(replay_key)
+            self._inflight.add(replay_key)
 
         try:
             provider = self._resolve_provider(validated["agentId"])
@@ -103,13 +106,23 @@ class AuthenticatedProviderHost:
             text = result["text"]
             if not isinstance(text, str) or not text.strip() or len(text) > 20000:
                 raise ProviderHostError("invalid_provider_text", 502)
-            for field in ("providerId", "model"):
-                if not isinstance(result[field], str) or not result[field].strip():
+            for field, limit in (("providerId", self.MAX_PROVIDER_ID_CHARS),
+                                ("model", self.MAX_MODEL_CHARS)):
+                if (not isinstance(result[field], str) or not result[field].strip()
+                        or len(result[field]) > limit):
                     raise ProviderHostError("invalid_provider_metadata", 502)
         except ProviderHostError:
+            with self._lock:
+                self._inflight.discard(replay_key)
             raise
         except Exception as exc:
+            with self._lock:
+                self._inflight.discard(replay_key)
             raise ProviderHostError("provider_execution_failed", 502) from exc
+
+        with self._lock:
+            self._inflight.discard(replay_key)
+            self._seen.add(replay_key)
 
         issued_at = int(self._clock())
         statement = {
@@ -124,7 +137,7 @@ class AuthenticatedProviderHost:
             "issuedAt": issued_at,
         }
         signature = hmac.new(self._key, self._canonical(statement),
-                              hashlib.sha256).hexdigest()
+                             hashlib.sha256).hexdigest()
         return {
             "text": text,
             "attestation": {"statement": statement, "signature": signature,
