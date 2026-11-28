@@ -71,6 +71,8 @@ class AgentProviderRouter:
                 "configured": configured,
                 "apiCallsEnabled": enabled,
                 "state": "READY" if enabled else (
-                    "DISABLED_BY_POLICY" if configured else "NOT_CONFIGURED"),
+                    "DISABLED_BY_POLICY" if configured else (
+                        "NOT_IMPLEMENTED" if provider_id is not None and adapter is None else (
+                            "NOT_ASSIGNED" if provider_id is None else "NOT_CONFIGURED"))),
             })
         return result
