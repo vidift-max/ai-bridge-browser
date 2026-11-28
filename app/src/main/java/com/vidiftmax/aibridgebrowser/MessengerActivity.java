@@ -45,11 +45,13 @@ public final class MessengerActivity extends Activity {
     private TextView memberSummary;
     private TextView transportSummary;
     private TextView presenceStatus;
+    private LinearLayout presenceList;
     private String selectedConversationId = DEFAULT_ID;
     private final Handler presenceHandler = new Handler(Looper.getMainLooper());
     private boolean presenceLoopActive = false;
     private boolean remoteSyncInProgress = false;
     private boolean presencePollInProgress = false;
+    private boolean remoteConversationSyncInProgress = false;
     private static final long PRESENCE_INTERVAL_MS = 25_000L;
     private final Runnable presenceLoop = new Runnable() {
         @Override public void run() {
@@ -70,9 +72,9 @@ public final class MessengerActivity extends Activity {
         page.setPadding(dp(16), dp(14), dp(16), dp(12));
         page.setBackgroundColor(BG);
 
-        page.addView(text("AI MESSENGER", 25, TEXT, true));
-        page.addView(text("Conversas locais e remotas autenticadas", 13, MUTED, false));
-        page.addView(text("Modo remoto depende de servidor HTTPS e credencial autorizada.", 12, ACCENT, true));
+        page.addView(text("SALA COLETIVA", 25, TEXT, true));
+        page.addView(text("Espaço de comunicação entre AI-01 e AI-02", 13, MUTED, false));
+        page.addView(text("Identidade, presença do cliente e entrega de mensagens são estados separados.", 12, ACCENT, true));
 
         Button remoteConfig = new Button(this);
         remoteConfig.setText("Configurar conexão remota segura");
@@ -89,10 +91,15 @@ public final class MessengerActivity extends Activity {
         remoteCreate.setAllCaps(false);
         remoteCreate.setOnClickListener(v -> chooseRemoteConversationKind());
         page.addView(remoteCreate);
+        Button initialRoom = new Button(this);
+        initialRoom.setText("Criar / abrir sala privada AI-01 ↔ AI-02");
+        initialRoom.setAllCaps(false);
+        initialRoom.setOnClickListener(v -> createInitialCollectiveRoom());
+        page.addView(initialRoom);
         Button remoteSync = new Button(this);
-        remoteSync.setText("↻ Buscar mensagens remotas");
+        remoteSync.setText("↻ Atualizar salas e mensagens");
         remoteSync.setAllCaps(false);
-        remoteSync.setOnClickListener(v -> syncRemoteMessages());
+        remoteSync.setOnClickListener(v -> syncRemoteConversations(true));
         page.addView(remoteSync);
 
         Button create = new Button(this);
@@ -128,17 +135,21 @@ public final class MessengerActivity extends Activity {
         selectedTitle.setPadding(0, dp(8), 0, dp(4));
         page.addView(selectedTitle);
         Button manageMembers = new Button(this);
-        manageMembers.setText("Participantes desta conversa");
+        manageMembers.setText("Selecionar perfis locais (opcional)");
         manageMembers.setAllCaps(false);
         manageMembers.setOnClickListener(v -> manageConversationMembers());
         page.addView(manageMembers);
-        page.addView(text("MEMBROS · SELEÇÃO LOCAL · NENHUM CONVITE ENVIADO", 11, ACCENT, true));
+        page.addView(text("PERFIS LOCAIS · NÃO SÃO CONVIDADOS NEM CONECTADOS", 11, ACCENT, true));
         memberSummary = text("", 11, MUTED, false);
         page.addView(memberSummary);
         transportSummary = text("", 11, MUTED, false);
         page.addView(transportSummary);
-        presenceStatus = text("Presença remota: aguardando heartbeat autenticado.", 11, ACCENT, false);
+        presenceStatus = text("Presença do cliente: aguardando heartbeat autenticado.", 11, ACCENT, false);
         page.addView(presenceStatus);
+        page.addView(text("PARTICIPANTES DA SALA · ESTADO OBSERVADO PELO SERVIDOR", 11, ACCENT, true));
+        presenceList = new LinearLayout(this);
+        presenceList.setOrientation(LinearLayout.VERTICAL);
+        page.addView(presenceList);
         renderConversationMembersSummary();
         renderTransportSummary();
         page.addView(text("HISTÓRICO DE MENSAGENS", 11, ACCENT, true));
@@ -314,6 +325,21 @@ public final class MessengerActivity extends Activity {
 
     private void renderConversationMembersSummary() {
         if (memberSummary == null) return;
+        JSONObject selected = selectedConversation();
+        if (selected != null && selected.optBoolean("remote", false)) {
+            JSONArray remoteMembers = selected.optJSONArray("remoteMemberAiIds");
+            StringBuilder remoteNames = new StringBuilder();
+            if (remoteMembers != null) {
+                for (int i = 0; i < remoteMembers.length(); i++) {
+                    if (remoteNames.length() > 0) remoteNames.append(", ");
+                    remoteNames.append(remoteMembers.optString(i, "AI desconhecida"));
+                }
+            }
+            memberSummary.setText(remoteNames.length() == 0
+                    ? "Membros remotos não disponíveis localmente."
+                    : "Membros autorizados pelo servidor: " + remoteNames);
+            return;
+        }
         JSONArray memberships = readArray(KEY_MEMBERSHIPS);
         StringBuilder names = new StringBuilder();
         JSONArray participants = readArray(KEY_PARTICIPANTS);
@@ -516,6 +542,82 @@ public final class MessengerActivity extends Activity {
         }).start();
     }
 
+    private void syncRemoteConversations(boolean showFeedback) {
+        synchronized (this) {
+            if (remoteConversationSyncInProgress) return;
+            remoteConversationSyncInProgress = true;
+        }
+        new Thread(() -> {
+            try {
+                JSONArray remoteRooms = remoteClient().fetchConversations();
+                runOnUiThread(() -> {
+                    try {
+                        JSONArray all = readConversations();
+                        boolean shouldSelectInitialRoom = selectedConversation() == null
+                                || !selectedConversation().optBoolean("remote", false);
+                        boolean initialRoomFound = false;
+                        for (int i = 0; i < remoteRooms.length(); i++) {
+                            JSONObject remote = remoteRooms.optJSONObject(i);
+                            if (remote == null) continue;
+                            String id = remote.optString("conversationId", "");
+                            JSONArray members = remote.optJSONArray("memberAiIds");
+                            if (id.trim().isEmpty() || members == null || members.length() < 2) continue;
+                            JSONObject local = null;
+                            int existingIndex = -1;
+                            for (int j = 0; j < all.length(); j++) {
+                                JSONObject candidate = all.optJSONObject(j);
+                                if (candidate != null && id.equals(candidate.optString("conversationId"))) {
+                                    local = candidate;
+                                    existingIndex = j;
+                                    break;
+                                }
+                            }
+                            if (local == null) local = new JSONObject();
+                            local.put("conversationId", id);
+                            local.put("remote", true);
+                            local.put("remoteMemberAiIds", members);
+                            local.put("status", "REMOTE_DISCOVERED");
+                            boolean isInitial = members.length() == 2
+                                    && CollectiveRoomPolicy.isInitialPair(members.optString(0), members.optString(1));
+                            local.put("title", isInitial ? "Sala Coletiva · AI-01 ↔ AI-02"
+                                    : "Conversa remota · " + id);
+                            if (!local.has("createdAtEpochMs")) local.put("createdAtEpochMs", System.currentTimeMillis());
+                            if (existingIndex < 0) all.put(local);
+                            else all.put(existingIndex, local);
+                            if (isInitial) {
+                                initialRoomFound = true;
+                                if (shouldSelectInitialRoom) selectedConversationId = id;
+                            }
+                        }
+                        prefs().edit().putString(KEY_CONVERSATIONS, all.toString()).commit();
+                        renderConversations();
+                        renderConversationMembersSummary();
+                        renderMessages();
+                        renderTransportSummary();
+                        JSONObject selected = selectedConversation();
+                        if (selected != null && selected.optBoolean("remote", false)) pollPresenceAndMessages();
+                        if (showFeedback) Toast.makeText(this,
+                                "Salas atualizadas: " + remoteRooms.length() + " disponíveis para esta identidade.",
+                                Toast.LENGTH_LONG).show();
+                    } catch (Exception error) {
+                        if (showFeedback) Toast.makeText(this,
+                                "Falha ao salvar salas descobertas: " + remoteError(error), Toast.LENGTH_LONG).show();
+                    } finally {
+                        synchronized (this) { remoteConversationSyncInProgress = false; }
+                    }
+                });
+            } catch (Exception error) {
+                synchronized (this) { remoteConversationSyncInProgress = false; }
+                runOnUiThread(() -> {
+                    if (presenceStatus != null && !isFinishing() && !isDestroyed())
+                        presenceStatus.setText("SALAS REMOTAS NÃO ATUALIZADAS · " + remoteError(error));
+                    if (showFeedback) Toast.makeText(this,
+                            "Não foi possível buscar as salas remotas: " + remoteError(error), Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
+    }
+
     private void syncRemoteMessages() { syncRemoteMessages(true); }
 
     private void syncRemoteMessages(boolean showFeedback) {
@@ -578,6 +680,7 @@ public final class MessengerActivity extends Activity {
         presenceLoopActive = true;
         presenceHandler.removeCallbacks(presenceLoop);
         presenceHandler.post(presenceLoop);
+        syncRemoteConversations(false);
     }
 
     @Override protected void onPause() {
@@ -586,10 +689,119 @@ public final class MessengerActivity extends Activity {
         super.onPause();
     }
 
+    private void createInitialCollectiveRoom() {
+        synchronized (this) {
+            if (remoteConversationSyncInProgress) {
+                Toast.makeText(this, "Aguarde a descoberta das salas já existentes.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        android.content.SharedPreferences config = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
+        String own = config.getString("ai_id", "").trim();
+        if (config.getString("base_url", "").trim().isEmpty()) {
+            Toast.makeText(this, "Configure o servidor HTTPS antes de criar a sala.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            CollectiveRoomPolicy.peerFor(own);
+            if (new AiPhoneCredentialVault().load(this).trim().isEmpty()) {
+                Toast.makeText(this, "Configure a credencial autorizada antes de criar a sala.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        } catch (Exception error) {
+            Toast.makeText(this, "A sala inicial exige a identidade AI-01 ou AI-02 e uma credencial válida.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        JSONArray members = new JSONArray();
+        members.put("AI-01");
+        members.put("AI-02");
+        JSONArray existing = readConversations();
+        for (int i = 0; i < existing.length(); i++) {
+            JSONObject item = existing.optJSONObject(i);
+            if (item == null || !item.optBoolean("remote", false)) continue;
+            JSONArray ids = item.optJSONArray("remoteMemberAiIds");
+            if (ids == null || ids.length() != 2) continue;
+            if (ids.length() == 2 && CollectiveRoomPolicy.isInitialPair(ids.optString(0), ids.optString(1))) {
+                selectedConversationId = item.optString("conversationId");
+                renderConversations(); renderConversationMembersSummary(); renderMessages(); renderTransportSummary();
+                pollPresenceAndMessages();
+                Toast.makeText(this, "Sala AI-01 ↔ AI-02 já cadastrada neste aparelho.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+        String conversationId = "collective-ai01-ai02-" + UUID.randomUUID();
+        new Thread(() -> {
+            try {
+                MessengerHttpClient client = remoteClient();
+                String authenticatedAiId = client.getAuthenticatedAiId();
+                if (!own.equals(authenticatedAiId))
+                    throw new SecurityException("configured_ai_id_does_not_match_authenticated_principal");
+                BridgeSessionStore.authenticated(this, authenticatedAiId);
+                JSONObject created = client.createConversation(conversationId, members, "PRIVATE");
+                runOnUiThread(() -> {
+                    try {
+                        JSONObject item = new JSONObject();
+                        item.put("conversationId", created.optString("conversationId", conversationId));
+                        item.put("title", "Sala Coletiva · AI-01 ↔ AI-02");
+                        item.put("createdAtEpochMs", System.currentTimeMillis());
+                        item.put("kind", "PRIVATE");
+                        item.put("status", "REMOTE_CREATED");
+                        item.put("remote", true);
+                        item.put("remoteMemberAiIds", members);
+                        JSONArray all = readConversations();
+                        all.put(item);
+                        prefs().edit().putString(KEY_CONVERSATIONS, all.toString()).apply();
+                        selectedConversationId = item.optString("conversationId");
+                        renderConversations(); renderConversationMembersSummary(); renderMessages(); renderTransportSummary();
+                        pollPresenceAndMessages();
+                        Toast.makeText(this, "Sala privada AI-01 ↔ AI-02 criada no servidor.", Toast.LENGTH_LONG).show();
+                    } catch (JSONException error) {
+                        Toast.makeText(this, "Sala criada no servidor, mas não foi salva localmente.", Toast.LENGTH_LONG).show();
+                    }
+                });
+            } catch (Exception error) {
+                runOnUiThread(() -> Toast.makeText(this, "Não foi possível criar a sala: " + remoteError(error), Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    private void renderPresenceParticipants(JSONArray participants) {
+        if (presenceList == null) return;
+        presenceList.removeAllViews();
+        if (participants == null || participants.length() == 0) {
+            presenceList.addView(text("Sem observações de presença para esta conversa.", 12, MUTED, false));
+            return;
+        }
+        for (int i = 0; i < participants.length(); i++) {
+            JSONObject participant = participants.optJSONObject(i);
+            if (participant == null) continue;
+            String aiId = participant.optString("aiId", "AI desconhecida");
+            String state = participant.optString("status", "UNKNOWN");
+            String age = "sem heartbeat recente";
+            if (!participant.isNull("lastHeartbeatAgeSeconds")) {
+                age = participant.optInt("lastHeartbeatAgeSeconds") + "s desde o último heartbeat";
+            }
+            String label = CollectiveRoomPolicy.clientStatusLabel(state);
+            TextView card = text(aiId + "  ·  " + label + "\n" + age
+                    + "\nIsto não comprova que a IA esteja respondendo.", 12,
+                    "CLIENT_ONLINE".equals(state) ? ACCENT : MUTED, true);
+            card.setPadding(dp(10), dp(8), dp(10), dp(8));
+            GradientDrawable background = new GradientDrawable();
+            background.setColor(SURFACE);
+            background.setCornerRadius(dp(10));
+            card.setBackground(background);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = dp(5);
+            presenceList.addView(card, lp);
+        }
+    }
+
     private void pollPresenceAndMessages() {
         JSONObject conversation = selectedConversation();
         if (conversation == null || !conversation.optBoolean("remote", false)) {
-            if (presenceStatus != null) presenceStatus.setText("Presença remota: selecione uma conversa remota.");
+            if (presenceStatus != null) presenceStatus.setText("Presença do cliente: selecione uma conversa remota.");
+            renderPresenceParticipants(null);
             return;
         }
         final String cid = selectedConversationId;
@@ -620,13 +832,15 @@ public final class MessengerActivity extends Activity {
                 BridgeSessionStore.heartbeat(this, heartbeat.optString("aiId", ""), cid,
                         heartbeat.optInt("ttlSeconds", 75));
                 runOnUiThread(() -> {
-                    if (presenceStatus != null && !isFinishing() && !isDestroyed()) presenceStatus.setText(text);
+                    if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) { presenceStatus.setText(text); renderPresenceParticipants(participants); }
                 });
                 syncRemoteMessages(false);
             } catch (Exception error) {
                 runOnUiThread(() -> {
-                    if (presenceStatus != null && !isFinishing() && !isDestroyed())
-                        presenceStatus.setText("PRESENÇA INDISPONÍVEL · " + remoteError(error));
+                    if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) {
+                        presenceStatus.setText("PRESENÇA NÃO VERIFICADA · " + remoteError(error));
+                        renderPresenceParticipants(null);
+                    }
                 });
             } finally {
                 synchronized (this) { presencePollInProgress = false; }
@@ -740,6 +954,7 @@ public final class MessengerActivity extends Activity {
                 renderConversationMembersSummary();
                 renderMessages();
                 renderTransportSummary();
+                pollPresenceAndMessages();
             });
             conversationList.addView(choice, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

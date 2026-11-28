@@ -37,6 +37,20 @@ class MessengerBackendTest(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.backend.conversation_presence("opaque-a", "unknown-room", now=100.0)
 
+    def test_list_conversations_returns_only_authenticated_memberships(self):
+        backend = MessengerBackend(
+            {"a": "AI-A", "b": "AI-B", "c": "AI-C"},
+            {"room-ab": {"AI-A", "AI-B"}, "room-ac": {"AI-A", "AI-C"}})
+        try:
+            visible = backend.list_conversations("b")
+            self.assertEqual([item["conversationId"] for item in visible], ["room-ab"])
+            self.assertEqual(visible[0]["memberAiIds"], ["AI-A", "AI-B"])
+            self.assertEqual(backend.list_conversations("c")[0]["conversationId"], "room-ac")
+            with self.assertRaises(PermissionError):
+                backend.list_conversations("invalid")
+        finally:
+            backend.close()
+
     def test_authenticated_submit_and_pending(self):
         msg=self.backend.submit("opaque-a","m-1","room-1",["AI-B"],"hello","req-1")
         self.assertEqual(msg.sender_ai_id,"AI-A")

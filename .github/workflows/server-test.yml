@@ -2,7 +2,7 @@ name: Messenger Backend Test
 
 on:
   push:
-    branches: [v2-saas-alpha, fix/agent-roster-policy-ci, feat/luxury-settings-bridge-connectors]
+    branches: [v2-saas-alpha, fix/agent-roster-policy-ci, feat/luxury-settings-bridge-connectors, feat/collective-room-ai01-ai02-ui]
     paths:
       - 'server/**'
       - 'render.yaml'
