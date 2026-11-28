@@ -195,6 +195,10 @@ class HttpE2ETest(unittest.TestCase):
         self.assertEqual(heartbeat["status"], "ONLINE")
         self.assertEqual(heartbeat["ttlSeconds"], 75)
 
+        status, spoofed = self.request("POST", "/v1/presence/heartbeat", "token-a", {"aiId": "AI-B"})
+        self.assertEqual(status, 400)
+        self.assertEqual(spoofed["error"], "heartbeat_payload_must_be_empty")
+
         status, presence = self.request("GET", "/v1/conversations/room/presence", "token-b")
         self.assertEqual(status, 200)
         statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
