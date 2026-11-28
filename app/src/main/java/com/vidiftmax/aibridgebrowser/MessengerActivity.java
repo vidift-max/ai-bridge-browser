@@ -394,6 +394,7 @@ public final class MessengerActivity extends Activity {
         new Thread(() -> {
             try {
                 String authenticatedAiId=remoteClient().getAuthenticatedAiId();
+                BridgeSessionStore.authenticated(this, authenticatedAiId);
                 runOnUiThread(() -> Toast.makeText(this,"Identidade autenticada: "+authenticatedAiId,Toast.LENGTH_LONG).show());
             } catch(Exception e) {
                 runOnUiThread(() -> Toast.makeText(this,"Servidor/credencial não validado: "+remoteError(e),Toast.LENGTH_LONG).show());
@@ -473,6 +474,9 @@ public final class MessengerActivity extends Activity {
         new Thread(() -> {
             try {
                 JSONObject response=remoteClient().sendMessage(cid,recipients,body);
+                String acceptedMessageId=response.optString("messageId", "");
+                if (acceptedMessageId.trim().isEmpty()) throw new IllegalStateException("server_message_id_missing");
+                BridgeSessionStore.serverAccepted(this, own, cid, acceptedMessageId);
                 runOnUiThread(() -> {
                     try {
                         JSONObject item=new JSONObject();
@@ -525,10 +529,13 @@ public final class MessengerActivity extends Activity {
                         all.put(item);
                         boolean persisted=prefs().edit().putString(KEY_MESSAGES,all.toString()).commit();
                         if(!persisted) throw new IllegalStateException("local_message_persistence_failed_before_ack");
+                        BridgeSessionStore.received(this, getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
                         added++;
                     }
                     // ACK only after the message is durably stored locally.
-                    remoteClient().acknowledge(messageId); acked++;
+                    remoteClient().acknowledge(messageId);
+                    BridgeSessionStore.acknowledged(this, getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
+                    acked++;
                 }
                 final int newCount=added,ackCount=acked;
                 runOnUiThread(() -> {
