@@ -22,7 +22,8 @@ class AgentSessionRegistry:
             raise ValueError("session_backend_required")
         if not callable(getattr(backend, "conversation_members", None)):
             raise ValueError("session_membership_required")
-        if not isinstance(ttl_seconds, int) or ttl_seconds < 60 or ttl_seconds > 86400:
+        if (not isinstance(ttl_seconds, int) or isinstance(ttl_seconds, bool)
+                or ttl_seconds < 60 or ttl_seconds > 86400):
             raise ValueError("invalid_session_ttl")
         if (not isinstance(max_sessions, int) or isinstance(max_sessions, bool)
                 or max_sessions < 2):
