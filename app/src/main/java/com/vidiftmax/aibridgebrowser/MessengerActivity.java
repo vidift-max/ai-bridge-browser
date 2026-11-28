@@ -559,7 +559,7 @@ public final class MessengerActivity extends Activity {
         JSONObject selected = selectedConversation();
         if (selected == null || !selected.optBoolean("remote", false)) return;
         synchronized (this) {
-            if (outboxRetryInProgress || remoteSyncInProgress) return;
+            if (!MessengerOutboxPolicy.canStartOutbox(outboxRetryInProgress, remoteSyncInProgress)) return;
             outboxRetryInProgress = true;
         }
         new Thread(() -> {
@@ -705,7 +705,7 @@ public final class MessengerActivity extends Activity {
         }
         final String cid=selectedConversationId;
         synchronized (this) {
-            if (remoteSyncInProgress || outboxRetryInProgress) return;
+            if (!MessengerOutboxPolicy.canStartInbox(remoteSyncInProgress, outboxRetryInProgress)) return;
             remoteSyncInProgress = true;
         }
         new Thread(() -> {
