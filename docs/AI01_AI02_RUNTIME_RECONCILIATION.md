@@ -94,3 +94,13 @@ No live provider request, account login, device test, deployment, merge, release
 - Added tests confirming re-registering an existing participant refreshes its session without consuming another capacity slot, and expired sessions are purged before capacity checks.
 - Exact-head CI for `7291cb0a927315705a104985812df796ea13ff62`: run `46202124273` SUCCESS; 265 tests passed in 12.440 seconds.
 - The two additional session-capacity lifecycle tests are newer than that run and require a new exact-head CI result.
+
+
+## Verified exact-head CI — 2026-11-28
+
+- Branch head tested: `1098399514028f70c73dda459d7308c31a4283ba`.
+- GitHub Actions workflow run `46202188577` (Messenger Backend Test), job `141156674026`: SUCCESS.
+- Test log confirms `Ran 267 tests in 10.979s` and `OK`.
+- This exact-head run includes the session TTL and capacity validation plus the two lifecycle cases: refreshing an existing participant session without consuming another slot, and purging expired sessions before capacity checks.
+- This is automated backend test evidence only. It does not establish real provider connectivity, real AI replies, Android installation/activation, physical-device communication, deployment, or production readiness.
+- PR #252 remains Draft/open/not merged. No deployment, release, provider credential setup, live provider call, account login, or production permission grant was performed.
