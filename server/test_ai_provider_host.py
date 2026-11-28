@@ -109,6 +109,18 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
             host.execute("token", self.request)
         self.assertEqual(error.exception.status, 502)
 
+    def test_attestation_verification_rejects_oversized_statement_fields(self):
+        result = self.host.execute("good-token", self.request)
+        altered = dict(result["attestation"])
+        altered["statement"] = dict(
+            altered["statement"], model="m" * (self.host.MAX_MODEL_CHARS + 1))
+        self.assertFalse(self.host.verify_attestation(altered, result["text"]))
+
+    def test_attestation_verification_rejects_oversized_response(self):
+        result = self.host.execute("good-token", self.request)
+        self.assertFalse(
+            self.host.verify_attestation(result["attestation"], "x" * 20001))
+
     def test_unavailable_provider_fails_closed(self):
         host = AuthenticatedProviderHost(
             authenticate=lambda _token: "AI-ALPHA",
