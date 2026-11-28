@@ -599,11 +599,18 @@ public final class MessengerActivity extends Activity {
     private void createInitialCollectiveRoom() {
         android.content.SharedPreferences config = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
         String own = config.getString("ai_id", "").trim();
-        String peer;
-        if ("AI-01".equals(own)) peer = "AI-02";
-        else if ("AI-02".equals(own)) peer = "AI-01";
-        else {
-            Toast.makeText(this, "Configure AI-01 ou AI-02 antes de criar a sala.", Toast.LENGTH_LONG).show();
+        if (config.getString("base_url", "").trim().isEmpty()) {
+            Toast.makeText(this, "Configure o servidor HTTPS antes de criar a sala.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            String peer = CollectiveRoomPolicy.peerFor(own);
+            if (new AiPhoneCredentialVault().load(this).trim().isEmpty()) {
+                Toast.makeText(this, "Configure a credencial autorizada antes de criar a sala.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        } catch (Exception error) {
+            Toast.makeText(this, "A sala inicial exige a identidade AI-01 ou AI-02 e uma credencial válida.", Toast.LENGTH_LONG).show();
             return;
         }
         JSONArray members = new JSONArray();
@@ -615,12 +622,7 @@ public final class MessengerActivity extends Activity {
             if (item == null || !item.optBoolean("remote", false)) continue;
             JSONArray ids = item.optJSONArray("remoteMemberAiIds");
             if (ids == null || ids.length() != 2) continue;
-            boolean hasOne = false, hasTwo = false;
-            for (int j = 0; j < ids.length(); j++) {
-                hasOne |= "AI-01".equals(ids.optString(j));
-                hasTwo |= "AI-02".equals(ids.optString(j));
-            }
-            if (hasOne && hasTwo) {
+            if (ids.length() == 2 && CollectiveRoomPolicy.isInitialPair(ids.optString(0), ids.optString(1))) {
                 selectedConversationId = item.optString("conversationId");
                 renderConversations(); renderConversationMembersSummary(); renderMessages(); renderTransportSummary();
                 pollPresenceAndMessages();
@@ -675,10 +677,7 @@ public final class MessengerActivity extends Activity {
             if (!participant.isNull("lastHeartbeatAgeSeconds")) {
                 age = participant.optInt("lastHeartbeatAgeSeconds") + "s desde o último heartbeat";
             }
-            String label;
-            if ("CLIENT_ONLINE".equals(state)) label = "CLIENTE ATIVO";
-            else if ("CLIENT_OFFLINE".equals(state)) label = "CLIENTE SEM HEARTBEAT";
-            else label = "ESTADO DESCONHECIDO";
+            String label = CollectiveRoomPolicy.clientStatusLabel(state);
             TextView card = text(aiId + "  ·  " + label + "\n" + age
                     + "\nIsto não comprova que a IA esteja respondendo.", 12,
                     "CLIENT_ONLINE".equals(state) ? ACCENT : MUTED, true);
