@@ -86,3 +86,11 @@ No live provider request, account login, device test, deployment, merge, release
 - AgentSessionRegistry now rejects booleans and non-integer values for max_sessions; capacity must be an integer of at least two.
 - Added regression coverage for boolean, fractional, string, zero, and negative capacities.
 - This is configuration-boundary validation only; it does not alter session TTL, identity, authorization, or runtime activation.
+
+## Session registry boundary follow-up
+
+- Session TTL validation now rejects booleans and non-integer values, in addition to values outside the 60–86400 second range.
+- Added tests for boolean, fractional, string, below-minimum, and above-maximum TTL values.
+- Added tests confirming re-registering an existing participant refreshes its session without consuming another capacity slot, and expired sessions are purged before capacity checks.
+- Exact-head CI for `7291cb0a927315705a104985812df796ea13ff62`: run `46202124273` SUCCESS; 265 tests passed in 12.440 seconds.
+- The two additional session-capacity lifecycle tests are newer than that run and require a new exact-head CI result.
