@@ -80,3 +80,9 @@ No live provider request, account login, device test, deployment, merge, release
 - Exact tested branch head before this capacity hardening: 120a3f313642d60a8e41cd1b72d00bb16ebef31a — CI run 46201299116 SUCCESS; 261 tests passed in 15.121 seconds.
 - The capacity-hardening commits are newer than that passing CI and require their own exact-head CI run; no PASS is claimed for them yet.
 - Replay cache remains process-local and bounded, not durable across server restarts. A process restart can therefore lose provider-call replay memory; backend message idempotency is a separate protection and does not guarantee that an external provider is never called twice after a crash.
+
+## Session-registry capacity validation
+
+- AgentSessionRegistry now rejects booleans and non-integer values for max_sessions; capacity must be an integer of at least two.
+- Added regression coverage for boolean, fractional, string, zero, and negative capacities.
+- This is configuration-boundary validation only; it does not alter session TTL, identity, authorization, or runtime activation.
