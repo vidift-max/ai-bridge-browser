@@ -50,7 +50,7 @@ Runtime invariants:
 
 ## Current activation status
 
-The HTTP server composition currently supplies an empty provider-adapter map. This is intentional fail-closed behavior: no real provider is called, even if a provider assignment is present. Without AI_PROVIDER_HOST_HMAC_KEY_HEX, session registration and conversation execution remain unavailable. If a host key is supplied without an approved adapter, sessions can be registered but turns fail closed as provider unavailable.
+The HTTP server composition currently supplies an empty provider-adapter map. This is intentional fail-closed behavior: no real provider is called, even if a provider assignment is present. Without AI_PROVIDER_HOST_HMAC_KEY_HEX, session registration and conversation execution remain unavailable. If a host key is supplied without an approved adapter, sessions can be registered but turns fail closed as provider unavailable. The authenticated readiness endpoint now reports providerExecutionAvailable separately from the logical conversation host and session registry, so a constructed orchestration host is not mistaken for an enabled provider execution path.
 
 The fake-adapter integration tests exercise two isolated AI identities and the HTTP endpoints. They do not prove live OpenAI/Anthropic/Gemini calls, real model replies, account sessions, or two physical devices.
 
@@ -65,10 +65,9 @@ The fake-adapter integration tests exercise two isolated AI identities and the H
 
 ## Remaining blockers
 
-1. Confirm CI on the exact latest branch head, including the new session-revocation HTTP tests.
-2. Decide and implement the approved provider connectivity strategy. No API keys or account credentials are assumed.
-3. Add provider adapter(s) only after that strategy is explicitly selected and securely configured.
-4. Design and prove Android account/profile isolation before porting any WebView/DOM bridge.
-5. Run physical-device and real-provider verification only after explicit operator authorization.
+1. Decide and implement the approved provider connectivity strategy. No API keys or account credentials are assumed.
+2. Add provider adapter(s) only after that strategy is explicitly selected and securely configured.
+3. Design and prove Android account/profile isolation before porting any WebView/DOM bridge.
+4. Run physical-device and real-provider verification only after explicit operator authorization.
 
 No live provider request, account login, device test, deployment, merge, release, or production permission grant has been performed.
