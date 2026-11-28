@@ -27,8 +27,8 @@ public class AgentRosterCodecTest {
         try {
             AgentRosterCodec.decode("{");
             fail("malformed_json_must_fail");
-        } catch (org.json.JSONException expected) {
-            assertNotNull(expected);
+        } catch (IllegalArgumentException expected) {
+            assertEquals("invalid_roster_snapshot", expected.getMessage());
         }
     }
 
