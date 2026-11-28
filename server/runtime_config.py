@@ -75,6 +75,14 @@ class RuntimeConfig:
         return value
 
     @staticmethod
+    def provider_host_key_hex() -> str:
+        value = RuntimeConfig.optional("AI_PROVIDER_HOST_HMAC_KEY_HEX", "")
+        if value and (len(value) != 64
+                      or any(char not in "0123456789abcdefABCDEF" for char in value)):
+            raise RuntimeError("invalid_runtime_config:AI_PROVIDER_HOST_HMAC_KEY_HEX")
+        return value
+
+    @staticmethod
     def auth_tokens():
         token_a = RuntimeConfig.require("MESSENGER_TOKEN_AI_A")
         token_b = RuntimeConfig.require("MESSENGER_TOKEN_AI_B")
