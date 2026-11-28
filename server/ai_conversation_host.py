@@ -77,6 +77,14 @@ class AgentSessionRegistry:
             item = self._sessions.get((conversation_id, ai_id))
             if item is None:
                 raise AgentSessionError("agent_session_not_registered", 409)
+            try:
+                current_ai_id = self._backend.authenticate(item["token"])
+            except Exception:
+                self._sessions.pop((conversation_id, ai_id), None)
+                raise AgentSessionError("agent_session_authentication_expired", 401)
+            if current_ai_id != ai_id:
+                self._sessions.pop((conversation_id, ai_id), None)
+                raise AgentSessionError("agent_session_identity_changed", 403)
             return item["token"]
 
     def revoke(self, conversation_id, ai_id):
@@ -102,6 +110,17 @@ class TwoAgentConversationHost:
             raise AgentSessionError("invalid_conversation_turn")
         conversation_id = request["conversationId"]
         target_ai_id = request["agentId"]
+        request_id = request["requestId"]
+        prompt = request["prompt"]
+        if (not isinstance(conversation_id, str) or not conversation_id.strip()
+                or len(conversation_id) > 128
+                or not isinstance(target_ai_id, str) or not target_ai_id.strip()
+                or len(target_ai_id) > 128
+                or not isinstance(request_id, str) or not request_id.strip()
+                or len(request_id) > 128
+                or not isinstance(prompt, str) or not prompt.strip()
+                or len(prompt) > 5000):
+            raise AgentSessionError("invalid_conversation_turn")
         try:
             requester_ai_id = self._backend.authenticate(requester_token)
         except Exception as exc:
@@ -123,7 +142,7 @@ class TwoAgentConversationHost:
         result = self._provider_host.execute(target_token, provider_request)
         recipients = sorted(members - {target_ai_id})
         digest = hashlib.sha256(
-            (conversation_id + ":" + target_ai_id + ":" + request["requestId"]).encode("utf-8")
+            (conversation_id + ":" + target_ai_id + ":" + request_id).encode("utf-8")
         ).hexdigest()[:40]
         message = self._backend.submit(
             target_token,
@@ -131,7 +150,7 @@ class TwoAgentConversationHost:
             conversation_id,
             recipients,
             result["text"],
-            "ai-turn:" + target_ai_id + ":" + request["requestId"],
+            "ai-turn:" + target_ai_id + ":" + request_id,
         )
         return {
             "message": {
