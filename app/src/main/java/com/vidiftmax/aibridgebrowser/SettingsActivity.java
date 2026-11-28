@@ -74,7 +74,7 @@ public final class SettingsActivity extends Activity {
         messengerToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
         messengerToggle.setChecked(prefs.getBoolean(ENABLE_MESSENGER, false));
         messenger.addView(messengerToggle);
-        messengerStatus = label(messengerToggle.isChecked() ? "HABILITADO · validação de transporte pendente" : "DESABILITADO", 11, GOLD, true);
+        messengerStatus = label(messengerToggle.isChecked() ? "ATIVAÇÃO SALVA · toque em testar para revalidar" : "DESABILITADO", 11, GOLD, true);
         messenger.addView(messengerStatus);
         Button messengerSave = button("Testar e ativar AI Messenger");
         messengerSave.setOnClickListener(v -> {
@@ -97,7 +97,7 @@ public final class SettingsActivity extends Activity {
         phoneToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
         phoneToggle.setChecked(prefs.getBoolean(ENABLE_PHONE, false));
         phone.addView(phoneToggle);
-        phoneStatus = label(phoneToggle.isChecked() ? "HABILITADO · identidade precisa ser verificada" : "DESABILITADO", 11, GOLD, true);
+        phoneStatus = label(phoneToggle.isChecked() ? "ATIVAÇÃO SALVA · toque em testar para revalidar" : "DESABILITADO", 11, GOLD, true);
         phone.addView(phoneStatus);
         Button phoneSave = button("Testar e ativar AI Phone");
         phoneSave.setOnClickListener(v -> {
