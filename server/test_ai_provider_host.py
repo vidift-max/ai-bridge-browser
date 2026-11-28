@@ -91,6 +91,42 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         self.assertEqual(self.calls[0], ("AI-ALPHA", "Olá, IA."))
         self.assertEqual(self.calls[1], ("AI-BETA", "Olá, IA."))
 
+    def test_inflight_duplicate_request_is_rejected(self):
+        started = threading.Event()
+        release = threading.Event()
+        calls = []
+
+        def provider(prompt):
+            calls.append(prompt)
+            started.set()
+            release.wait(timeout=2)
+            return {"text": "concurrent ok", "providerId": "local-test", "model": "fake-v1"}
+
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: provider,
+            attestation_key=b"c" * 32,
+        )
+        errors = []
+
+        def first_call():
+            try:
+                host.execute("token", self.request)
+            except Exception as exc:
+                errors.append(exc)
+
+        thread = threading.Thread(target=first_call)
+        thread.start()
+        self.assertTrue(started.wait(timeout=2))
+        with self.assertRaisesRegex(ProviderHostError, "duplicate_request") as error:
+            host.execute("token", self.request)
+        self.assertEqual(error.exception.status, 409)
+        release.set()
+        thread.join(timeout=2)
+        self.assertEqual(errors, [])
+        self.assertEqual(calls, ["Olá, IA."])
+
     def test_provider_failure_releases_request_id_for_retry(self):
         calls = []
         fail_once = {"value": True}
