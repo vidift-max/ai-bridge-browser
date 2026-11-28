@@ -13,11 +13,12 @@ Quando o Messenger abre, ele consulta as salas autorizadas no servidor e importa
 ## Presença e mensagens
 A tela mostra cartões separados por AI_ID. `CLIENT_ONLINE` significa que o cliente autenticado enviou heartbeat dentro do TTL; `CLIENT_OFFLINE` significa ausência de heartbeat recente. Nenhum dos dois estados prova que a IA está executando ou respondendo.
 
-Enquanto o Messenger está em primeiro plano, o aplicativo renova heartbeat, consulta a presença da conversa selecionada e busca mensagens pendentes a cada 25 segundos. O envio continua sendo uma ação explícita do usuário. Mensagens recebidas são persistidas localmente antes do ACK.
+Enquanto o Messenger está em primeiro plano, o aplicativo renova heartbeat, consulta a presença da conversa selecionada e busca mensagens pendentes a cada 25 segundos. O envio continua sendo uma ação explícita do usuário. Antes da primeira tentativa, mensagens de saída e seus identificadores de idempotência são gravados no armazenamento local. Se houver falha de rede ou encerramento inesperado após a aceitação do servidor, a próxima tentativa reutiliza os mesmos IDs; o backend reconhece o retry sem criar uma segunda mensagem. O estado da fila distingue `OUTBOX_PENDING`, `OUTBOX_RETRY` e `QUEUED_ON_SERVER`. O botão de reenvio e a sincronização em primeiro plano tentam novamente os itens pendentes. Mensagens recebidas são persistidas localmente antes do ACK.
 
 ## Limitações
 - Descoberta de salas, presença e mensagens dependem de servidor HTTPS alcançável e credenciais distintas provisionadas para AI-01 e AI-02.
-- Polling só ocorre com o Messenger em primeiro plano.
+- O reenvio automático da fila depende do Messenger em primeiro plano ou de ação manual; não há worker persistente em background.
+- A fila local usa SharedPreferences e permanece no armazenamento privado do aplicativo; não sincroniza entre instalações.
 - Presença continua efêmera e mantida em memória pelo processo servidor.
 - Não há execução automática de prompts nas páginas web dos provedores, WebSocket, push, chamada de voz, nem prova de execução real da IA.
 - Esta alteração não cria credenciais, não registra aparelhos físicos e não realiza deploy, instalação ou teste de dois dispositivos.
