@@ -128,6 +128,36 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(calls, ["Olá, IA."])
 
+    def test_attestation_failure_releases_request_id_for_retry(self):
+        calls = []
+        clock_calls = {"value": 0}
+
+        def clock():
+            clock_calls["value"] += 1
+            if clock_calls["value"] == 1:
+                raise RuntimeError("clock unavailable")
+            return 1800000000
+
+        def provider(prompt):
+            calls.append(prompt)
+            return {"text": "retry after attestation", "providerId": "local-test",
+                    "model": "fake-v1"}
+
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: provider,
+            attestation_key=b"a" * 32,
+            clock=clock,
+        )
+        with self.assertRaisesRegex(ProviderHostError, "provider_attestation_failed") as error:
+            host.execute("token", self.request)
+        self.assertEqual(error.exception.status, 500)
+        result = host.execute("token", self.request)
+        self.assertEqual(result["text"], "retry after attestation")
+        self.assertTrue(host.verify_attestation(result["attestation"], result["text"]))
+        self.assertEqual(calls, ["Olá, IA.", "Olá, IA."])
+
     def test_provider_failure_releases_request_id_for_retry(self):
         calls = []
         fail_once = {"value": True}
