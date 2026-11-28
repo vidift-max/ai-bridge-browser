@@ -74,7 +74,7 @@ class MessengerBackend:
         observed_at = time.monotonic() if now is None else float(now)
         with self._presence_lock:
             self._presence[ai_id] = observed_at
-        return {"aiId": ai_id, "status": "ONLINE", "ttlSeconds": self.PRESENCE_TTL_SECONDS}
+        return {"aiId": ai_id, "status": "CLIENT_ONLINE", "ttlSeconds": self.PRESENCE_TTL_SECONDS}
 
     def conversation_presence(self, bearer_token: str, conversation_id: str,
                               now: float = None) -> Dict[str, object]:
@@ -89,7 +89,7 @@ class MessengerBackend:
                 online = last_seen is not None and 0 <= observed_at - last_seen <= self.PRESENCE_TTL_SECONDS
                 participants.append({
                     "aiId": member_ai_id,
-                    "status": "ONLINE" if online else "OFFLINE",
+                    "status": "CLIENT_ONLINE" if online else "CLIENT_OFFLINE",
                     "lastHeartbeatAgeSeconds": None if last_seen is None else max(0, int(observed_at - last_seen))
                 })
         return {"conversationId": conversation_id, "ttlSeconds": self.PRESENCE_TTL_SECONDS,
