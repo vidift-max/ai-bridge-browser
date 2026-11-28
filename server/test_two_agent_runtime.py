@@ -52,12 +52,11 @@ class TwoAgentRuntimeTests(unittest.TestCase):
             self.backend, self.tokens, self.adapters,
             host_key_hex="ab" * 32,
             assignments={"AI-01": "openai", "AI-02": "anthropic"})
-        # Replace the default registry with a deterministic clock for expiry tests.
         from server.ai_conversation_host import AgentSessionRegistry, TwoAgentConversationHost
-        self.runtime.session_registry = AgentSessionRegistry(
+        self.expiring_registry = AgentSessionRegistry(
             self.backend, clock=self.clock, ttl_seconds=60, max_sessions=10)
-        self.runtime.conversation_host = TwoAgentConversationHost(
-            self.backend, self.runtime.provider_host, self.runtime.session_registry)
+        self.expiring_host = TwoAgentConversationHost(
+            self.backend, self.runtime.provider_host, self.expiring_registry)
 
     def tearDown(self):
         self.backend.close()
