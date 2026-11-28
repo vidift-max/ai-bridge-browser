@@ -383,7 +383,7 @@ def serve(host="127.0.0.1",port=8080):
     MessengerHandler.identity_registry=identity_registry
     runtime = build_two_agent_runtime(
         backend, tokens, {},
-        host_key_hex=RuntimeConfig.optional("AI_PROVIDER_HOST_HMAC_KEY_HEX", ""),
+        host_key_hex=RuntimeConfig.provider_host_key_hex(),
         assignments=RuntimeConfig.optional("MESSENGER_AI_PROVIDER_MAP", ""),
     )
     MessengerHandler.agent_provider_router=runtime.router
