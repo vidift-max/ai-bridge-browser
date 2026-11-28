@@ -121,3 +121,11 @@ No live provider request, account login, device test, deployment, merge, release
 - Adapter capability checks are repeated immediately before `respond()`; a provider disabled after resolution is blocked rather than called.
 - Policy revocation raises a dedicated internal signal, mapped by the provider host to generic HTTP 503 `provider_disabled_by_policy`; the in-flight request reservation is released so a later retry can be evaluated under current policy.
 - Regression tests cover revocation between resolution and invocation and confirm no adapter response call occurs. This remains fake-adapter test evidence, not live provider connectivity.
+
+
+## Retry across Messenger persistence failure
+
+- Added a two-agent runtime regression that simulates the provider completing successfully while the subsequent Messenger message-store write fails once.
+- Retrying the same authenticated request ID reuses the cached, attested provider result; the fake provider is invoked only once, and the Messenger message is persisted exactly once.
+- This validates recovery from an application-level persistence failure while the process and in-memory provider replay cache remain alive.
+- It does not prove durability of provider replay records across process restart or exactly-once execution across a crash after an external provider has responded.
