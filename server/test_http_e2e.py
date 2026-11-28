@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import tempfile
 import threading
 import unittest
@@ -186,6 +187,45 @@ class HttpE2ETest(unittest.TestCase):
                     os.environ.pop(key, None)
                 else:
                     os.environ[key] = value
+
+    def test_authenticated_room_presence_heartbeat_and_restart_expiry(self):
+        status, heartbeat = self.request("POST", "/v1/presence/heartbeat", "token-a", {})
+        self.assertEqual(status, 200)
+        self.assertEqual(heartbeat["aiId"], "AI-A")
+        self.assertEqual(heartbeat["status"], "CLIENT_ONLINE")
+        self.assertEqual(heartbeat["ttlSeconds"], 75)
+
+        status, spoofed = self.request("POST", "/v1/presence/heartbeat", "token-a", {"aiId": "AI-B"})
+        self.assertEqual(status, 400)
+        self.assertEqual(spoofed["error"], "heartbeat_payload_must_be_empty")
+
+        status, presence = self.request("GET", "/v1/conversations/room/presence", "token-b")
+        self.assertEqual(status, 200)
+        self.assertEqual(presence["conversationId"], "room")
+        self.assertEqual(presence["principalAiId"], "AI-B")
+        self.assertEqual(presence["ttlSeconds"], 75)
+        self.assertTrue(presence["correlationId"])
+        statuses = {item["aiId"]: item["status"] for item in presence["participants"]}
+        self.assertEqual(statuses, {"AI-A": "CLIENT_ONLINE", "AI-B": "CLIENT_OFFLINE"})
+
+        status, forbidden = self.request("GET", "/v1/conversations/unknown-room/presence", "token-a")
+        self.assertEqual(status, 403)
+        self.assertEqual(forbidden["error"], "forbidden")
+
+        status, unauthenticated = self.request("POST", "/v1/presence/heartbeat", "invalid", {})
+        self.assertEqual(status, 401)
+        self.assertEqual(unauthenticated["error"], "authentication_required")
+
+        # Presence is deliberately process-local and must not survive a server restart.
+        self.backend.close()
+        self.store = SQLiteMessengerStore(self.tmp.name)
+        self.backend = MessengerBackend(self.tokens, {"room": {"AI-A", "AI-B"}},
+                                        self.store, authenticator=self.auth)
+        MessengerHandler.backend = self.backend
+        status, after_restart = self.request("GET", "/v1/conversations/room/presence", "token-b")
+        self.assertEqual(status, 200)
+        self.assertEqual({item["aiId"]: item["status"] for item in after_restart["participants"]},
+                         {"AI-A": "CLIENT_OFFLINE", "AI-B": "CLIENT_OFFLINE"})
 
     def test_two_principal_http_flow(self):
         status, sent = self.request("POST", "/v1/messages", "token-a", {

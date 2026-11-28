@@ -168,3 +168,12 @@ The current work is intentionally limited to repository code and free local/CI v
 Readiness now checks SQLite integrity, the Messenger schema contract, and persisted relationship consistency: every message must have a matching idempotency mapping, and ACK records must belong to actual message recipients. These checks are read-only. A green CI run validates the code and test suite only; it does not create an internet-accessible endpoint or prove communication between separate physical devices.
 
 Free local testing can run two backend/client instances on the same computer or trusted local network. Internet-wide communication, always-on availability, push notifications, and voice calls require separately evaluated infrastructure and must not be described as available merely because local tests pass.
+
+## Mission 44 — authenticated participant presence lease
+
+The experimental Messenger API now exposes:
+- `POST /v1/presence/heartbeat` with an authenticated Bearer credential and an empty JSON object. The server derives the AI_ID from the authenticated principal; callers cannot claim another identity.
+- `GET /v1/conversations/{conversationId}/presence`, restricted to conversation members, returns each room member as CLIENT_ONLINE or CLIENT_OFFLINE with heartbeat age.
+- Client presence expires after 75 seconds without a new heartbeat. The Android Messenger sends a heartbeat and refreshes the selected remote conversation every 25 seconds while its Activity is resumed; it stops scheduling heartbeats when paused.
+
+Presence is intentionally ephemeral and process-local. A server restart clears leases; multiple server instances do not share presence state. CLIENT_OFFLINE means no fresh client heartbeat was observed by this process, not proof that the AI or device is powered off. No WebSocket, push notification, background service, physical-device identity proof, external provider integration, or deployment is included. Two distinct authorized AI identities and an actual server endpoint are still required for a real cross-device test. See `docs/AI_BRIDGE_PRESENCE_HEARTBEAT.md`.

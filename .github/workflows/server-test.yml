@@ -2,14 +2,16 @@ name: Messenger Backend Test
 
 on:
   push:
-    branches: [v2-saas-alpha]
+    branches: [v2-saas-alpha, fix/agent-roster-policy-ci, feat/luxury-settings-bridge-connectors]
     paths:
       - 'server/**'
       - 'render.yaml'
       - '.github/workflows/server-test.yml'
       - 'docs/AI_MESSENGER_MISSION_06_**'
+  workflow_dispatch:
+
   pull_request:
-    branches: [v2-saas-alpha]
+    branches: [v2-saas-alpha, fix/agent-roster-policy-ci, feat/luxury-settings-bridge-connectors]
     paths:
       - 'server/**'
       - '.github/workflows/server-test.yml'

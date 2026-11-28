@@ -108,6 +108,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(0xFF0C0D11);
+        getWindow().setNavigationBarColor(0xFF0C0D11);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         buildChrome();
         if (savedInstanceState != null) automationPaused = savedInstanceState.getBoolean(STATE_PAUSED, false);
@@ -128,14 +130,19 @@ public final class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         rootLayout = root;
         root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xFF0C0D11);
 
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(dp(6), dp(4), dp(6), dp(4));
+        controls.setPadding(dp(8), dp(6), dp(8), dp(6));
+        controls.setBackgroundColor(0xFF1B1C22);
 
         addressBar = new EditText(this);
         addressBar.setSingleLine(true);
         addressBar.setTextSize(14);
+        addressBar.setTextColor(0xFFF6F2E9);
+        addressBar.setHintTextColor(0xFFA6A39A);
+        addressBar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFD4B470));
         addressBar.setHint("Endereço HTTPS");
         addressBar.setImeOptions(EditorInfo.IME_ACTION_GO);
         controls.addView(addressBar, new LinearLayout.LayoutParams(0, dp(46), 1));
@@ -175,6 +182,18 @@ public final class MainActivity extends Activity {
         controls.addView(add);
         add.setOnClickListener(v -> addTab(HOME_URL, true));
 
+        Button menu = new Button(this);
+        menu.setText("☰");
+        menu.setContentDescription("Abrir menu principal");
+        controls.addView(menu);
+        menu.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("AI Bridge Browser")
+                .setItems(new String[]{"Sala Coletiva · AI Messenger", "Configurações"}, (dialog, which) -> {
+                    if (which == 0) startActivity(new android.content.Intent(this, MessengerActivity.class));
+                    else startActivity(new android.content.Intent(this, SettingsActivity.class));
+                })
+                .show());
+
         addressBar.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_GO ||
                 (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
@@ -186,6 +205,7 @@ public final class MainActivity extends Activity {
 
         tabStrip = new LinearLayout(this);
         tabStrip.setOrientation(LinearLayout.HORIZONTAL);
+        tabStrip.setBackgroundColor(0xFF101116);
         HorizontalScrollView tabScroller = new HorizontalScrollView(this);
         tabScroller.setHorizontalScrollBarEnabled(false);
         tabScroller.addView(tabStrip);
@@ -273,10 +293,16 @@ public final class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(110)));
 
         TextView note = new TextView(this);
-        note.setText("Painéis estruturais: monitoramento, distribuição de missões e comunicação automática serão conectados nas próximas etapas.");
+        note.setText("Painéis estruturais: monitoramento e distribuição automática de missões ainda aguardam integração.");
         note.setTextSize(12);
         note.setPadding(0, dp(6), 0, 0);
         controlCenterView.addView(note);
+        TextView bridgeEvidence = new TextView(this);
+        bridgeEvidence.setTag("bridge_evidence");
+        bridgeEvidence.setTextSize(12);
+        bridgeEvidence.setPadding(dp(8), dp(10), dp(8), dp(10));
+        bridgeEvidence.setTextColor(0xFFD4B470);
+        controlCenterView.addView(bridgeEvidence);
         renderControlCenter();
     }
 
@@ -289,6 +315,9 @@ public final class MainActivity extends Activity {
 
     private void renderControlCenter() {
         if (controlCenterView == null) return;
+        TextView evidence = controlCenterView.findViewWithTag("bridge_evidence");
+        if (evidence != null) evidence.setText("EVIDÊNCIAS DA SALA\n" + BridgeSessionStore.summary(this)
+                + "\nSessão do cliente: heartbeat autenticado com TTL de 75s; sem atualização, expira para CLIENT_OFFLINE.");
         List<AIControlCenter.Panel> panels = controlCenter.panels();
         for (int i = 1; i <= AIControlCenter.MAX_AI_TABS; i++) {
             View child = controlCenterView.findViewWithTag("ai_panel_" + i);
@@ -558,12 +587,17 @@ public final class MainActivity extends Activity {
                             ? "perfil WebView separado atribuído; isolamento ainda requer teste no dispositivo"
                             : "perfil padrão compartilhado; contas diferentes não estão isoladas"));
             tabButton.setTextSize(11);
+            tabButton.setTextColor(0xFFD4B470);
+            tabButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    i == activeTab ? 0xFF34302A : 0xFF202127));
             tabButton.setOnClickListener(v -> selectTab(index));
             item.addView(tabButton);
 
             Button lock = new Button(this);
             lock.setText(tab.locked ? "🔒" : "🔓");
             lock.setTextSize(11);
+            lock.setTextColor(0xFFD4B470);
+            lock.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF202127));
             lock.setContentDescription(tab.locked ? "Desbloquear aba " + (index + 1) : "Bloquear aba " + (index + 1));
             lock.setOnClickListener(v -> {
                 tab.locked = !tab.locked;

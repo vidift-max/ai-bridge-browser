@@ -1,0 +1,65 @@
+package com.vidiftmax.aibridgebrowser;
+
+import static org.junit.Assert.*;
+import org.junit.Test;
+
+public class BridgeSessionCoordinatorTest {
+    @Test public void limitsInitialRoomToTwoDistinctParticipants() {
+        BridgeSessionCoordinator c = new BridgeSessionCoordinator();
+        assertTrue(c.registerParticipant("AI-01", "subject-01", true));
+        assertTrue(c.registerParticipant("AI-02", "subject-02", true));
+        assertFalse(c.registerParticipant("AI-03", "subject-03", true));
+        assertFalse(c.registerParticipant("AI-01", "other-subject", true));
+        assertEquals(2, c.participants().size());
+    }
+
+    @Test public void registrationAndAuthenticationDoNotProveOnlinePresence() {
+        BridgeSessionCoordinator c = new BridgeSessionCoordinator();
+        assertTrue(c.registerParticipant("AI-01", "subject-01", true));
+        assertFalse(c.isOnline("AI-01", 10_000L));
+        assertTrue(c.observeConnectivity("AI-01",
+                BridgeSessionCoordinator.Connectivity.AUTHENTICATED, 10_000L));
+        assertFalse(c.isOnline("AI-01", 10_001L));
+        assertThrows(IllegalArgumentException.class, () -> c.observeConnectivity("AI-01",
+                BridgeSessionCoordinator.Connectivity.ONLINE, 10_002L));
+        assertFalse(c.isOnline("AI-01", 70_001L));
+    }
+
+    @Test public void cannotMarkUnregisteredIdentityOnline() {
+        BridgeSessionCoordinator c = new BridgeSessionCoordinator();
+        assertTrue(c.registerParticipant("AI-01", "subject-01", false));
+        assertThrows(IllegalArgumentException.class, () -> c.observeConnectivity("AI-01",
+                BridgeSessionCoordinator.Connectivity.ONLINE, 10_000L));
+    }
+
+    @Test public void deliveryRequiresSequentialEvidence() {
+        BridgeSessionCoordinator c = new BridgeSessionCoordinator();
+        c.registerParticipant("AI-01", "subject-01", true);
+        c.registerParticipant("AI-02", "subject-02", true);
+        assertTrue(c.recordMessage("msg-1", "room-1", "AI-01", "AI-02"));
+        assertFalse(c.advanceDelivery("msg-1", BridgeSessionCoordinator.Delivery.RECEIVED));
+        assertTrue(c.advanceDelivery("msg-1", BridgeSessionCoordinator.Delivery.SERVER_ACCEPTED));
+        assertTrue(c.advanceDelivery("msg-1", BridgeSessionCoordinator.Delivery.RECEIVED));
+        assertTrue(c.advanceDelivery("msg-1", BridgeSessionCoordinator.Delivery.ACKNOWLEDGED));
+        assertEquals(BridgeSessionCoordinator.Delivery.ACKNOWLEDGED,
+                c.message("msg-1").delivery);
+    }
+
+    @Test public void rejectsDuplicateMessageIdsAndUnknownParticipants() {
+        BridgeSessionCoordinator c = new BridgeSessionCoordinator();
+        c.registerParticipant("AI-01", "subject-01", true);
+        c.registerParticipant("AI-02", "subject-02", true);
+        assertFalse(c.recordMessage("msg-1", "room-1", "AI-01", "AI-03"));
+        assertTrue(c.recordMessage("msg-1", "room-1", "AI-01", "AI-02"));
+        assertFalse(c.recordMessage("msg-1", "room-1", "AI-01", "AI-02"));
+    }
+
+    @Test public void rejectsInvalidObservations() {
+        BridgeSessionCoordinator c = new BridgeSessionCoordinator();
+        c.registerParticipant("AI-01", "subject-01", true);
+        assertThrows(IllegalArgumentException.class, () -> c.observeConnectivity("AI-01",
+                BridgeSessionCoordinator.Connectivity.ONLINE, 0L));
+        assertFalse(c.observeConnectivity("AI-99",
+                BridgeSessionCoordinator.Connectivity.AUTHENTICATED, 10_000L));
+    }
+}

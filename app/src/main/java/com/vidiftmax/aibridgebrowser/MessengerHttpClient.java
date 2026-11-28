@@ -24,7 +24,19 @@ public final class MessengerHttpClient {
         this.token = token.trim();
     }
 
-    public JSONObject getMyPhone() throws Exception { return request("GET", "/v1/me/phone", null).getJSONObject("phone"); }
+    public String getAuthenticatedAiId() throws Exception {
+        return request("GET", "/v1/me", null).getString("aiId");
+    }
+
+    public JSONObject heartbeat() throws Exception {
+        return request("POST", "/v1/presence/heartbeat", new JSONObject());
+    }
+
+    public JSONObject fetchConversationPresence(String conversationId) throws Exception {
+        if (conversationId == null || conversationId.trim().isEmpty() || conversationId.length() > 200)
+            throw new IllegalArgumentException("invalid_conversation_id");
+        return request("GET", "/v1/conversations/" + encodePath(conversationId) + "/presence", null);
+    }
 
     public JSONObject createConversation(String conversationId, JSONArray memberAiIds, String kind) throws Exception {
         if (conversationId == null || conversationId.trim().isEmpty() || conversationId.length() > 200)

@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
@@ -42,7 +44,20 @@ public final class MessengerActivity extends Activity {
     private TextView selectedTitle;
     private TextView memberSummary;
     private TextView transportSummary;
+    private TextView presenceStatus;
     private String selectedConversationId = DEFAULT_ID;
+    private final Handler presenceHandler = new Handler(Looper.getMainLooper());
+    private boolean presenceLoopActive = false;
+    private boolean remoteSyncInProgress = false;
+    private boolean presencePollInProgress = false;
+    private static final long PRESENCE_INTERVAL_MS = 25_000L;
+    private final Runnable presenceLoop = new Runnable() {
+        @Override public void run() {
+            if (!presenceLoopActive) return;
+            pollPresenceAndMessages();
+            presenceHandler.postDelayed(this, PRESENCE_INTERVAL_MS);
+        }
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -122,6 +137,8 @@ public final class MessengerActivity extends Activity {
         page.addView(memberSummary);
         transportSummary = text("", 11, MUTED, false);
         page.addView(transportSummary);
+        presenceStatus = text("Presença remota: aguardando heartbeat autenticado.", 11, ACCENT, false);
+        page.addView(presenceStatus);
         renderConversationMembersSummary();
         renderTransportSummary();
         page.addView(text("HISTÓRICO DE MENSAGENS", 11, ACCENT, true));
@@ -393,9 +410,9 @@ public final class MessengerActivity extends Activity {
     private void verifyRemoteConnection() {
         new Thread(() -> {
             try {
-                JSONObject phone=remoteClient().getMyPhone();
-                String number=phone.optString("displayNumber","número não informado");
-                runOnUiThread(() -> Toast.makeText(this,"Identidade autenticada: "+number,Toast.LENGTH_LONG).show());
+                String authenticatedAiId=remoteClient().getAuthenticatedAiId();
+                BridgeSessionStore.authenticated(this, authenticatedAiId);
+                runOnUiThread(() -> Toast.makeText(this,"Identidade autenticada: "+authenticatedAiId,Toast.LENGTH_LONG).show());
             } catch(Exception e) {
                 runOnUiThread(() -> Toast.makeText(this,"Servidor/credencial não validado: "+remoteError(e),Toast.LENGTH_LONG).show());
             }
@@ -474,6 +491,9 @@ public final class MessengerActivity extends Activity {
         new Thread(() -> {
             try {
                 JSONObject response=remoteClient().sendMessage(cid,recipients,body);
+                String acceptedMessageId=response.optString("messageId", "");
+                if (acceptedMessageId.trim().isEmpty()) throw new IllegalStateException("server_message_id_missing");
+                BridgeSessionStore.serverAccepted(this, own, cid, acceptedMessageId);
                 runOnUiThread(() -> {
                     try {
                         JSONObject item=new JSONObject();
@@ -496,12 +516,18 @@ public final class MessengerActivity extends Activity {
         }).start();
     }
 
-    private void syncRemoteMessages() {
+    private void syncRemoteMessages() { syncRemoteMessages(true); }
+
+    private void syncRemoteMessages(boolean showFeedback) {
         JSONObject conversation=selectedConversation();
         if(conversation==null || !conversation.optBoolean("remote",false)) {
             Toast.makeText(this,"Selecione uma conversa remota para sincronizar.",Toast.LENGTH_SHORT).show(); return;
         }
         final String cid=selectedConversationId;
+        synchronized (this) {
+            if (remoteSyncInProgress) return;
+            remoteSyncInProgress = true;
+        }
         new Thread(() -> {
             try {
                 JSONArray incoming=remoteClient().fetchPending(cid,0,100);
@@ -526,18 +552,84 @@ public final class MessengerActivity extends Activity {
                         all.put(item);
                         boolean persisted=prefs().edit().putString(KEY_MESSAGES,all.toString()).commit();
                         if(!persisted) throw new IllegalStateException("local_message_persistence_failed_before_ack");
+                        BridgeSessionStore.received(this, getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
                         added++;
                     }
                     // ACK only after the message is durably stored locally.
-                    remoteClient().acknowledge(messageId); acked++;
+                    remoteClient().acknowledge(messageId);
+                    BridgeSessionStore.acknowledged(this, getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
+                    acked++;
                 }
                 final int newCount=added,ackCount=acked;
                 runOnUiThread(() -> {
                     renderMessages(); renderTransportSummary();
-                    Toast.makeText(this,"Sincronização concluída: "+newCount+" nova(s), "+ackCount+" confirmação(ões).",Toast.LENGTH_LONG).show();
+                    if (showFeedback) Toast.makeText(this,"Sincronização concluída: "+newCount+" nova(s), "+ackCount+" confirmação(ões).",Toast.LENGTH_LONG).show();
                 });
             } catch(Exception error) {
-                runOnUiThread(() -> Toast.makeText(this,"Sincronização falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
+                if (showFeedback) runOnUiThread(() -> Toast.makeText(this,"Sincronização falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
+            } finally {
+                synchronized (this) { remoteSyncInProgress = false; }
+            }
+        }).start();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        presenceLoopActive = true;
+        presenceHandler.removeCallbacks(presenceLoop);
+        presenceHandler.post(presenceLoop);
+    }
+
+    @Override protected void onPause() {
+        presenceLoopActive = false;
+        presenceHandler.removeCallbacks(presenceLoop);
+        super.onPause();
+    }
+
+    private void pollPresenceAndMessages() {
+        JSONObject conversation = selectedConversation();
+        if (conversation == null || !conversation.optBoolean("remote", false)) {
+            if (presenceStatus != null) presenceStatus.setText("Presença remota: selecione uma conversa remota.");
+            return;
+        }
+        final String cid = selectedConversationId;
+        synchronized (this) {
+            if (presencePollInProgress) return;
+            presencePollInProgress = true;
+        }
+        new Thread(() -> {
+            try {
+                MessengerHttpClient client = remoteClient();
+                JSONObject heartbeat = client.heartbeat();
+                JSONObject presence = client.fetchConversationPresence(cid);
+                JSONArray participants = presence.optJSONArray("participants");
+                int online = 0;
+                StringBuilder summary = new StringBuilder();
+                if (participants != null) {
+                    for (int i = 0; i < participants.length(); i++) {
+                        JSONObject item = participants.optJSONObject(i);
+                        if (item == null) continue;
+                        String status = item.optString("status", "UNKNOWN");
+                        if ("CLIENT_ONLINE".equals(status)) online++;
+                        if (summary.length() > 0) summary.append(" · ");
+                        summary.append(item.optString("aiId", "AI")).append(": ").append(status);
+                    }
+                }
+                final String text = "CLIENTES ATIVOS · " + online + "/" +
+                        (participants == null ? 0 : participants.length()) + " online · " + summary;
+                BridgeSessionStore.heartbeat(this, heartbeat.optString("aiId", ""), cid,
+                        heartbeat.optInt("ttlSeconds", 75));
+                runOnUiThread(() -> {
+                    if (presenceStatus != null && !isFinishing() && !isDestroyed()) presenceStatus.setText(text);
+                });
+                syncRemoteMessages(false);
+            } catch (Exception error) {
+                runOnUiThread(() -> {
+                    if (presenceStatus != null && !isFinishing() && !isDestroyed())
+                        presenceStatus.setText("PRESENÇA INDISPONÍVEL · " + remoteError(error));
+                });
+            } finally {
+                synchronized (this) { presencePollInProgress = false; }
             }
         }).start();
     }

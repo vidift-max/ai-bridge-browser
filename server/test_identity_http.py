@@ -91,16 +91,37 @@ class IdentityRegistryHttpTest(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(result["error"], "invalid_conversation")
 
-    def test_authenticated_self_registration_is_idempotent(self):
-        status, first = self.get("/v1/me/phone", "secret-alpha")
-        again_status, again = self.get("/v1/me/phone", "secret-alpha")
+    def test_identity_probe_does_not_register_phone(self):
+        status, result = self.get("/v1/me", "secret-alpha")
         self.assertEqual(status, 200)
-        self.assertEqual(again_status, 200)
+        self.assertEqual(result["aiId"], "AI-ALPHA")
+        self.assertIsNone(self.registry.get_by_ai_id("AI-ALPHA"))
+
+    def test_authenticated_identity_probe_is_read_only_and_requires_auth(self):
+        status, result = self.get("/v1/me")
+        self.assertEqual(status, 401)
+        self.assertEqual(result["error"], "authentication_required")
+        status, result = self.get("/v1/me", "secret-bravo")
+        self.assertEqual(status, 200)
+        self.assertEqual(result["aiId"], "AI-BRAVO")
+        self.assertIsNone(self.registry.get_by_ai_id("AI-BRAVO"))
+
+    def test_phone_lookup_does_not_register_identity(self):
+        status, result = self.get("/v1/me/phone", "secret-alpha")
+        self.assertEqual(status, 404)
+        self.assertEqual(result["error"], "phone_not_registered")
+        self.assertIsNone(self.registry.get_by_ai_id("AI-ALPHA"))
+
+    def test_authenticated_self_registration_is_explicit_and_idempotent(self):
+        status, first = self.post("/v1/me/phone", {}, "secret-alpha")
+        again_status, again = self.post("/v1/me/phone", {}, "secret-alpha")
+        self.assertEqual(status, 201)
+        self.assertEqual(again_status, 201)
         self.assertEqual(first["phone"]["displayNumber"], "AI-PHONE-000001")
         self.assertEqual(first["phone"], again["phone"])
 
     def test_authenticated_phone_number_lookup(self):
-        self.get("/v1/me/phone", "secret-alpha")
+        self.post("/v1/me/phone", {}, "secret-alpha")
         status, result = self.get("/v1/phones/AI-PHONE-000001", "secret-bravo")
         self.assertEqual(status, 200)
         self.assertEqual(result["phone"]["aiId"], "AI-ALPHA")
