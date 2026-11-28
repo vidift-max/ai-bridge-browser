@@ -101,6 +101,34 @@ class TwoAgentRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(AgentSessionError, "agent_session_not_registered"):
             self.expiring_registry.resolve("private-01-02", "AI-02")
 
+    def test_revoked_registered_session_is_rejected(self):
+        self.runtime.session_registry.register("token-b", "private-01-02")
+        self.auth.revoke("token-b")
+        with self.assertRaisesRegex(AgentSessionError, "agent_session_authentication_expired"):
+            self.runtime.session_registry.resolve("private-01-02", "AI-02")
+
+    def test_rotated_registered_session_is_rejected(self):
+        self.runtime.session_registry.register("token-b", "private-01-02")
+        self.auth.rotate("token-b", "token-b-new")
+        with self.assertRaisesRegex(AgentSessionError, "agent_session_authentication_expired"):
+            self.runtime.session_registry.resolve("private-01-02", "AI-02")
+
+    def test_malformed_turn_identifiers_are_rejected_without_type_error(self):
+        self.register_both()
+        for invalid in (
+            {"conversationId": ["private-01-02"], "agentId": "AI-02",
+             "requestId": "bad-room", "prompt": "hello"},
+            {"conversationId": "private-01-02", "agentId": ["AI-02"],
+             "requestId": "bad-agent", "prompt": "hello"},
+            {"conversationId": "private-01-02", "agentId": "AI-02",
+             "requestId": "bad-prompt", "prompt": []},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(AgentSessionError, "invalid_conversation_turn"):
+                    self.runtime.conversation_host.respond("token-a", invalid)
+        self.assertEqual(self.ai01.calls, [])
+        self.assertEqual(self.ai02.calls, [])
+
     def test_group_room_cannot_register_provider_session(self):
         with self.assertRaisesRegex(AgentSessionError, "private_two_member_room_required"):
             self.runtime.session_registry.register("token-a", "group-01-02")
