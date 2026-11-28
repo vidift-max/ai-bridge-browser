@@ -40,7 +40,7 @@ public class AgentRosterCodecTest {
             AgentRosterCodec.decode(duplicate);
             fail("duplicate_agent_must_fail");
         } catch (IllegalArgumentException expected) {
-            assertEquals("invalid_or_duplicate_agent", expected.getMessage());
+            assertEquals("invalid_roster", expected.getMessage());
         }
     }
 
