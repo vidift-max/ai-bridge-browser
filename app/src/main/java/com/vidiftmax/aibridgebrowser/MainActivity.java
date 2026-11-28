@@ -188,8 +188,10 @@ public final class MainActivity extends Activity {
         controls.addView(menu);
         menu.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
                 .setTitle("AI Bridge Browser")
-                .setItems(new String[]{"Configurações"}, (dialog, which) ->
-                        startActivity(new android.content.Intent(this, SettingsActivity.class)))
+                .setItems(new String[]{"Sala Coletiva · AI Messenger", "Configurações"}, (dialog, which) -> {
+                    if (which == 0) startActivity(new android.content.Intent(this, MessengerActivity.class));
+                    else startActivity(new android.content.Intent(this, SettingsActivity.class));
+                })
                 .show());
 
         addressBar.setOnEditorActionListener((v, actionId, event) -> {
