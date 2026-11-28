@@ -82,6 +82,15 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         self.assertEqual(error.exception.status, 409)
         self.assertEqual(len(self.calls), 1)
 
+    def test_same_request_id_is_scoped_to_authenticated_principal(self):
+        first = self.host.execute("good-token", self.request)
+        peer_request = dict(self.request, agentId="AI-BETA")
+        second = self.host.execute("peer-token", peer_request)
+        self.assertNotEqual(second, first)
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.calls[0], ("AI-ALPHA", "Olá, IA."))
+        self.assertEqual(self.calls[1], ("AI-BETA", "Olá, IA."))
+
     def test_provider_failure_releases_request_id_for_retry(self):
         calls = []
         fail_once = {"value": True}
@@ -92,6 +101,18 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
                 fail_once["value"] = False
                 raise RuntimeError("temporary provider failure")
             return {"text": "retry ok", "providerId": "local-test", "model": "fake-v1"}
+
+        host = AuthenticatedProviderHost(
+            authenticate=lambda _token: "AI-ALPHA",
+            authorize_agent=lambda *_args: True,
+            resolve_provider=lambda _agent: provider,
+            attestation_key=b"r" * 32,
+        )
+        with self.assertRaisesRegex(ProviderHostError, "provider_execution_failed"):
+            host.execute("token", self.request)
+        result = host.execute("token", self.request)
+        self.assertEqual(result["text"], "retry ok")
+        self.assertEqual(calls, ["Olá, IA.", "Olá, IA."])
 
     def test_provider_exception_does_not_leak_internal_message(self):
         def provider(_prompt):
@@ -118,18 +139,6 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         with self.assertRaisesRegex(ProviderHostError, "prompt_too_large"):
             self.host.execute("good-token", request)
         self.assertEqual(self.calls, [])
-
-        host = AuthenticatedProviderHost(
-            authenticate=lambda _token: "AI-ALPHA",
-            authorize_agent=lambda *_args: True,
-            resolve_provider=lambda _agent: provider,
-            attestation_key=b"r" * 32,
-        )
-        with self.assertRaisesRegex(ProviderHostError, "provider_execution_failed"):
-            host.execute("token", self.request)
-        result = host.execute("token", self.request)
-        self.assertEqual(result["text"], "retry ok")
-        self.assertEqual(calls, ["Olá, IA.", "Olá, IA."])
 
     def test_provider_metadata_bounds_fail_closed(self):
         def provider(_prompt):
