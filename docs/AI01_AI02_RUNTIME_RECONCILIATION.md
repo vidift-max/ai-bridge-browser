@@ -11,67 +11,41 @@ Date: 2026-11-28
 - Provider credentials, if a future API adapter is approved, remain server-side.
 - Fake-adapter tests prove only the server orchestration contract, not real provider connectivity or actual AI replies.
 
-## Current stack prerequisites
+## Runtime foundation
 
-The current Messenger stack now persists conversation kind in SQLite schema v2:
+- SQLite schema v2 persists PRIVATE/GROUP conversation kind; legacy v1 rooms remain conservatively GROUP.
+- Authenticated expiring participant sessions are limited to PRIVATE rooms with exactly two members.
+- Peer-only invocation, credential revalidation, self-session revocation, malformed-input rejection, replay rejection, and HMAC-SHA256 attestation are enforced.
+- Provider execution readiness is separated from logical conversation/session availability.
+- Readiness enumerates every configured AI identity, including unassigned identities.
 
-- Schema v1 remains supported by read-only recovery validation. Legacy rooms are treated as GROUP because v1 contains no trustworthy PRIVATE/GROUP metadata.
-- Schema v2 requires the conversations.kind column.
-- Only PRIVATE and GROUP are accepted; NULL and unknown values are rejected.
-- PRIVATE rooms must contain exactly two members.
-- Recovery and restore validation remain read-only and do not migrate or modify the inspected database.
-- Backend exposes defensive snapshots through conversation_members() and conversation_kinds().
+## Provider boundary hardening
 
-## Runtime foundation implemented on this branch
-
-Reviewed server-side components from historical PR #192 were ported selectively:
-
-- server/ai_conversation_host.py — bounded-TTL authenticated participant sessions and two-agent conversation host.
-- server/ai_provider_host.py — authenticated provider execution contract, replay rejection, response validation, and HMAC-SHA256 attestation.
-- server/agent_provider_router.py — explicit AI-to-provider assignments, deny-by-default resolution, and adapter-contract validation.
-- server/provider_adapter_contract.py — provider-neutral required adapter surface and fail-closed status validation; it performs no network calls.
-- server/two_agent_runtime.py — shared composition factory.
-- server/http_server.py — authenticated endpoints:
-  - GET /v1/ai/provider/readiness
-  - POST /v1/ai/conversation/session/register
-  - POST /v1/ai/conversation/turn
-  - DELETE /v1/ai/conversation/session/{conversationId}
-
-Runtime invariants:
-- Each AI registers its own authenticated Messenger session.
-- Registration is limited to PRIVATE rooms with exactly two members.
-- A participant cannot invoke its own session; it can invoke only the other room member.
-- Expired or missing sessions are rejected.
-- Registered credentials are revalidated on every peer-session resolution; revoked or rotated credentials invalidate the in-memory session.
-- Each authenticated AI can revoke only its own session in the specified private room.
-- Malformed turn identities and oversized inputs are rejected before provider invocation.
-- Provider execution is unavailable when the HMAC host key is absent or an assigned adapter is unavailable.
-- An assigned adapter that lacks the required callable surface or returns non-boolean status values is reported as INVALID_ADAPTER and cannot execute.
-- Provider responses are bound to a server HMAC attestation; verification enforces the exact statement schema and rejects altered signatures, response bodies, and unexpected fields.
-- Provider tokens remain in server memory with bounded TTL; they are not returned in API responses.
+- server/provider_adapter_contract.py defines the provider-neutral required adapter surface: enabled(), api_calls_enabled(), and respond().
+- Capability state is sampled once per readiness/resolution decision, preventing repeated adapter status calls from producing contradictory state within the same decision.
+- Missing methods, status exceptions, and non-boolean status values fail closed as INVALID_ADAPTER.
+- MESSENGER_AI_PROVIDER_MAP accepts strict JSON assignments and rejects malformed JSON, duplicate AI keys, invalid AI identifiers, and unknown provider identifiers.
+- AI_PROVIDER_HOST_HMAC_KEY_HEX is now validated at the runtime configuration boundary: empty is allowed for fail-closed development mode; non-empty must be exactly 32 bytes encoded as 64 hexadecimal characters.
+- The HTTP startup path consumes the centralized host-key validator instead of passing the raw environment variable directly.
+- No provider network call is made by these checks.
 
 ## Current activation status
 
-The HTTP server composition currently supplies an empty provider-adapter map. This is intentional fail-closed behavior: no real provider is called, even if a provider assignment is present. Without AI_PROVIDER_HOST_HMAC_KEY_HEX, session registration and conversation execution remain unavailable. If a host key is supplied without an approved adapter, sessions can be registered but turns fail closed as provider unavailable. The authenticated readiness endpoint reports providerExecutionAvailable separately from the logical conversation host and session registry, so a constructed orchestration host is not mistaken for an enabled provider execution path.
+The HTTP server composition intentionally supplies an empty provider-adapter map. Therefore no real provider is called, even if a provider assignment is present. Without AI_PROVIDER_HOST_HMAC_KEY_HEX, provider execution remains unavailable. With a valid host key but no approved adapter, readiness remains non-executable and turns fail closed.
 
-The fake-adapter integration tests exercise two isolated AI identities and the HTTP endpoints. They do not prove live OpenAI/Anthropic/Gemini calls, real model replies, account sessions, or two physical devices.
+The fake-adapter integration tests exercise two isolated AI identities and HTTP orchestration only. They do not prove live OpenAI/Anthropic/Gemini calls, real model replies, account sessions, WebView/DOM automation, or two physical devices.
 
 ## Validation evidence
 
-- Recovery/schema compatibility CI: run 46196820943 — SUCCESS, 202 tests.
-- Runtime foundation CI: run 46197009756 — SUCCESS, 221 tests.
-- Head `40e2aaf9885894d8ba4ba1b465cf9491fb963cca` CI run `46197903936` — SUCCESS (233 tests).
-- Head `8452dc248da9ec4c40aa2263d91e6b8c4757d7a4` CI run `46197961660` — SUCCESS (233 tests).
-- Runtime code head `685c29b2e6206c85a115a6749c48e93b44e228a2` CI run `46197981628` — SUCCESS (235 tests).
-- Final documented head `1aa6ada48046b3e7cfedb4e8b9a435088b48511c` CI run `46198026110` — SUCCESS (235 tests).
-- Provider-readiness hardening head `aba6b8b7d9b24b18cec6c434e6a7fec22ed0783e` CI run `46198976453` — SUCCESS, 240 tests in 11.547 seconds.
-- New adapter-contract hardening is pending CI on the current branch head.
+- Provider-readiness hardening head aba6b8b7d9b24b18cec6c434e6a7fec22ed0783e — CI 46198976453 SUCCESS, 240 tests in 11.547 seconds.
+- Adapter-contract hardening head 9680f67d0a693f1b3c96d38f4359dff13ac40a53 — CI 46199970037 SUCCESS, 245 tests in 12.035 seconds.
+- Current additional hardening head b3337416c47ab29ebb32d475be63a83277abe8d3 adds capability-snapshot, provider-map, and host-key configuration coverage; CI for this exact HEAD is pending/not yet observed.
 
 ## Remaining blockers
 
-1. Decide and implement the approved provider connectivity strategy. No API keys or account credentials are assumed.
-2. Add provider adapter(s) only after that strategy is explicitly selected and securely configured.
-3. Design and prove Android account/profile isolation before porting any WebView/DOM bridge.
-4. Run physical-device and real-provider verification only after explicit operator authorization.
+1. Select and implement an approved real-provider connectivity strategy; no API credentials or account sessions are assumed.
+2. Add approved provider adapter(s) only after that strategy is explicitly selected and securely configured.
+3. Prove Android account/profile isolation before any WebView/DOM bridge work.
+4. Perform real-provider and physical-device verification only with explicit authorization.
 
 No live provider request, account login, device test, deployment, merge, release, or production permission grant has been performed.
