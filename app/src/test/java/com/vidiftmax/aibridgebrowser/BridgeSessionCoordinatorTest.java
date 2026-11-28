@@ -88,6 +88,15 @@ public class BridgeSessionCoordinatorTest {
         assertFalse(MessengerOutboxPolicy.countsAsPendingDelivery("RECEIVED_FROM_SERVER"));
     }
 
+    @Test public void inboxAndOutboxWorkersNeverStartConcurrently() {
+        assertTrue(MessengerOutboxPolicy.canStartOutbox(false, false));
+        assertFalse(MessengerOutboxPolicy.canStartOutbox(true, false));
+        assertFalse(MessengerOutboxPolicy.canStartOutbox(false, true));
+        assertTrue(MessengerOutboxPolicy.canStartInbox(false, false));
+        assertFalse(MessengerOutboxPolicy.canStartInbox(true, false));
+        assertFalse(MessengerOutboxPolicy.canStartInbox(false, true));
+    }
+
     @Test public void rejectsInvalidObservations() {
         BridgeSessionCoordinator c = new BridgeSessionCoordinator();
         c.registerParticipant("AI-01", "subject-01", true);
