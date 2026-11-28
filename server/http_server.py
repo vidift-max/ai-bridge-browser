@@ -115,15 +115,18 @@ class MessengerHandler(BaseHTTPRequestHandler):
                 if router is None:
                     self._json(503, {"error": "agent_provider_router_unavailable"})
                     return
+                assignments = router.readiness(self.backend.known_ai_ids())
+                provider_execution_available = (
+                    self.provider_host is not None
+                    and self.conversation_host is not None
+                    and any(item["state"] == "READY" for item in assignments)
+                )
                 self._audit(identity, "AGENT_PROVIDER_READINESS_READ", principal.ai_id)
                 self._json(200, {
-                    "assignments": router.readiness(self.backend.known_ai_ids()),
+                    "assignments": assignments,
                     "conversationHostAvailable": self.conversation_host is not None,
                     "sessionRegistryAvailable": self.agent_session_registry is not None,
-                    "providerExecutionAvailable": (
-                        self.provider_host is not None
-                        and self.conversation_host is not None
-                    ),
+                    "providerExecutionAvailable": provider_execution_available,
                     "correlationId": identity.correlation_id,
                 })
             except RateLimitExceeded:
