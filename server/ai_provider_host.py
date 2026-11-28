@@ -4,6 +4,7 @@ This module is deliberately transport/provider-neutral. It never accepts an
 AI identity from an unauthenticated browser field and never reads browser
 cookies or private web sessions.
 """
+import copy
 import hashlib
 import hmac
 import json
@@ -94,7 +95,7 @@ class AuthenticatedProviderHost:
             if cached is not None:
                 if cached["request"] != validated:
                     raise ProviderHostError("request_id_reused", 409)
-                return cached["result"]
+                return copy.deepcopy(cached["result"])
             if replay_key in self._inflight:
                 raise ProviderHostError("duplicate_request", 409)
             if len(self._seen) + len(self._inflight) >= self._max_requests:
@@ -147,7 +148,7 @@ class AuthenticatedProviderHost:
         with self._lock:
             self._inflight.discard(replay_key)
             self._seen[replay_key] = {"request": validated, "result": result}
-        return result
+        return copy.deepcopy(result)
 
     def verify_attestation(self, attestation, response_text):
         if not isinstance(attestation, dict) or set(attestation) != {
