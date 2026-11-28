@@ -14,6 +14,22 @@ class GoodAdapter:
         return {"text": prompt, "model": "test-model"}
 
 
+class FlippingAdapter:
+    def __init__(self):
+        self.calls = 0
+
+    def enabled(self):
+        self.calls += 1
+        return True
+
+    def api_calls_enabled(self):
+        self.calls += 1
+        return self.calls == 2
+
+    def respond(self, prompt):
+        return {"text": prompt, "model": "test-model"}
+
+
 class MissingMethodAdapter:
     def enabled(self):
         return True
@@ -52,6 +68,14 @@ class ProviderAdapterContractTests(unittest.TestCase):
         self.assertEqual(item["state"], "READY")
         self.assertEqual(item["adapterContract"], "ok")
         self.assertIsNotNone(router.resolve("AI-01"))
+
+    def test_capability_snapshot_is_not_requered_to_stay_stable_during_one_readiness_check(self):
+        router = AgentProviderRouter(
+            {"openai": FlippingAdapter()}, assignments={"AI-01": "openai"})
+        item = router.readiness(("AI-01",))[0]
+        self.assertEqual(item["state"], "READY")
+        self.assertEqual(item["configured"], True)
+        self.assertEqual(item["apiCallsEnabled"], True)
 
     def test_missing_required_method_fails_closed(self):
         router = AgentProviderRouter(
