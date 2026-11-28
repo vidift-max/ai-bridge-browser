@@ -137,14 +137,26 @@ class AuthenticatedProviderHost:
             return False
         statement = attestation["statement"]
         signature = attestation["signature"]
-        if not isinstance(statement, dict) or not isinstance(signature, str):
+        required_statement_fields = {
+            "conversationId", "agentId", "requestId", "principal",
+            "serverIdentity", "providerId", "model", "responseSha256", "issuedAt",
+        }
+        if (not isinstance(statement, dict)
+                or set(statement) != required_statement_fields
+                or not isinstance(signature, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", signature)
+                or attestation["algorithm"] != "HMAC-SHA256"
+                or not isinstance(response_text, str)
+                or not isinstance(statement["issuedAt"], int)
+                or isinstance(statement["issuedAt"], bool)):
             return False
-        if attestation["algorithm"] != "HMAC-SHA256":
-            return False
-        if not isinstance(response_text, str):
-            return False
+        for field in ("conversationId", "agentId", "requestId", "principal",
+                      "serverIdentity", "providerId", "model"):
+            if not isinstance(statement[field], str) or not statement[field].strip():
+                return False
         expected_digest = hashlib.sha256(response_text.encode("utf-8")).hexdigest()
-        if not hmac.compare_digest(statement.get("responseSha256", ""), expected_digest):
+        if (not isinstance(statement["responseSha256"], str)
+                or not hmac.compare_digest(statement["responseSha256"], expected_digest)):
             return False
         expected = hmac.new(self._key, self._canonical(statement),
                             hashlib.sha256).hexdigest()
