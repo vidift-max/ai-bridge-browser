@@ -72,6 +72,31 @@ public class BridgeSessionCoordinatorTest {
         assertEquals("ESTADO DESCONHECIDO", CollectiveRoomPolicy.clientStatusLabel("UNKNOWN"));
     }
 
+    @Test public void outboxRetriesOnlyUnacceptedMessages() {
+        assertTrue(MessengerOutboxPolicy.isRetryable(MessengerOutboxPolicy.PENDING));
+        assertTrue(MessengerOutboxPolicy.isRetryable(MessengerOutboxPolicy.RETRY));
+        assertFalse(MessengerOutboxPolicy.isRetryable(MessengerOutboxPolicy.ACCEPTED));
+        assertEquals(MessengerOutboxPolicy.RETRY, MessengerOutboxPolicy.afterFailure());
+        assertEquals(MessengerOutboxPolicy.ACCEPTED, MessengerOutboxPolicy.afterAcceptance());
+    }
+
+    @Test public void outboxCountsAcceptedAndRetryableDeliveriesWithoutCallingThemRead() {
+        assertTrue(MessengerOutboxPolicy.countsAsPendingDelivery(MessengerOutboxPolicy.PENDING));
+        assertTrue(MessengerOutboxPolicy.countsAsPendingDelivery(MessengerOutboxPolicy.RETRY));
+        assertTrue(MessengerOutboxPolicy.countsAsPendingDelivery(MessengerOutboxPolicy.ACCEPTED));
+        assertFalse(MessengerOutboxPolicy.countsAsPendingDelivery("ACKNOWLEDGED"));
+        assertFalse(MessengerOutboxPolicy.countsAsPendingDelivery("RECEIVED_FROM_SERVER"));
+    }
+
+    @Test public void inboxAndOutboxWorkersNeverStartConcurrently() {
+        assertTrue(MessengerOutboxPolicy.canStartOutbox(false, false));
+        assertFalse(MessengerOutboxPolicy.canStartOutbox(true, false));
+        assertFalse(MessengerOutboxPolicy.canStartOutbox(false, true));
+        assertTrue(MessengerOutboxPolicy.canStartInbox(false, false));
+        assertFalse(MessengerOutboxPolicy.canStartInbox(true, false));
+        assertFalse(MessengerOutboxPolicy.canStartInbox(false, true));
+    }
+
     @Test public void rejectsInvalidObservations() {
         BridgeSessionCoordinator c = new BridgeSessionCoordinator();
         c.registerParticipant("AI-01", "subject-01", true);

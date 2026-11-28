@@ -2,9 +2,9 @@ name: Android Build
 
 on:
   push:
-    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui" ]
+    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox" ]
   pull_request:
-    branches: [ "v2-saas-alpha" ]
+    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui" ]
   workflow_dispatch:
 
 permissions:
