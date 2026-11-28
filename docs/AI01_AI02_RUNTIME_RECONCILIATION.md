@@ -114,3 +114,10 @@ No live provider request, account login, device test, deployment, merge, release
 - Added an HTTP regression test proving configured AI-01/AI-02 assignments with no adapter remain `NOT_IMPLEMENTED` and report `providerExecutionAvailable: false`, while a fake READY adapter reports availability in test-only composition.
 - These changes do not add real provider adapters, credentials, network calls, account logins, Android activation, or physical-device evidence.
 - CI for the resulting exact head is required before treating these fixes as PASS.
+
+
+## Provider policy revocation at call time
+
+- Adapter capability checks are repeated immediately before `respond()`; a provider disabled after resolution is blocked rather than called.
+- Policy revocation raises a dedicated internal signal, mapped by the provider host to generic HTTP 503 `provider_disabled_by_policy`; the in-flight request reservation is released so a later retry can be evaluated under current policy.
+- Regression tests cover revocation between resolution and invocation and confirm no adapter response call occurs. This remains fake-adapter test evidence, not live provider connectivity.
