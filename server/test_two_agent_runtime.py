@@ -86,6 +86,36 @@ class TwoAgentRuntimeTests(unittest.TestCase):
         self.assertEqual(len(self.backend.pending("token-a", "private-01-02")), 1)
         self.assertEqual(len(self.backend.pending("token-b", "private-01-02")), 1)
 
+    def test_retry_after_message_store_failure_reuses_provider_result(self):
+        self.register_both()
+        original_submit = self.backend.submit
+        failures = {"remaining": 1}
+
+        def fail_once(*args, **kwargs):
+            if failures["remaining"]:
+                failures["remaining"] -= 1
+                raise RuntimeError("simulated_message_store_failure")
+            return original_submit(*args, **kwargs)
+
+        self.backend.submit = fail_once
+        request = {
+            "conversationId": "private-01-02",
+            "agentId": "AI-02",
+            "requestId": "store-retry-01",
+            "prompt": "Responda uma única vez.",
+        }
+        with self.assertRaisesRegex(RuntimeError, "simulated_message_store_failure"):
+            self.runtime.conversation_host.respond("token-a", request)
+
+        result = self.runtime.conversation_host.respond("token-a", request)
+        self.assertEqual(self.ai02.calls, ["Responda uma única vez."])
+        self.assertEqual(result["message"]["senderAiId"], "AI-02")
+        self.assertTrue(self.runtime.provider_host.verify_attestation(
+            result["attestation"], result["message"]["body"]))
+        pending = self.backend.pending("token-a", "private-01-02")
+        self.assertEqual(len(pending), 1)
+        self.assertEqual(pending[0].message_id, result["message"]["messageId"])
+
     def test_attestation_rejects_tampered_signature_and_response(self):
         self.register_both()
         result = self.runtime.conversation_host.respond("token-a", {
