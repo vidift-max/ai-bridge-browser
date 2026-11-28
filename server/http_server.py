@@ -336,6 +336,36 @@ class MessengerHandler(BaseHTTPRequestHandler):
             return
         self._json(404,{"error":"not_found"})
 
+    def do_DELETE(self):
+        parts = urlsplit(self.path).path.split("/")
+        if len(parts) == 6 and parts[1:5] == ["v1", "ai", "conversation", "session"]:
+            try:
+                if self.agent_session_registry is None:
+                    self._json(503, {"error": "agent_session_registry_unavailable"})
+                    return
+                identity = self._principal()
+                self.backend.assert_authenticated_principal(self._auth(), identity.principal)
+                self.rate_limiter.allow(identity.principal.ai_id)
+                conversation_id = parts[5]
+                if not conversation_id or len(conversation_id) > 128:
+                    self._json(400, {"error": "invalid_conversation_id"})
+                    return
+                revoked = self.agent_session_registry.revoke(
+                    conversation_id, identity.principal.ai_id)
+                self._audit(identity, "AI_CONVERSATION_SESSION_REVOKED",
+                            conversation_id, revoked=str(revoked).lower())
+                self._json(200, {"conversationId": conversation_id,
+                                 "aiId": identity.principal.ai_id,
+                                 "revoked": revoked,
+                                 "correlationId": identity.correlation_id})
+            except RateLimitExceeded:
+                self._json(429, {"error": "rate_limit_exceeded"})
+            except PermissionError as exc:
+                self._json(401 if str(exc) == "authentication_required" else 403,
+                           self._permission_error(exc))
+            return
+        self._json(404, {"error": "not_found"})
+
     def log_message(self,*_args): return
 
 def serve(host="127.0.0.1",port=8080):
