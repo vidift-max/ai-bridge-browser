@@ -28,7 +28,7 @@ public class BridgeSessionCoordinatorTest {
     @Test public void cannotMarkUnregisteredIdentityOnline() {
         BridgeSessionCoordinator c = new BridgeSessionCoordinator();
         assertTrue(c.registerParticipant("AI-01", "subject-01", false));
-        assertThrows(IllegalStateException.class, () -> c.observeConnectivity("AI-01",
+        assertThrows(IllegalArgumentException.class, () -> c.observeConnectivity("AI-01",
                 BridgeSessionCoordinator.Connectivity.ONLINE, 10_000L));
     }
 
@@ -60,6 +60,6 @@ public class BridgeSessionCoordinatorTest {
         assertThrows(IllegalArgumentException.class, () -> c.observeConnectivity("AI-01",
                 BridgeSessionCoordinator.Connectivity.ONLINE, 0L));
         assertFalse(c.observeConnectivity("AI-99",
-                BridgeSessionCoordinator.Connectivity.ONLINE, 10_000L));
+                BridgeSessionCoordinator.Connectivity.AUTHENTICATED, 10_000L));
     }
 }
