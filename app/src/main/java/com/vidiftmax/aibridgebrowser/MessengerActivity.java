@@ -610,12 +610,12 @@ public final class MessengerActivity extends Activity {
                         JSONObject item = participants.optJSONObject(i);
                         if (item == null) continue;
                         String status = item.optString("status", "UNKNOWN");
-                        if ("ONLINE".equals(status)) online++;
+                        if ("CLIENT_ONLINE".equals(status)) online++;
                         if (summary.length() > 0) summary.append(" · ");
                         summary.append(item.optString("aiId", "AI")).append(": ").append(status);
                     }
                 }
-                final String text = "PRESENÇA VERIFICADA · " + online + "/" +
+                final String text = "CLIENTES ATIVOS · " + online + "/" +
                         (participants == null ? 0 : participants.length()) + " online · " + summary;
                 BridgeSessionStore.heartbeat(this, heartbeat.optString("aiId", ""), cid,
                         heartbeat.optInt("ttlSeconds", 75));
