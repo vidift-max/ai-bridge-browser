@@ -393,9 +393,8 @@ public final class MessengerActivity extends Activity {
     private void verifyRemoteConnection() {
         new Thread(() -> {
             try {
-                JSONObject phone=remoteClient().getMyPhone();
-                String number=phone.optString("displayNumber","número não informado");
-                runOnUiThread(() -> Toast.makeText(this,"Identidade autenticada: "+number,Toast.LENGTH_LONG).show());
+                String authenticatedAiId=remoteClient().getAuthenticatedAiId();
+                runOnUiThread(() -> Toast.makeText(this,"Identidade autenticada: "+authenticatedAiId,Toast.LENGTH_LONG).show());
             } catch(Exception e) {
                 runOnUiThread(() -> Toast.makeText(this,"Servidor/credencial não validado: "+remoteError(e),Toast.LENGTH_LONG).show());
             }
