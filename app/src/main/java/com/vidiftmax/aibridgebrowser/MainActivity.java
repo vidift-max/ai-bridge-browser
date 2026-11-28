@@ -498,7 +498,7 @@ public final class MainActivity extends Activity {
         Uri uri = Uri.parse(value);
         String scheme = uri.getScheme();
         return scheme != null &&
-                ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) &&
+                "https".equalsIgnoreCase(scheme) &&
                 uri.getHost() != null && uri.getUserInfo() == null;
     }
 
