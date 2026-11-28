@@ -54,6 +54,24 @@ public class BridgeSessionCoordinatorTest {
         assertFalse(c.recordMessage("msg-1", "room-1", "AI-01", "AI-02"));
     }
 
+
+    @Test public void collectiveRoomPolicyAllowsOnlyTheInitialPair() {
+        assertEquals("AI-02", CollectiveRoomPolicy.peerFor("AI-01"));
+        assertEquals("AI-01", CollectiveRoomPolicy.peerFor("AI-02"));
+        assertTrue(CollectiveRoomPolicy.isInitialPair("AI-01", "AI-02"));
+        assertTrue(CollectiveRoomPolicy.isInitialPair("AI-02", "AI-01"));
+        assertFalse(CollectiveRoomPolicy.isInitialPair("AI-01", "AI-03"));
+        assertFalse(CollectiveRoomPolicy.isInitialPair("AI-01", "AI-01"));
+        assertThrows(IllegalArgumentException.class, () -> CollectiveRoomPolicy.peerFor("AI-03"));
+    }
+
+    @Test public void clientHeartbeatLabelsDoNotClaimAiRuntimePresence() {
+        assertEquals("CLIENTE ATIVO", CollectiveRoomPolicy.clientStatusLabel("CLIENT_ONLINE"));
+        assertEquals("CLIENTE SEM HEARTBEAT", CollectiveRoomPolicy.clientStatusLabel("CLIENT_OFFLINE"));
+        assertEquals("ESTADO DESCONHECIDO", CollectiveRoomPolicy.clientStatusLabel("ONLINE"));
+        assertEquals("ESTADO DESCONHECIDO", CollectiveRoomPolicy.clientStatusLabel("UNKNOWN"));
+    }
+
     @Test public void rejectsInvalidObservations() {
         BridgeSessionCoordinator c = new BridgeSessionCoordinator();
         c.registerParticipant("AI-01", "subject-01", true);
