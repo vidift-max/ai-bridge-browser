@@ -86,6 +86,32 @@ class TwoAgentRuntimeTests(unittest.TestCase):
         self.assertEqual(len(self.backend.pending("token-a", "private-01-02")), 1)
         self.assertEqual(len(self.backend.pending("token-b", "private-01-02")), 1)
 
+    def test_attestation_rejects_tampered_signature_and_response(self):
+        self.register_both()
+        result = self.runtime.conversation_host.respond("token-a", {
+            "conversationId": "private-01-02", "agentId": "AI-02",
+            "requestId": "attestation-tamper", "prompt": "verify me",
+        })
+        self.assertFalse(self.runtime.provider_host.verify_attestation(
+            result["attestation"], result["message"]["body"] + "tampered"))
+        altered = dict(result["attestation"])
+        altered["signature"] = "0" * 64
+        self.assertFalse(self.runtime.provider_host.verify_attestation(
+            altered, result["message"]["body"]))
+
+    def test_attestation_rejects_unexpected_statement_fields(self):
+        self.register_both()
+        result = self.runtime.conversation_host.respond("token-a", {
+            "conversationId": "private-01-02", "agentId": "AI-02",
+            "requestId": "attestation-extra", "prompt": "verify fields",
+        })
+        altered = {
+            **result["attestation"],
+            "statement": {**result["attestation"]["statement"], "extra": "unexpected"},
+        }
+        self.assertFalse(self.runtime.provider_host.verify_attestation(
+            altered, result["message"]["body"]))
+
     def test_missing_peer_session_fails_before_provider_call(self):
         self.runtime.session_registry.register("token-a", "private-01-02")
         with self.assertRaisesRegex(AgentSessionError, "agent_session_not_registered"):
