@@ -65,10 +65,17 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         altered["statement"] = dict(altered["statement"], agentId="AI-BETA")
         self.assertFalse(self.host.verify_attestation(altered, result["text"]))
 
-    def test_replayed_request_id_is_rejected(self):
+    def test_replayed_successful_request_id_returns_cached_result(self):
+        first = self.host.execute("good-token", self.request)
+        second = self.host.execute("good-token", self.request)
+        self.assertEqual(second, first)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_reused_request_id_with_different_payload_is_rejected(self):
         self.host.execute("good-token", self.request)
-        with self.assertRaisesRegex(ProviderHostError, "duplicate_request") as error:
-            self.host.execute("good-token", self.request)
+        altered = dict(self.request, prompt="payload diferente")
+        with self.assertRaisesRegex(ProviderHostError, "request_id_reused") as error:
+            self.host.execute("good-token", altered)
         self.assertEqual(error.exception.status, 409)
         self.assertEqual(len(self.calls), 1)
 
