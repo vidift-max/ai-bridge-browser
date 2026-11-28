@@ -226,7 +226,7 @@ class MessengerHandler(BaseHTTPRequestHandler):
                 identity = self._principal()
                 self.backend.assert_authenticated_principal(self._auth(), identity.principal)
                 self.rate_limiter.allow(identity.principal.ai_id)
-                payload = self._read_json(max_length=12000)
+                payload = self._read_json()
                 result = self.conversation_host.respond(self._auth(), payload)
                 self._audit(identity, "AI_CONVERSATION_AGENT_TURN",
                             result["message"]["messageId"],
