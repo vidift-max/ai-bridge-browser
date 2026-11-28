@@ -69,6 +69,9 @@ class AuthenticatedProviderHostTest(unittest.TestCase):
         first = self.host.execute("good-token", self.request)
         second = self.host.execute("good-token", self.request)
         self.assertEqual(second, first)
+        second["attestation"]["statement"]["model"] = "tampered"
+        third = self.host.execute("good-token", self.request)
+        self.assertEqual(third["attestation"]["statement"]["model"], "fake-v1")
         self.assertEqual(len(self.calls), 1)
 
     def test_reused_request_id_with_different_payload_is_rejected(self):
