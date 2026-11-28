@@ -15,6 +15,8 @@ final class BridgeSessionStore {
     private static final String ACCEPTED_COUNT = "accepted_count";
     private static final String RECEIVED_COUNT = "received_count";
     private static final String ACK_COUNT = "ack_count";
+    private static final String HEARTBEAT_AT = "heartbeat_at";
+    private static final String HEARTBEAT_TTL = "heartbeat_ttl";
 
     private BridgeSessionStore() { }
 
@@ -54,6 +56,17 @@ final class BridgeSessionStore {
                 .putString(LAST_MESSAGE, required(messageId))
                 .putLong(LAST_UPDATED, System.currentTimeMillis())
                 .putInt(ACK_COUNT, p.getInt(ACK_COUNT, 0) + 1).apply();
+    }
+
+    static void heartbeat(Context context, String aiId, String conversationId, int ttlSeconds) {
+        if (ttlSeconds < 1 || ttlSeconds > 300) throw new IllegalArgumentException("heartbeat_ttl_invalid");
+        SharedPreferences p = prefs(context);
+        p.edit().putString(LAST_EVENT, "HEARTBEAT_CONFIRMED")
+                .putString(LAST_AI_ID, required(aiId))
+                .putString(LAST_CONVERSATION, required(conversationId))
+                .putLong(HEARTBEAT_AT, System.currentTimeMillis())
+                .putInt(HEARTBEAT_TTL, ttlSeconds)
+                .putLong(LAST_UPDATED, System.currentTimeMillis()).apply();
     }
 
     static String summary(Context context) {
