@@ -17,6 +17,7 @@ final class BridgeSessionStore {
     private static final String ACK_COUNT = "ack_count";
     private static final String HEARTBEAT_AT = "heartbeat_at";
     private static final String HEARTBEAT_TTL = "heartbeat_ttl";
+    private static final String AUTHENTICATED_AT = "authenticated_at";
 
     private BridgeSessionStore() { }
 
@@ -24,6 +25,7 @@ final class BridgeSessionStore {
         SharedPreferences p = prefs(context);
         p.edit().putString(LAST_EVENT, "AUTHENTICATED")
                 .putString(LAST_AI_ID, required(aiId))
+                .putLong(AUTHENTICATED_AT, System.currentTimeMillis())
                 .putLong(LAST_UPDATED, System.currentTimeMillis())
                 .putInt(AUTH_COUNT, p.getInt(AUTH_COUNT, 0) + 1).apply();
     }
@@ -85,9 +87,8 @@ final class BridgeSessionStore {
 
     static boolean hasRecentAuthentication(Context context, long nowMs, long maxAgeMs) {
         SharedPreferences p = prefs(context);
-        long updated = p.getLong(LAST_UPDATED, 0L);
-        return "AUTHENTICATED".equals(p.getString(LAST_EVENT, ""))
-                && updated > 0 && nowMs >= updated && nowMs - updated <= maxAgeMs;
+        long updated = p.getLong(AUTHENTICATED_AT, 0L);
+        return updated > 0 && nowMs >= updated && nowMs - updated <= maxAgeMs;
     }
 
     private static SharedPreferences prefs(Context context) {
