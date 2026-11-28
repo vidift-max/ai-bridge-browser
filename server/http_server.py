@@ -120,6 +120,10 @@ class MessengerHandler(BaseHTTPRequestHandler):
                     "assignments": router.readiness(router.assigned_ai_ids()),
                     "conversationHostAvailable": self.conversation_host is not None,
                     "sessionRegistryAvailable": self.agent_session_registry is not None,
+                    "providerExecutionAvailable": (
+                        self.provider_host is not None
+                        and self.conversation_host is not None
+                    ),
                     "correlationId": identity.correlation_id,
                 })
             except RateLimitExceeded:
