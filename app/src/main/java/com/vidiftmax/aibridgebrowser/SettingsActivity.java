@@ -1,0 +1,177 @@
+package com.vidiftmax.aibridgebrowser;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** Central integration settings for the AI Bridge Browser. */
+public final class SettingsActivity extends Activity {
+    private static final String PREFS = "ai_phone_registry_config_v1";
+    private static final String ENABLE_MESSENGER = "bridge_messenger_enabled";
+    private static final String ENABLE_PHONE = "bridge_phone_enabled";
+    private static final int BG = Color.rgb(12, 13, 17);
+    private static final int PANEL = Color.rgb(27, 28, 34);
+    private static final int GOLD = Color.rgb(212, 180, 112);
+    private static final int TEXT = Color.rgb(246, 242, 233);
+    private static final int MUTED = Color.rgb(166, 163, 154);
+    private TextView messengerStatus;
+    private TextView phoneStatus;
+    private CheckBox messengerToggle;
+    private CheckBox phoneToggle;
+
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+        render();
+    }
+
+    private void render() {
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(BG);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(22), dp(24), dp(22), dp(28));
+        scroll.addView(page);
+
+        TextView eyebrow = label("AI BRIDGE BROWSER  /  LUXURY EDITION", 11, GOLD, true);
+        page.addView(eyebrow);
+        TextView title = label("Configurações", 30, TEXT, true);
+        title.setPadding(0, dp(8), 0, dp(4));
+        page.addView(title);
+        page.addView(label("Conexões e integrações", 14, MUTED, false));
+
+        LinearLayout credentials = card();
+        credentials.addView(label("CREDENCIAIS COMPARTILHADAS", 11, GOLD, true));
+        credentials.addView(label("Configure uma única vez o servidor HTTPS, a identidade AI e a credencial autorizada. O token fica protegido pelo Android Keystore.", 13, MUTED, false));
+        Button configure = button("Configurar acesso seguro");
+        configure.setOnClickListener(v -> showCredentials());
+        credentials.addView(configure);
+        page.addView(credentials);
+
+        LinearLayout messenger = card();
+        messenger.addView(label("AI MESSENGER", 16, TEXT, true));
+        messenger.addView(label("Comunicação individual e coletiva, histórico, entrega e confirmações.", 13, MUTED, false));
+        messengerToggle = new CheckBox(this);
+        messengerToggle.setText("Habilitar integração AI Messenger");
+        messengerToggle.setTextColor(TEXT);
+        messengerToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        messengerToggle.setChecked(prefs.getBoolean(ENABLE_MESSENGER, false));
+        messenger.addView(messengerToggle);
+        messengerStatus = label(messengerToggle.isChecked() ? "HABILITADO · validação de transporte pendente" : "DESABILITADO", 11, GOLD, true);
+        messenger.addView(messengerStatus);
+        Button messengerSave = button("Salvar ativação do Messenger");
+        messengerSave.setOnClickListener(v -> {
+            prefs.edit().putBoolean(ENABLE_MESSENGER, messengerToggle.isChecked()).apply();
+            messengerStatus.setText(messengerToggle.isChecked()
+                    ? "HABILITADO · transporte remoto ainda precisa de teste autenticado"
+                    : "DESABILITADO");
+            Toast.makeText(this, "Preferência do AI Messenger salva.", Toast.LENGTH_SHORT).show();
+        });
+        messenger.addView(messengerSave);
+        page.addView(messenger);
+
+        LinearLayout phone = card();
+        phone.addView(label("AI PHONE", 16, TEXT, true));
+        phone.addView(label("Identidade do participante, registro autenticado e conexão do dispositivo.", 13, MUTED, false));
+        phoneToggle = new CheckBox(this);
+        phoneToggle.setText("Habilitar integração AI Phone");
+        phoneToggle.setTextColor(TEXT);
+        phoneToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        phoneToggle.setChecked(prefs.getBoolean(ENABLE_PHONE, false));
+        phone.addView(phoneToggle);
+        phoneStatus = label(phoneToggle.isChecked() ? "HABILITADO · identidade precisa ser verificada" : "DESABILITADO", 11, GOLD, true);
+        phone.addView(phoneStatus);
+        Button phoneSave = button("Salvar ativação do AI Phone");
+        phoneSave.setOnClickListener(v -> {
+            prefs.edit().putBoolean(ENABLE_PHONE, phoneToggle.isChecked()).apply();
+            phoneStatus.setText(phoneToggle.isChecked()
+                    ? "HABILITADO · registro autenticado ainda precisa ser verificado"
+                    : "DESABILITADO");
+            Toast.makeText(this, "Preferência do AI Phone salva.", Toast.LENGTH_SHORT).show();
+        });
+        phone.addView(phoneSave);
+        page.addView(phone);
+
+        page.addView(label("Os controles acima habilitam ou desabilitam as integrações no navegador. A indicação HABILITADO não significa que o servidor esteja conectado: a verificação real será exibida separadamente quando o teste autenticado for executado.", 12, MUTED, false));
+        Button done = button("Voltar ao navegador");
+        done.setOnClickListener(v -> finish());
+        page.addView(done);
+        setContentView(scroll);
+    }
+
+    private void showCredentials() {
+        android.content.SharedPreferences saved = getSharedPreferences(PREFS, MODE_PRIVATE);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(8), dp(4), dp(8), dp(4));
+        EditText server = field("Servidor HTTPS", saved.getString("base_url", ""));
+        EditText aiId = field("Identidade AI (ex.: AI-01)", saved.getString("ai_id", ""));
+        EditText token = field("Token Bearer autorizado", "");
+        token.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        form.addView(server); form.addView(aiId); form.addView(token);
+        new AlertDialog.Builder(this).setTitle("Acesso seguro")
+                .setMessage("O token é armazenado criptografado pelo Android Keystore. Deixe o campo vazio para manter a credencial atual.")
+                .setView(form).setNegativeButton("Cancelar", null)
+                .setPositiveButton("Salvar", (dialog, which) -> {
+                    try {
+                        String url = AiPhoneRegistryConfig.normalizeBaseUrl(server.getText().toString());
+                        String id = AiPhoneRegistryConfig.validateAiId(aiId.getText().toString());
+                        String secret = token.getText().toString().trim();
+                        if (!secret.isEmpty()) new AiPhoneCredentialVault().save(this, secret);
+                        else if (new AiPhoneCredentialVault().load(this) == null)
+                            throw new IllegalArgumentException("Informe um token autorizado.");
+                        saved.edit().putString("base_url", url).putString("ai_id", id).apply();
+                        Toast.makeText(this, "Configuração segura salva.", Toast.LENGTH_SHORT).show();
+                    } catch (Exception error) {
+                        Toast.makeText(this, error.getMessage() == null ? "Configuração inválida." : error.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+
+    private EditText field(String hint, String value) {
+        EditText edit = new EditText(this);
+        edit.setSingleLine(true); edit.setHint(hint); edit.setText(value);
+        edit.setTextColor(TEXT); edit.setHintTextColor(MUTED);
+        return edit;
+    }
+    private LinearLayout card() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(17), dp(16), dp(17), dp(16));
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(PANEL); shape.setCornerRadius(dp(18));
+        shape.setStroke(dp(1), 0xFF514633);
+        box.setBackground(shape);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(16); box.setLayoutParams(lp);
+        return box;
+    }
+    private Button button(String text) {
+        Button b = new Button(this); b.setText(text); b.setAllCaps(false);
+        b.setTextColor(BG); b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GOLD));
+        b.setMinHeight(dp(46)); return b;
+    }
+    private TextView label(String text, int size, int color, boolean bold) {
+        TextView t = new TextView(this); t.setText(text); t.setTextSize(size); t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        t.setPadding(0, dp(4), 0, dp(7)); return t;
+    }
+    private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+}
