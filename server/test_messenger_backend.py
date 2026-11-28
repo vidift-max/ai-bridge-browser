@@ -126,6 +126,28 @@ class MessengerBackendTest(unittest.TestCase):
         finally:
             backend.close()
 
+    def test_conversation_kind_accessors_are_copy_safe(self):
+        self.backend.create_conversation("opaque-a", "private-room", ["AI-A", "AI-B"], "PRIVATE")
+        members = self.backend.conversation_members()
+        members["private-room"].clear()
+        kinds = self.backend.conversation_kinds()
+        kinds["private-room"] = "GROUP"
+        self.assertEqual(self.backend.conversation_members()["private-room"], {"AI-A", "AI-B"})
+        self.assertEqual(self.backend.conversation_kinds()["private-room"], "PRIVATE")
+
+    def test_private_kind_survives_backend_restart(self):
+        with tempfile.NamedTemporaryFile(suffix=".sqlite") as f:
+            tokens = {"opaque-a": "AI-A", "opaque-b": "AI-B"}
+            first = MessengerBackend(tokens, {}, SQLiteMessengerStore(f.name))
+            first.create_conversation("opaque-a", "private-room", ["AI-A", "AI-B"], "PRIVATE")
+            first.close()
+            second = MessengerBackend(tokens, {}, SQLiteMessengerStore(f.name))
+            try:
+                self.assertEqual(second.conversation_kinds()["private-room"], "PRIVATE")
+                self.assertEqual(second.conversation_members()["private-room"], {"AI-A", "AI-B"})
+            finally:
+                second.close()
+
     def test_created_conversation_authorizes_message_delivery(self):
         self.backend.create_conversation(
             "opaque-a", "new-room", ["AI-A", "AI-B"], "GROUP")
