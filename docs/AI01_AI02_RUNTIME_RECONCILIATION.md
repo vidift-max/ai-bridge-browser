@@ -34,14 +34,18 @@ Reviewed server-side components from historical PR #192 were ported selectively:
   - GET /v1/ai/provider/readiness
   - POST /v1/ai/conversation/session/register
   - POST /v1/ai/conversation/turn
+  - DELETE /v1/ai/conversation/session/{conversationId}
 
 Runtime invariants:
 - Each AI registers its own authenticated Messenger session.
 - Registration is limited to PRIVATE rooms with exactly two members.
 - A participant cannot invoke its own session; it can invoke only the other room member.
 - Expired or missing sessions are rejected.
+- Registered credentials are revalidated on every peer-session resolution; revoked or rotated credentials invalidate the in-memory session.
+- Each authenticated AI can revoke only its own session in the specified private room.
+- Malformed turn identities and oversized inputs are rejected before provider invocation.
 - Provider execution is unavailable when the HMAC host key is absent or an assigned adapter is unavailable.
-- Provider responses are bound to a server HMAC attestation.
+- Provider responses are bound to a server HMAC attestation; verification enforces the exact statement schema and rejects altered signatures, response bodies, and unexpected fields.
 - Provider tokens remain in server memory with bounded TTL; they are not returned in API responses.
 
 ## Current activation status
@@ -54,11 +58,13 @@ The fake-adapter integration tests exercise two isolated AI identities and the H
 
 - Recovery/schema compatibility CI: run 46196820943 — SUCCESS, 202 tests.
 - Runtime foundation CI: run 46197009756 — SUCCESS, 221 tests.
-- Exact latest head `94e1dd3d1dacb05f5d66df3aa3b88c23c5270654` CI run `46197304265` — SUCCESS; 227 tests passed in 11.542 seconds.
+- Head `40e2aaf9885894d8ba4ba1b465cf9491fb963cca` CI run `46197903936` — SUCCESS (233 tests).
+- Head `8452dc248da9ec4c40aa2263d91e6b8c4757d7a4` CI run `46197961660` — SUCCESS (233 tests).
+- Current head `685c29b2e6206c85a115a6749c48e93b44e228a2` CI run `46197981628` — IN PROGRESS at documentation update time; its result is not yet claimed.
 
 ## Remaining blockers
 
-1. Confirm CI on the exact latest branch head.
+1. Confirm CI on the exact latest branch head, including the new session-revocation HTTP tests.
 2. Decide and implement the approved provider connectivity strategy. No API keys or account credentials are assumed.
 3. Add provider adapter(s) only after that strategy is explicitly selected and securely configured.
 4. Design and prove Android account/profile isolation before porting any WebView/DOM bridge.
