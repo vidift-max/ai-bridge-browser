@@ -37,7 +37,7 @@ import java.util.UUID;
 public final class MainActivity extends Activity {
     private static final int MAX_TABS = 6;
     private static final String HOME_URL = "https://chatgpt.com/";
-    private static final String COLLECTIVE_TAB_URL = "ai-bridge://collective-room";
+
     private static final String STATE_URLS = "tab_urls";
     private static final String STATE_ACTIVE = "active_tab";
     private static final String STATE_PAUSED = "automation_paused";
@@ -386,7 +386,7 @@ public final class MainActivity extends Activity {
     }
 
     private void addTab(String url, boolean select, String restoredTabId, String restoredProfileId) {
-        if (COLLECTIVE_TAB_URL.equals(url)) {
+        if (CollectiveWorkspaceTabPolicy.isCollectiveRoute(url)) {
             addCollectiveTab(select, restoredTabId, restoredProfileId);
             return;
         }
@@ -692,7 +692,8 @@ public final class MainActivity extends Activity {
             Tab tab = tabs.get(i);
             if (tab.webView != null) tab.webView.setVisibility(i == index ? View.VISIBLE : View.GONE);
             if (tab.messengerPanel != null) {
-                if (i == index && activityResumed) tab.messengerPanel.onHostResume();
+                if (CollectiveWorkspaceTabPolicy.shouldRunPresencePolling(i == index, activityResumed))
+                    tab.messengerPanel.onHostResume();
                 else tab.messengerPanel.onHostPause();
                 tab.messengerPanel.setVisibility(i == index ? View.VISIBLE : View.GONE);
             }
@@ -808,7 +809,7 @@ public final class MainActivity extends Activity {
         }
         for (int i = 0; i < tabs.size(); i++) {
             Tab t = tabs.get(i);
-            String url = t.isCollective() ? COLLECTIVE_TAB_URL : t.webView.getUrl();
+            String url = t.isCollective() ? CollectiveWorkspaceTabPolicy.ROUTE : t.webView.getUrl();
             e.putString("url_" + i, url == null ? HOME_URL : url);
             e.putString("title_" + i, t.title == null ? "Nova aba" : t.title);
             e.putString("tab_id_" + i, t.tabId);
@@ -945,7 +946,7 @@ public final class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         ArrayList<String> urls = new ArrayList<>();
         for (Tab tab : tabs) {
-            String url = tab.isCollective() ? COLLECTIVE_TAB_URL : tab.webView.getUrl();
+            String url = tab.isCollective() ? CollectiveWorkspaceTabPolicy.ROUTE : tab.webView.getUrl();
             urls.add(url == null ? HOME_URL : url);
         }
         outState.putStringArrayList(STATE_URLS, urls);
