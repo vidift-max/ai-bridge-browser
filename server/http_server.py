@@ -481,3 +481,5 @@ def serve(host=None,port=None,tls_certfile=None,tls_keyfile=None):
 
 if __name__ == "__main__":
     serve()
+
+# Messenger listener environment entrypoint regression gate: keep Backend Test on this change.
