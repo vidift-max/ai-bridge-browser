@@ -284,6 +284,32 @@ class SecureListenerTests(unittest.TestCase):
             create_http_server("0.0.0.0", 8080, MessengerHandler,
                                server_class=FakeServer)
 
+    def test_wildcard_listener_is_rejected_even_with_tls_material(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cert = Path(directory) / "server.crt"
+            key = Path(directory) / "server.key"
+            cert.write_text("test certificate")
+            key.write_text("test private key")
+            with self.assertRaisesRegex(
+                    RuntimeError, "private_lan_ip_required_for_non_loopback_listener"):
+                create_http_server(
+                    "0.0.0.0", 8080, MessengerHandler,
+                    tls_certfile=str(cert), tls_keyfile=str(key),
+                    server_class=FakeServer)
+
+    def test_public_ip_listener_is_rejected_even_with_tls_material(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cert = Path(directory) / "server.crt"
+            key = Path(directory) / "server.key"
+            cert.write_text("test certificate")
+            key.write_text("test private key")
+            with self.assertRaisesRegex(
+                    RuntimeError, "private_lan_ip_required_for_non_loopback_listener"):
+                create_http_server(
+                    "8.8.8.8", 8080, MessengerHandler,
+                    tls_certfile=str(cert), tls_keyfile=str(key),
+                    server_class=FakeServer)
+
     def test_partial_tls_configuration_is_rejected_even_on_loopback(self):
         with self.assertRaisesRegex(RuntimeError, "incomplete_tls_configuration"):
             create_http_server("127.0.0.1", 8080, MessengerHandler,
