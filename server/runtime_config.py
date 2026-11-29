@@ -96,3 +96,20 @@ class RuntimeConfig:
             if ai_id.strip() != ai_id or not ai_id.startswith("AI-") or len(ai_id) > 66:
                 raise RuntimeError("invalid_runtime_config:invalid_ai_id")
         return {token_a: ai_a, token_b: ai_b}
+    @staticmethod
+    def listener_host() -> str:
+        value = RuntimeConfig.optional("MESSENGER_HOST", "127.0.0.1")
+        if not isinstance(value, str) or not value or value.strip() != value:
+            raise RuntimeError("invalid_runtime_config:MESSENGER_HOST")
+        return value
+
+    @staticmethod
+    def listener_port() -> int:
+        raw = RuntimeConfig.optional("MESSENGER_PORT", "8080")
+        try:
+            value = int(raw)
+        except (TypeError, ValueError):
+            raise RuntimeError("invalid_runtime_config:MESSENGER_PORT")
+        if value < 1 or value > 65535:
+            raise RuntimeError("invalid_runtime_config:MESSENGER_PORT")
+        return value
