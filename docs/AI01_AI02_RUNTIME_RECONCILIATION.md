@@ -198,3 +198,14 @@ The first transport target is a private Wi-Fi LAN between the two authorized AI 
 - Exact-head CI: commit `bc56f8b09c382938929808912a0d18fe4577d6f1`, run `46206310363`, job `141169690652` — SUCCESS; all **281 backend tests passed** in 12.487 seconds, including the nine secure-listener tests.
 - Current gate: TLS listener implementation added; exact-head CI PASS (281 tests); Android client trust/configuration NOT VERIFIED; physical two-device exchange NOT TESTED; provider/local-model execution still NOT IMPLEMENTED.
 
+## Android private-LAN TLS trust — SPKI pinning
+
+- Android MessengerHttpClient now accepts an optional sha256/<base64> pin over the server certificate's DER SubjectPublicKeyInfo (SPKI).
+- If no pin is configured, the client continues to use Android's normal platform TLS trust. If a pin is configured, a dedicated TLS trust manager accepts only a leaf certificate whose SPKI hash matches exactly, whose validity period is current, and whose EKU permits server authentication when EKU is present.
+- The default HttpsURLConnection hostname verifier is deliberately not replaced. The certificate must still contain a SAN matching the exact DNS name or private LAN IP used in the HTTPS URL. There is no trust-all mode and cleartext HTTP remains disabled.
+- The Messenger connection settings expose an optional pin field and persist it in app-private SharedPreferences. Existing three-argument client construction remains backward compatible.
+- A pin is a trust anchor for one public key, not a substitute for hostname matching. Key rotation requires an intentional pin update on each authorized client. Do not reuse a private key across unrelated services.
+- To calculate the pin from a provisioned server certificate: openssl x509 -in server.crt -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A; prefix the resulting Base64 digest with sha256/. Do not send private keys to the app or commit them to GitHub.
+- The Android CI workflow now runs gradle :app:testDebugUnitTest before gradle :app:assembleDebug and includes this feature branch plus the PR's base branch in its triggers.
+- Current boundary: client pinning support is implemented in source, but no server certificate/key has been provisioned; no actual pin has been installed; no physical device, real Wi-Fi, TLS handshake, message exchange, provider inference, or deployment has been tested.
+
