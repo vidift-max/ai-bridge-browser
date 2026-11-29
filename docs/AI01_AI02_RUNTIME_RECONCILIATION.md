@@ -176,3 +176,10 @@ The first transport target is a private Wi-Fi LAN between the two authorized AI 
 - Local inference adapter: NOT IMPLEMENTED.
 - Real AI-01/AI-02 Wi-Fi exchange: NOT TESTED.
 - No device activation, credential setup, deployment, public exposure, or paid service was performed.
+
+### Existing free-hosting manifest check
+
+- The branch's `render.yaml` declares Render `plan: free`, but deliberately sets `MESSENGER_STORAGE_MODE=ephemeral`.
+- Its own comments state that `/readyz` remains 503 until persistent storage is explicitly provisioned. Therefore this manifest is preparation only, not a ready persistent two-agent server.
+- Do not treat the free Render web service as the preferred LAN path: it is a hosted relay, not direct same-Wi-Fi communication, and ephemeral storage is unsuitable for durable sessions/replay state.
+- No Render service was created or deployed during this work.
