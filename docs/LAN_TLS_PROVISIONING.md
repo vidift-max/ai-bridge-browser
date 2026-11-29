@@ -52,3 +52,16 @@ The listener must remain off until that setup is reviewed. Physical Wi-Fi and
 message exchange tests still require explicit user authorization.
 
 No certificate or key has been generated on the user's hardware by this change.
+
+## Automated validation evidence
+
+- Provisioning input/overwrite checks and a real OpenSSL generation test are included in
+  `server/test_provision_lan_tls.py`.
+- Exact code/test commit
+  `c5bcfe868521a7023aad2adafe4a24c76602dec8`: Messenger Backend Test run
+  `46207892658`, job `141174690196` — SUCCESS; **287 tests passed in 11.201 seconds**.
+- The generation test verifies the IP SAN, serverAuth EKU, RSA-3072 public-key size,
+  SPKI pin encoding, and private-key mode 0600.
+- Android Build run `46207829843` for the preceding code head
+  `d8bc26a4ee96262f63a7367d3a981054de61a0b0` — SUCCESS; Android unit tests and
+  debug APK build passed. The later commit changes only Python tests.
