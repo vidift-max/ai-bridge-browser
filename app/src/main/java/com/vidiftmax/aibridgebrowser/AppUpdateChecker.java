@@ -56,10 +56,10 @@ public final class AppUpdateChecker {
                     String remote = tag.startsWith("v") || tag.startsWith("V") ? tag.substring(1) : tag;
                     if (!isVersion(remote) || !url.startsWith("https://github.com/vidift-max/ai-bridge-browser/releases/")) {
                         result = new Result("RESPOSTA DE VERSÃO INVÁLIDA · nenhuma ação realizada", null, null);
-                    } else if (compareVersions(remote, BuildConfig.VERSION_NAME) > 0) {
+                    } else if (compareVersions(remote, AppVersion.NAME) > 0) {
                         result = new Result("NOVA VERSÃO DISPONÍVEL · " + tag, remote, url);
                     } else {
-                        result = new Result("APLICATIVO ATUALIZADO · versão " + BuildConfig.VERSION_NAME, remote, null);
+                        result = new Result("APLICATIVO ATUALIZADO · versão " + AppVersion.NAME, remote, null);
                     }
                 }
             } catch (Exception error) {
