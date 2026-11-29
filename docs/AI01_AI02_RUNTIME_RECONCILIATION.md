@@ -131,3 +131,48 @@ No live provider request, account login, device test, deployment, merge, release
 - It does not prove durability of provider replay records across process restart or exactly-once execution across a crash after an external provider has responded.
 
 - Exact-head validation for this regression: code commit `6b797311e43519aa34ccd7e17081508332edd3aa`, workflow run `46203777456`, job `141161645539` — SUCCESS; **272 tests passed in 12.781 seconds**. The test log explicitly records `test_retry_after_message_store_failure_reuses_provider_result ... ok`.
+
+## Zero-cost Wi-Fi LAN transport assessment — 2026-11-28
+
+### Decision
+
+The first transport target is a private Wi-Fi LAN between the two authorized AI clients. This is a transport for Messenger messages and does not itself provide model inference. AI-01 and AI-02 still need an execution engine; the preferred zero-cost candidate is a locally hosted open model (for example, Ollama) on hardware the user already owns, subject to a capability check. No hosted paid API is required by the LAN transport design.
+
+### Findings from the current implementation
+
+- The HTTP server currently defaults to `127.0.0.1:8080` in `serve()`. That loopback binding is intentionally local to the server device and cannot be reached by a second phone over Wi-Fi.
+- The server uses Python's plain `HTTPServer`; it does not currently configure TLS.
+- Changing the bind address to `0.0.0.0` alone is NOT an acceptable fix: bearer tokens and message contents would cross the Wi-Fi network without transport encryption.
+- Authentication, private two-member conversation checks, peer-only invocation, and message idempotency exist at the application layer, but they do not replace TLS.
+- The current server runtime passes an empty adapter map, so no model provider is executable even if the HTTP endpoint is reachable.
+- Therefore Wi-Fi LAN communication is not yet implemented or verified. The current code is not to be exposed to a LAN by changing the bind host alone.
+
+### Approved implementation sequence
+
+1. Keep loopback as the default and fail closed for network exposure until TLS is configured.
+2. Add an explicit LAN-listener configuration with a narrowly scoped bind address; do not silently bind to all interfaces.
+3. Require TLS certificate and private-key files for any non-loopback listener; validate file presence/readability and reject invalid configuration at startup.
+4. Keep bearer tokens server-side, use HTTPS from both clients, and never place credentials in URLs or logs.
+5. Restrict the listener at the device/router firewall to the private LAN; do not configure port forwarding or public internet exposure.
+6. Add tests for loopback default, rejected non-loopback-without-TLS, invalid TLS paths, and successful TLS listener construction.
+7. Add a health/readiness indicator that distinguishes local process health from LAN transport readiness.
+8. Add two-client integration tests over an ephemeral TLS listener, using test identities and test certificates only.
+9. Separately add a local inference adapter behind the existing provider contract; keep network API adapters disabled by default.
+10. Verify the two physical devices on the same Wi-Fi only after explicit user authorization. Record device-level evidence separately from automated tests.
+
+### Cost and privacy guardrails
+
+- No paid cloud host, paid API, domain, or subscription is required for the initial same-Wi-Fi test.
+- The user-provided Wi-Fi/internet connection is assumed to be available; no claim is made that internet access itself is universally free.
+- Local inference may be free of API charges but consumes device compute, memory, battery, and electricity.
+- No router port forwarding, public endpoint, paid tunnel, or third-party relay is part of the initial plan.
+- If the two phones are on different networks, do not silently fall back to a paid relay or expose the server publicly. Report the limitation and request an explicit decision.
+
+### Gate status
+
+- Same-Wi-Fi transport design: documented.
+- Existing HTTP server reachable from a second phone: NO-GO (loopback bind).
+- Safe LAN listener with TLS: NOT IMPLEMENTED.
+- Local inference adapter: NOT IMPLEMENTED.
+- Real AI-01/AI-02 Wi-Fi exchange: NOT TESTED.
+- No device activation, credential setup, deployment, public exposure, or paid service was performed.
