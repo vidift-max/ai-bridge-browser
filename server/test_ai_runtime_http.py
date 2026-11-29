@@ -1,11 +1,15 @@
 import http.client
 import json
+import ssl
+import tempfile
 import threading
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from http.server import HTTPServer
 
 from server.auth import Authenticator
-from server.http_server import MessengerHandler
+from server.http_server import MessengerHandler, create_http_server
 from server.messenger_backend import MessengerBackend
 from server.sqlite_store import SQLiteMessengerStore
 from server.two_agent_runtime import build_two_agent_runtime
@@ -247,6 +251,87 @@ class AiRuntimeHttpTests(unittest.TestCase):
                 ["NOT_IMPLEMENTED", "NOT_IMPLEMENTED"])
         finally:
             MessengerHandler.agent_provider_router = original
+
+
+
+class FakeServer:
+    def __init__(self, address, handler):
+        self.address = address
+        self.handler = handler
+        self.socket = object()
+        self.closed = False
+
+    def server_close(self):
+        self.closed = True
+
+
+class SecureListenerTests(unittest.TestCase):
+    def test_loopback_listener_keeps_plain_http_available_by_default(self):
+        server = create_http_server("127.0.0.1", 0, MessengerHandler,
+                                    server_class=FakeServer)
+        self.assertEqual(server.address, ("127.0.0.1", 0))
+        self.assertFalse(server.closed)
+
+    def test_non_loopback_listener_is_rejected_without_tls(self):
+        with self.assertRaisesRegex(
+                RuntimeError, "tls_required_for_non_loopback_listener"):
+            create_http_server("192.168.1.20", 8080, MessengerHandler,
+                               server_class=FakeServer)
+
+    def test_wildcard_listener_is_rejected_without_tls(self):
+        with self.assertRaisesRegex(
+                RuntimeError, "tls_required_for_non_loopback_listener"):
+            create_http_server("0.0.0.0", 8080, MessengerHandler,
+                               server_class=FakeServer)
+
+    def test_partial_tls_configuration_is_rejected_even_on_loopback(self):
+        with self.assertRaisesRegex(RuntimeError, "incomplete_tls_configuration"):
+            create_http_server("127.0.0.1", 8080, MessengerHandler,
+                               tls_certfile="/tmp/cert.pem",
+                               server_class=FakeServer)
+
+    def test_non_loopback_tls_listener_loads_certificate_and_wraps_socket(self):
+        context = __import__("unittest.mock", fromlist=["Mock"]).Mock()
+        context.wrap_socket.return_value = "tls-socket"
+        with tempfile.TemporaryDirectory() as directory:
+            cert = Path(directory) / "server.crt"
+            key = Path(directory) / "server.key"
+            cert.write_text("test certificate")
+            key.write_text("test private key")
+            with patch("server.http_server.ssl.SSLContext", return_value=context):
+                server = create_http_server(
+                    "192.168.1.20", 8080, MessengerHandler,
+                    tls_certfile=str(cert), tls_keyfile=str(key),
+                    server_class=FakeServer)
+        context.load_cert_chain.assert_called_once_with(
+            certfile=str(cert), keyfile=str(key))
+        context.wrap_socket.assert_called_once_with(server.socket, server_side=True)
+        self.assertEqual(server.socket, "tls-socket")
+
+    def test_invalid_certificate_chain_fails_closed(self):
+        context = __import__("unittest.mock", fromlist=["Mock"]).Mock()
+        context.load_cert_chain.side_effect = ssl.SSLError("invalid test certificate")
+        with tempfile.TemporaryDirectory() as directory:
+            cert = Path(directory) / "server.crt"
+            key = Path(directory) / "server.key"
+            cert.write_text("not a certificate")
+            key.write_text("not a key")
+            with patch("server.http_server.ssl.SSLContext", return_value=context):
+                with self.assertRaisesRegex(
+                        RuntimeError, "invalid_tls_certificate_configuration"):
+                    create_http_server(
+                        "192.168.1.20", 8080, MessengerHandler,
+                        tls_certfile=str(cert), tls_keyfile=str(key),
+                        server_class=FakeServer)
+
+    def test_missing_tls_file_fails_before_server_creation(self):
+        with self.assertRaisesRegex(
+                RuntimeError, "invalid_tls_certificate_configuration"):
+            create_http_server(
+                "192.168.1.20", 8080, MessengerHandler,
+                tls_certfile="/no/such/certificate.pem",
+                tls_keyfile="/no/such/private-key.pem",
+                server_class=FakeServer)
 
 
 if __name__ == "__main__":
