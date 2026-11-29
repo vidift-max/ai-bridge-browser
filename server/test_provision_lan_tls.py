@@ -1,3 +1,7 @@
+import base64
+import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -33,6 +37,24 @@ class LanTlsProvisioningTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 provision("192.168.1.20", directory)
             self.assertEqual(key.read_text(encoding="utf-8"), "do-not-overwrite")
+
+    @unittest.skipUnless(shutil.which("openssl"), "OpenSSL is not installed")
+    def test_successful_provision_creates_ip_san_server_certificate_and_private_key(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cert, key, pin = provision("192.168.1.20", directory)
+            self.assertTrue(cert.is_file())
+            self.assertTrue(key.is_file())
+            self.assertEqual(key.stat().st_mode & 0o777, 0o600)
+            self.assertRegex(pin, r"^sha256/[A-Za-z0-9+/]{43}=$")
+            encoded = pin.removeprefix("sha256/")
+            self.assertEqual(len(base64.b64decode(encoded, validate=True)), 32)
+            details = subprocess.run(
+                ["openssl", "x509", "-in", str(cert), "-noout", "-text"],
+                check=True, capture_output=True, text=True,
+            ).stdout
+            self.assertIn("IP Address:192.168.1.20", details)
+            self.assertIn("TLS Web Server Authentication", details)
+            self.assertIn("Public-Key: (3072 bit)", details)
 
 
 if __name__ == "__main__":
