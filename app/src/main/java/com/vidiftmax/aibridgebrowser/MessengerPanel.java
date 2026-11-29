@@ -608,7 +608,7 @@ public final class MessengerPanel extends LinearLayout {
             final int acceptedCount = accepted;
             final int failedCount = failed;
             host.runOnUiThread(() -> {
-                if (cid.equals(selectedConversationId) && !isFinishing() && !isDestroyed()) {
+                if (cid.equals(selectedConversationId) && !host.isFinishing() && !host.isDestroyed()) {
                     renderMessages();
                     renderTransportSummary();
                 }
@@ -689,7 +689,7 @@ public final class MessengerPanel extends LinearLayout {
             } catch (Exception error) {
                 synchronized (this) { remoteConversationSyncInProgress = false; }
                 host.runOnUiThread(() -> {
-                    if (presenceStatus != null && !isFinishing() && !isDestroyed())
+                    if (presenceStatus != null && !host.isFinishing() && !host.isDestroyed())
                         presenceStatus.setText("SALAS REMOTAS NÃO ATUALIZADAS · " + remoteError(error));
                     if (showFeedback) Toast.makeText(host,
                             "Não foi possível buscar as salas remotas: " + remoteError(error), Toast.LENGTH_LONG).show();
@@ -911,12 +911,12 @@ public final class MessengerPanel extends LinearLayout {
                 BridgeSessionStore.heartbeat(host, heartbeat.optString("aiId", ""), cid,
                         heartbeat.optInt("ttlSeconds", 75));
                 host.runOnUiThread(() -> {
-                    if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) { presenceStatus.setText(text); renderPresenceParticipants(participants); }
+                    if (presenceStatus != null && !host.isFinishing() && !host.isDestroyed() && cid.equals(selectedConversationId)) { presenceStatus.setText(text); renderPresenceParticipants(participants); }
                 });
                 syncRemoteMessages(false);
             } catch (Exception error) {
                 host.runOnUiThread(() -> {
-                    if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) {
+                    if (presenceStatus != null && !host.isFinishing() && !host.isDestroyed() && cid.equals(selectedConversationId)) {
                         presenceStatus.setText("PRESENÇA NÃO VERIFICADA · " + remoteError(error));
                         renderPresenceParticipants(null);
                     }
