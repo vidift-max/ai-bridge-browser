@@ -1,5 +1,6 @@
 export interface Env {
   DB: D1Database;
+  BOOTSTRAP_SECRET?: string;
 }
 
 type Principal = { aiId: string; generation: number };
@@ -135,6 +136,31 @@ async function handle(request: Request, env: Env): Promise<Response> {
     } catch {
       return json(503, { status: "not_ready", error: "database_unavailable" });
     }
+  }
+
+  // One-time bootstrap: permits at most two distinct AI credentials.
+  // Remove BOOTSTRAP_SECRET from Worker settings immediately after seeding.
+  if (request.method === "POST" && path === "/_admin/bootstrap/credential") {
+    if (!env.BOOTSTRAP_SECRET) return error(404, "not_found");
+    const supplied = request.headers.get("x-bootstrap-secret") || "";
+    if (!supplied || (await sha256(supplied)) !== (await sha256(env.BOOTSTRAP_SECRET))) return error(403, "forbidden");
+    const body = await readJson(request);
+    if (!body || typeof body.aiId !== "string" || !/^AI-[A-Z0-9][A-Z0-9-]{1,62}$/.test(body.aiId) ||
+        typeof body.bearerToken !== "string" || body.bearerToken.length < 32 || body.bearerToken.length > 512) {
+      return error(400, "invalid_credential");
+    }
+    const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_credentials").first<{ n: number }>();
+    const existing = await env.DB.prepare("SELECT 1 AS ok FROM ai_credentials WHERE ai_id=?").bind(body.aiId).first();
+    if (existing) return error(409, "identity_already_provisioned");
+    if (!count || count.n >= 2) return error(409, "bootstrap_capacity_reached");
+    try {
+      await env.DB.prepare(
+        "INSERT INTO ai_credentials(token_sha256,ai_id,status,generation,created_at) VALUES(?,?,'ACTIVE',1,?)",
+      ).bind(await sha256(body.bearerToken), body.aiId, new Date().toISOString()).run();
+    } catch {
+      return error(409, "credential_conflict");
+    }
+    return json(201, { provisioned: true, aiId: body.aiId });
   }
 
   const principal = await authenticate(request, env);
