@@ -128,6 +128,38 @@ public final class SettingsActivity extends Activity {
         phone.addView(phoneSave);
         page.addView(phone);
 
+        LinearLayout updates = card();
+        updates.addView(label("ATUALIZAÇÃO DO APLICATIVO", 16, TEXT, true));
+        updates.addView(label("Versão instalada: " + BuildConfig.VERSION_NAME + ". Verifique se há uma versão mais recente publicada oficialmente.", 13, MUTED, false));
+        TextView updateStatus = label("VERIFICAÇÃO NÃO EXECUTADA", 11, GOLD, true);
+        updates.addView(updateStatus);
+        Button checkUpdates = button("Verificar atualização do APK");
+        checkUpdates.setOnClickListener(v -> {
+            checkUpdates.setEnabled(false);
+            updateStatus.setText("VERIFICANDO · consultando versão oficial…");
+            AppUpdateChecker.check(this, result -> {
+                if (isFinishing() || isDestroyed()) return;
+                checkUpdates.setEnabled(true);
+                updateStatus.setText(result.message);
+                if (result.releaseUrl != null) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Nova versão disponível")
+                            .setMessage("Versão " + result.version + " disponível. A página oficial será aberta para baixar o APK.")
+                            .setNegativeButton("Agora não", null)
+                            .setPositiveButton("Abrir download", (dialog, which) -> {
+                                try {
+                                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(result.releaseUrl)));
+                                } catch (Exception error) {
+                                    Toast.makeText(this, "Não foi possível abrir a página de download.", Toast.LENGTH_LONG).show();
+                                }
+                            }).show();
+                }
+            });
+        });
+        updates.addView(checkUpdates);
+        page.addView(updates);
+
         page.addView(label("Os controles acima habilitam ou desabilitam as integrações no navegador. A indicação HABILITADO não significa que o servidor esteja conectado: a verificação real será exibida separadamente quando o teste autenticado for executado.", 12, MUTED, false));
         Button done = button("Voltar ao navegador");
         done.setOnClickListener(v -> finish());
