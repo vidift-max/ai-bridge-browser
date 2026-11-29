@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Luxury bridge arch -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5C86A"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M14,72 C17,42 34,25 54,25 C74,25 91,42 94,72" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B87922"
+        android:strokeWidth="2"
+        android:pathData="M22,70 C26,47 39,35 54,35 C69,35 82,47 86,70" />
+    <!-- Bridge deck and pillars -->
+    <path android:fillColor="#E7A936"
+        android:pathData="M11,69 L97,69 L97,76 L11,76 Z" />
+    <path android:fillColor="#C88727"
+        android:pathData="M17,76 L25,76 L25,91 L17,91 Z M83,76 L91,76 L91,91 L83,91 Z" />
+    <path android:fillColor="#F5C86A"
+        android:pathData="M13,90 L29,90 L29,95 L13,95 Z M79,90 L95,90 L95,95 L79,95 Z" />
+    <!-- AI circuit traces -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F8D98B"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M27,55 L38,55 L44,49 M81,55 L70,55 L64,49 M35,63 L44,63 M73,63 L64,63" />
+    <path android:fillColor="#F8D98B"
+        android:pathData="M36,52 A2,2 0,1 0,36.1 52 Z M72,52 A2,2 0,1 0,72.1 52 Z" />
+    <!-- Central AI core -->
+    <path android:fillColor="#6B3A0D" android:pathData="M54,17 A10,10 0,1 0,54.1 17 Z" />
+    <path android:fillColor="#FFD978" android:pathData="M54,19 A7,7 0,1 0,54.1 19 Z" />
+    <path android:fillColor="#FFF4C7" android:pathData="M54,22 A4,4 0,1 0,54.1 22 Z" />
+</vector>
