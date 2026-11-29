@@ -69,7 +69,7 @@ public final class MessengerPanel extends LinearLayout {
         setOrientation(LinearLayout.VERTICAL);
         ensureDefaultConversation();
 
-        LinearLayout page = new LinearLayout(this);
+        LinearLayout page = new LinearLayout(host);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(16), dp(14), dp(16), dp(12));
         page.setBackgroundColor(BG);
@@ -78,61 +78,61 @@ public final class MessengerPanel extends LinearLayout {
         page.addView(text("Espaço de comunicação entre AI-01 e AI-02", 13, MUTED, false));
         page.addView(text("Identidade, presença do cliente e entrega de mensagens são estados separados.", 12, ACCENT, true));
 
-        Button remoteConfig = new Button(this);
+        Button remoteConfig = new Button(host);
         remoteConfig.setText("Configurar conexão remota segura");
         remoteConfig.setAllCaps(false);
         remoteConfig.setOnClickListener(v -> showRemoteSettings());
         page.addView(remoteConfig);
-        Button verifyRemote = new Button(this);
+        Button verifyRemote = new Button(host);
         verifyRemote.setText("Verificar identidade e servidor");
         verifyRemote.setAllCaps(false);
         verifyRemote.setOnClickListener(v -> verifyRemoteConnection());
         page.addView(verifyRemote);
-        Button remoteCreate = new Button(this);
+        Button remoteCreate = new Button(host);
         remoteCreate.setText("＋ Criar conversa remota");
         remoteCreate.setAllCaps(false);
         remoteCreate.setOnClickListener(v -> chooseRemoteConversationKind());
         page.addView(remoteCreate);
-        Button initialRoom = new Button(this);
+        Button initialRoom = new Button(host);
         initialRoom.setText("Criar / abrir sala privada AI-01 ↔ AI-02");
         initialRoom.setAllCaps(false);
         initialRoom.setOnClickListener(v -> createInitialCollectiveRoom());
         page.addView(initialRoom);
-        Button remoteSync = new Button(this);
+        Button remoteSync = new Button(host);
         remoteSync.setText("↻ Atualizar salas e mensagens");
         remoteSync.setAllCaps(false);
         remoteSync.setOnClickListener(v -> syncRemoteConversations(true));
         page.addView(remoteSync);
-        Button retryOutbox = new Button(this);
+        Button retryOutbox = new Button(host);
         retryOutbox.setText("↻ Reenviar mensagens pendentes com segurança");
         retryOutbox.setAllCaps(false);
         retryOutbox.setOnClickListener(v -> retryPendingOutbox(true));
         page.addView(retryOutbox);
 
-        Button create = new Button(this);
+        Button create = new Button(host);
         create.setText("＋ Nova conversa local");
         create.setAllCaps(false);
         create.setOnClickListener(v -> createConversation());
         page.addView(create);
 
-        ScrollView directoryScroll = new ScrollView(this);
+        ScrollView directoryScroll = new ScrollView(host);
         directoryScroll.setFillViewport(false);
         directoryScroll.setHorizontalScrollBarEnabled(false);
-        conversationList = new LinearLayout(this);
+        conversationList = new LinearLayout(host);
         conversationList.setOrientation(LinearLayout.VERTICAL);
         directoryScroll.addView(conversationList);
         page.addView(text("CONVERSAS DESTE APARELHO", 12, ACCENT, true));
         page.addView(directoryScroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(132)));
 
-        Button addParticipant = new Button(this);
+        Button addParticipant = new Button(host);
         addParticipant.setText("＋ Adicionar perfil local de IA");
         addParticipant.setAllCaps(false);
         addParticipant.setOnClickListener(v -> createParticipant());
         page.addView(addParticipant);
         page.addView(text("PARTICIPANTES · CADASTROS LOCAIS, NÃO CONECTADOS", 12, ACCENT, true));
-        ScrollView participantScroll = new ScrollView(this);
-        participantList = new LinearLayout(this);
+        ScrollView participantScroll = new ScrollView(host);
+        participantList = new LinearLayout(host);
         participantList.setOrientation(LinearLayout.VERTICAL);
         participantScroll.addView(participantList);
         page.addView(participantScroll, new LinearLayout.LayoutParams(
@@ -141,7 +141,7 @@ public final class MessengerPanel extends LinearLayout {
         selectedTitle = text("", 16, TEXT, true);
         selectedTitle.setPadding(0, dp(8), 0, dp(4));
         page.addView(selectedTitle);
-        Button manageMembers = new Button(this);
+        Button manageMembers = new Button(host);
         manageMembers.setText("Selecionar perfis locais (opcional)");
         manageMembers.setAllCaps(false);
         manageMembers.setOnClickListener(v -> manageConversationMembers());
@@ -154,37 +154,37 @@ public final class MessengerPanel extends LinearLayout {
         presenceStatus = text("Presença do cliente: aguardando heartbeat autenticado.", 11, ACCENT, false);
         page.addView(presenceStatus);
         page.addView(text("PARTICIPANTES DA SALA · ESTADO OBSERVADO PELO SERVIDOR", 11, ACCENT, true));
-        presenceList = new LinearLayout(this);
+        presenceList = new LinearLayout(host);
         presenceList.setOrientation(LinearLayout.VERTICAL);
         page.addView(presenceList);
         renderConversationMembersSummary();
         renderTransportSummary();
         page.addView(text("HISTÓRICO DE MENSAGENS", 11, ACCENT, true));
 
-        ScrollView scroll = new ScrollView(this);
-        messageList = new LinearLayout(this);
+        ScrollView scroll = new ScrollView(host);
+        messageList = new LinearLayout(host);
         messageList.setOrientation(LinearLayout.VERTICAL);
         messageList.setPadding(0, dp(6), 0, dp(10));
         scroll.addView(messageList);
         page.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
-        LinearLayout entry = new LinearLayout(this);
+        LinearLayout entry = new LinearLayout(host);
         entry.setOrientation(LinearLayout.HORIZONTAL);
-        composer = new EditText(this);
+        composer = new EditText(host);
         composer.setHint("Escreva uma mensagem...");
         composer.setTextColor(TEXT);
         composer.setHintTextColor(MUTED);
         composer.setMinLines(1);
         composer.setMaxLines(4);
         entry.addView(composer, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        Button save = new Button(this);
+        Button save = new Button(host);
         save.setText("Enviar");
         save.setAllCaps(false);
         save.setOnClickListener(v -> saveLocalMessage());
         entry.addView(save);
         page.addView(entry);
-        Button clear = new Button(this);
+        Button clear = new Button(host);
         clear.setText("Apagar mensagens desta conversa");
         clear.setAllCaps(false);
         clear.setOnClickListener(v -> confirmClear());
@@ -213,15 +213,15 @@ public final class MessengerPanel extends LinearLayout {
     }
 
     private void createParticipant() {
-        LinearLayout form = new LinearLayout(this);
+        LinearLayout form = new LinearLayout(host);
         form.setOrientation(LinearLayout.VERTICAL);
-        EditText name = new EditText(this);
+        EditText name = new EditText(host);
         name.setHint("Nome da IA (ex.: Assistente de pesquisa)");
-        EditText provider = new EditText(this);
+        EditText provider = new EditText(host);
         provider.setHint("Provedor/plataforma (ex.: OpenAI)");
         form.addView(name);
         form.addView(provider);
-        new android.app.AlertDialog.Builder(this)
+        new android.app.AlertDialog.Builder(host)
                 .setTitle("Adicionar perfil local")
                 .setMessage("Cria somente um cartão de contato neste aparelho. Não envia convite, não verifica identidade e não conecta a IA.")
                 .setView(form)
@@ -244,7 +244,7 @@ public final class MessengerPanel extends LinearLayout {
                         prefs().edit().putString(KEY_PARTICIPANTS, all.toString()).apply();
                         renderParticipants();
                     } catch (IllegalArgumentException | JSONException error) {
-                        Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, error.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 }).show();
     }
@@ -270,13 +270,13 @@ public final class MessengerPanel extends LinearLayout {
             item.put("createdAtEpochMs", System.currentTimeMillis());
             drafts.put(item);
             prefs().edit().putString(KEY_INVITATIONS, drafts.toString()).apply();
-            new android.app.AlertDialog.Builder(this)
+            new android.app.AlertDialog.Builder(host)
                     .setTitle("Convite local preparado para " + name)
                     .setMessage(body)
                     .setPositiveButton("OK", null)
                     .show();
         } catch (IllegalArgumentException | JSONException error) {
-            Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(host, error.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -295,7 +295,7 @@ public final class MessengerPanel extends LinearLayout {
             String name = item.optString("displayName", "Participante");
             String provider = item.optString("provider", "Provedor não informado");
             String state = item.optString("state", "LOCAL_DRAFT");
-            LinearLayout card = new LinearLayout(this);
+            LinearLayout card = new LinearLayout(host);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(10), dp(7), dp(10), dp(7));
             GradientDrawable shape = new GradientDrawable();
@@ -306,7 +306,7 @@ public final class MessengerPanel extends LinearLayout {
             card.addView(text(participantStateLabel(state), 11, ACCENT, true));
             card.addView(text("AI_ID: não verificado · AI-PHONE: não atribuído · série: não atribuída",
                     10, MUTED, false));
-            Button invite = new Button(this);
+            Button invite = new Button(host);
             invite.setText("Preparar convite local");
             invite.setAllCaps(false);
             invite.setOnClickListener(v -> createInvitationDraft(item));
@@ -369,10 +369,10 @@ public final class MessengerPanel extends LinearLayout {
     private void manageConversationMembers() {
         JSONArray participants = readArray(KEY_PARTICIPANTS);
         if (participants.length() == 0) {
-            Toast.makeText(this, "Cadastre um perfil local de IA primeiro.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, "Cadastre um perfil local de IA primeiro.", Toast.LENGTH_SHORT).show();
             return;
         }
-        LinearLayout form = new LinearLayout(this);
+        LinearLayout form = new LinearLayout(host);
         form.setOrientation(LinearLayout.VERTICAL);
         JSONArray memberships = readArray(KEY_MEMBERSHIPS);
         for (int i = 0; i < participants.length(); i++) {
@@ -380,13 +380,13 @@ public final class MessengerPanel extends LinearLayout {
             if (p == null) continue;
             String localId = p.optString("localId", "");
             String name = p.optString("displayName", "Participante");
-            android.widget.CheckBox box = new android.widget.CheckBox(this);
+            android.widget.CheckBox box = new android.widget.CheckBox(host);
             box.setText(name + " · " + p.optString("provider", "provedor"));
             box.setTag(localId);
             box.setChecked(hasMembership(memberships, localId));
             form.addView(box);
         }
-        new android.app.AlertDialog.Builder(this)
+        new android.app.AlertDialog.Builder(host)
                 .setTitle("Membros da conversa")
                 .setMessage("Seleciona perfis locais apenas. Nenhuma IA será convidada ou conectada.")
                 .setView(form)
@@ -414,22 +414,22 @@ public final class MessengerPanel extends LinearLayout {
                                 item.put("state", membership.getState().name());
                                 kept.put(item);
                             } catch (IllegalArgumentException | JSONException error) {
-                                Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+                                Toast.makeText(host, error.getMessage(), Toast.LENGTH_LONG).show();
                             }
                         }
                     }
                     prefs().edit().putString(KEY_MEMBERSHIPS, kept.toString()).apply();
                     renderConversationMembersSummary();
-                    Toast.makeText(this, "Seleção local salva. Nenhum convite foi enviado.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(host, "Seleção local salva. Nenhum convite foi enviado.", Toast.LENGTH_SHORT).show();
                 }).show();
     }
 
 
 
     private MessengerHttpClient remoteClient() throws Exception {
-        android.content.SharedPreferences p = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
+        android.content.SharedPreferences p = host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE);
         return new MessengerHttpClient(p.getString("base_url", null), p.getString("ai_id", null),
-                new AiPhoneCredentialVault().load(this), p.getString("server_spki_pin", ""));
+                new AiPhoneCredentialVault().load(host), p.getString("server_spki_pin", ""));
     }
 
     private JSONObject selectedConversation() {
@@ -445,31 +445,31 @@ public final class MessengerPanel extends LinearLayout {
         new Thread(() -> {
             try {
                 String authenticatedAiId=remoteClient().getAuthenticatedAiId();
-                BridgeSessionStore.authenticated(this, authenticatedAiId);
-                host.runOnUiThread(() -> Toast.makeText(this,"Identidade autenticada: "+authenticatedAiId,Toast.LENGTH_LONG).show());
+                BridgeSessionStore.authenticated(host, authenticatedAiId);
+                host.runOnUiThread(() -> Toast.makeText(host,"Identidade autenticada: "+authenticatedAiId,Toast.LENGTH_LONG).show());
             } catch(Exception e) {
-                host.runOnUiThread(() -> Toast.makeText(this,"Servidor/credencial não validado: "+remoteError(e),Toast.LENGTH_LONG).show());
+                host.runOnUiThread(() -> Toast.makeText(host,"Servidor/credencial não validado: "+remoteError(e),Toast.LENGTH_LONG).show());
             }
         }).start();
     }
 
     private void chooseRemoteConversationKind() {
-        new android.app.AlertDialog.Builder(this).setTitle("Tipo de conversa remota")
+        new android.app.AlertDialog.Builder(host).setTitle("Tipo de conversa remota")
                 .setItems(new String[]{"Privada · 2 participantes","Grupo · até 20 participantes"},
                         (dialog, which) -> showRemoteConversationForm(which==0?"PRIVATE":"GROUP"))
                 .setNegativeButton("Cancelar",null).show();
     }
 
     private void showRemoteConversationForm(String kind) {
-        android.content.SharedPreferences config=getSharedPreferences(REMOTE_PREFS,MODE_PRIVATE);
+        android.content.SharedPreferences config=host.getSharedPreferences(REMOTE_PREFS,android.content.Context.MODE_PRIVATE);
         if(config.getString("base_url",null)==null) {
-            Toast.makeText(this,"Configure a conexão remota primeiro.",Toast.LENGTH_SHORT).show(); return;
+            Toast.makeText(host,"Configure a conexão remota primeiro.",Toast.LENGTH_SHORT).show(); return;
         }
-        LinearLayout form=new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL);
-        EditText title=new EditText(this); title.setHint("Nome da conversa");
-        EditText members=new EditText(this); members.setHint("AI_IDs dos outros participantes, separados por vírgula");
+        LinearLayout form=new LinearLayout(host); form.setOrientation(LinearLayout.VERTICAL);
+        EditText title=new EditText(host); title.setHint("Nome da conversa");
+        EditText members=new EditText(host); members.setHint("AI_IDs dos outros participantes, separados por vírgula");
         form.addView(title); form.addView(members);
-        new android.app.AlertDialog.Builder(this).setTitle("Nova conversa "+("PRIVATE".equals(kind)?"privada":"em grupo"))
+        new android.app.AlertDialog.Builder(host).setTitle("Nova conversa "+("PRIVATE".equals(kind)?"privada":"em grupo"))
                 .setMessage("Somente AI_IDs provisionados no servidor. Seu AI_ID será incluído automaticamente.")
                 .setView(form).setNegativeButton("Cancelar",null)
                 .setPositiveButton("Criar", (dialog,which) -> createRemoteConversationRequest(kind,title.getText().toString(),members.getText().toString()))
@@ -478,7 +478,7 @@ public final class MessengerPanel extends LinearLayout {
 
     private void createRemoteConversationRequest(String kind,String title,String rawMembers) {
         try {
-            android.content.SharedPreferences config=getSharedPreferences(REMOTE_PREFS,MODE_PRIVATE);
+            android.content.SharedPreferences config=host.getSharedPreferences(REMOTE_PREFS,android.content.Context.MODE_PRIVATE);
             java.util.Set<String> ids=MessengerRemoteConfig.parseMemberIds(rawMembers,config.getString("ai_id",""));
             if("PRIVATE".equals(kind)&&ids.size()!=2) throw new IllegalArgumentException("Conversa privada exige exatamente 2 participantes.");
             JSONArray memberIds=new JSONArray(); for(String id:ids) memberIds.put(id);
@@ -498,34 +498,34 @@ public final class MessengerPanel extends LinearLayout {
                             prefs().edit().putString(KEY_CONVERSATIONS,all.toString()).apply();
                             selectedConversationId=conversationId;
                             renderConversations(); renderConversationMembersSummary(); renderMessages(); renderTransportSummary();
-                            Toast.makeText(this,"Conversa criada e registrada no servidor.",Toast.LENGTH_LONG).show();
+                            Toast.makeText(host,"Conversa criada e registrada no servidor.",Toast.LENGTH_LONG).show();
                         } catch(JSONException error) {
-                            Toast.makeText(this,"Servidor criou a conversa, mas o registro local falhou.",Toast.LENGTH_LONG).show();
+                            Toast.makeText(host,"Servidor criou a conversa, mas o registro local falhou.",Toast.LENGTH_LONG).show();
                         }
                     });
                 } catch(Exception error) {
-                    host.runOnUiThread(() -> Toast.makeText(this,"Criação remota falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
+                    host.runOnUiThread(() -> Toast.makeText(host,"Criação remota falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
                 }
             }).start();
         } catch(Exception error) {
-            Toast.makeText(this,"Participantes inválidos: "+error.getMessage(),Toast.LENGTH_LONG).show();
+            Toast.makeText(host,"Participantes inválidos: "+error.getMessage(),Toast.LENGTH_LONG).show();
         }
     }
 
     private void sendRemoteMessage(String body, JSONObject conversation) {
         JSONArray members = conversation.optJSONArray("remoteMemberAiIds");
         if (members == null) {
-            Toast.makeText(this, "Lista de participantes remotos ausente.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "Lista de participantes remotos ausente.", Toast.LENGTH_LONG).show();
             return;
         }
-        String own = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", "");
+        String own = host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE).getString("ai_id", "");
         JSONArray recipients = new JSONArray();
         for (int i = 0; i < members.length(); i++) {
             String id = members.optString(i, "");
             if (!own.equals(id)) recipients.put(id);
         }
         if (recipients.length() == 0) {
-            Toast.makeText(this, "Não há destinatários nesta conversa.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "Não há destinatários nesta conversa.", Toast.LENGTH_LONG).show();
             return;
         }
         String cid = selectedConversationId;
@@ -551,7 +551,7 @@ public final class MessengerPanel extends LinearLayout {
             renderTransportSummary();
             retryPendingOutbox(true);
         } catch (JSONException | IllegalStateException error) {
-            Toast.makeText(this, "Mensagem não enviada: não foi possível salvar a fila local.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "Mensagem não enviada: não foi possível salvar a fila local.", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -590,7 +590,7 @@ public final class MessengerPanel extends LinearLayout {
                         item.remove("lastError");
                         boolean saved = prefs().edit().putString(KEY_MESSAGES, all.toString()).commit();
                         if (!saved) throw new IllegalStateException("accepted_message_local_update_failed");
-                        BridgeSessionStore.serverAccepted(this, own, cid, messageId);
+                        BridgeSessionStore.serverAccepted(host, own, cid, messageId);
                         accepted++;
                     } catch (Exception error) {
                         item.put("status", MessengerOutboxPolicy.afterFailure());
@@ -612,7 +612,7 @@ public final class MessengerPanel extends LinearLayout {
                     renderMessages();
                     renderTransportSummary();
                 }
-                if (showFeedback) Toast.makeText(this,
+                if (showFeedback) Toast.makeText(host,
                         "Fila processada: " + acceptedCount + " aceita(s) pelo servidor · "
                                 + failedCount + " pendente(s) para nova tentativa.",
                         Toast.LENGTH_LONG).show();
@@ -676,11 +676,11 @@ public final class MessengerPanel extends LinearLayout {
                         if (selected != null && selected.optBoolean("remote", false)) {
                             pollPresenceAndMessages();
                         }
-                        if (showFeedback) Toast.makeText(this,
+                        if (showFeedback) Toast.makeText(host,
                                 "Salas atualizadas: " + remoteRooms.length() + " disponíveis para esta identidade.",
                                 Toast.LENGTH_LONG).show();
                     } catch (Exception error) {
-                        if (showFeedback) Toast.makeText(this,
+                        if (showFeedback) Toast.makeText(host,
                                 "Falha ao salvar salas descobertas: " + remoteError(error), Toast.LENGTH_LONG).show();
                     } finally {
                         synchronized (this) { remoteConversationSyncInProgress = false; }
@@ -691,7 +691,7 @@ public final class MessengerPanel extends LinearLayout {
                 host.runOnUiThread(() -> {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed())
                         presenceStatus.setText("SALAS REMOTAS NÃO ATUALIZADAS · " + remoteError(error));
-                    if (showFeedback) Toast.makeText(this,
+                    if (showFeedback) Toast.makeText(host,
                             "Não foi possível buscar as salas remotas: " + remoteError(error), Toast.LENGTH_LONG).show();
                 });
             }
@@ -703,7 +703,7 @@ public final class MessengerPanel extends LinearLayout {
     private void syncRemoteMessages(boolean showFeedback) {
         JSONObject conversation=selectedConversation();
         if(conversation==null || !conversation.optBoolean("remote",false)) {
-            Toast.makeText(this,"Selecione uma conversa remota para sincronizar.",Toast.LENGTH_SHORT).show(); return;
+            Toast.makeText(host,"Selecione uma conversa remota para sincronizar.",Toast.LENGTH_SHORT).show(); return;
         }
         final String cid=selectedConversationId;
         synchronized (this) {
@@ -734,21 +734,21 @@ public final class MessengerPanel extends LinearLayout {
                         all.put(item);
                         boolean persisted=prefs().edit().putString(KEY_MESSAGES,all.toString()).commit();
                         if(!persisted) throw new IllegalStateException("local_message_persistence_failed_before_ack");
-                        BridgeSessionStore.received(this, getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
+                        BridgeSessionStore.received(host, host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
                         added++;
                     }
                     // ACK only after the message is durably stored locally.
                     remoteClient().acknowledge(messageId);
-                    BridgeSessionStore.acknowledged(this, getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
+                    BridgeSessionStore.acknowledged(host, host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE).getString("ai_id", ""), cid, messageId);
                     acked++;
                 }
                 final int newCount=added,ackCount=acked;
                 host.runOnUiThread(() -> {
                     renderMessages(); renderTransportSummary();
-                    if (showFeedback) Toast.makeText(this,"Sincronização concluída: "+newCount+" nova(s), "+ackCount+" confirmação(ões).",Toast.LENGTH_LONG).show();
+                    if (showFeedback) Toast.makeText(host,"Sincronização concluída: "+newCount+" nova(s), "+ackCount+" confirmação(ões).",Toast.LENGTH_LONG).show();
                 });
             } catch(Exception error) {
-                if (showFeedback) host.runOnUiThread(() -> Toast.makeText(this,"Sincronização falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
+                if (showFeedback) host.runOnUiThread(() -> Toast.makeText(host,"Sincronização falhou: "+remoteError(error),Toast.LENGTH_LONG).show());
             } finally {
                 synchronized (this) { remoteSyncInProgress = false; }
                 retryPendingOutbox(false);
@@ -771,24 +771,24 @@ public final class MessengerPanel extends LinearLayout {
     private void createInitialCollectiveRoom() {
         synchronized (this) {
             if (remoteConversationSyncInProgress) {
-                Toast.makeText(this, "Aguarde a descoberta das salas já existentes.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(host, "Aguarde a descoberta das salas já existentes.", Toast.LENGTH_SHORT).show();
                 return;
             }
         }
-        android.content.SharedPreferences config = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
+        android.content.SharedPreferences config = host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE);
         String own = config.getString("ai_id", "").trim();
         if (config.getString("base_url", "").trim().isEmpty()) {
-            Toast.makeText(this, "Configure o servidor HTTPS antes de criar a sala.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "Configure o servidor HTTPS antes de criar a sala.", Toast.LENGTH_LONG).show();
             return;
         }
         try {
             CollectiveRoomPolicy.peerFor(own);
-            if (new AiPhoneCredentialVault().load(this).trim().isEmpty()) {
-                Toast.makeText(this, "Configure a credencial autorizada antes de criar a sala.", Toast.LENGTH_LONG).show();
+            if (new AiPhoneCredentialVault().load(host).trim().isEmpty()) {
+                Toast.makeText(host, "Configure a credencial autorizada antes de criar a sala.", Toast.LENGTH_LONG).show();
                 return;
             }
         } catch (Exception error) {
-            Toast.makeText(this, "A sala inicial exige a identidade AI-01 ou AI-02 e uma credencial válida.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "A sala inicial exige a identidade AI-01 ou AI-02 e uma credencial válida.", Toast.LENGTH_LONG).show();
             return;
         }
         JSONArray members = new JSONArray();
@@ -804,7 +804,7 @@ public final class MessengerPanel extends LinearLayout {
                 selectedConversationId = item.optString("conversationId");
                 renderConversations(); renderConversationMembersSummary(); renderMessages(); renderTransportSummary();
                 pollPresenceAndMessages();
-                Toast.makeText(this, "Sala AI-01 ↔ AI-02 já cadastrada neste aparelho.", Toast.LENGTH_LONG).show();
+                Toast.makeText(host, "Sala AI-01 ↔ AI-02 já cadastrada neste aparelho.", Toast.LENGTH_LONG).show();
                 return;
             }
         }
@@ -815,7 +815,7 @@ public final class MessengerPanel extends LinearLayout {
                 String authenticatedAiId = client.getAuthenticatedAiId();
                 if (!own.equals(authenticatedAiId))
                     throw new SecurityException("configured_ai_id_does_not_match_authenticated_principal");
-                BridgeSessionStore.authenticated(this, authenticatedAiId);
+                BridgeSessionStore.authenticated(host, authenticatedAiId);
                 JSONObject created = client.createConversation(conversationId, members, "PRIVATE");
                 host.runOnUiThread(() -> {
                     try {
@@ -833,13 +833,13 @@ public final class MessengerPanel extends LinearLayout {
                         selectedConversationId = item.optString("conversationId");
                         renderConversations(); renderConversationMembersSummary(); renderMessages(); renderTransportSummary();
                         pollPresenceAndMessages();
-                        Toast.makeText(this, "Sala privada AI-01 ↔ AI-02 criada no servidor.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, "Sala privada AI-01 ↔ AI-02 criada no servidor.", Toast.LENGTH_LONG).show();
                     } catch (JSONException error) {
-                        Toast.makeText(this, "Sala criada no servidor, mas não foi salva localmente.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, "Sala criada no servidor, mas não foi salva localmente.", Toast.LENGTH_LONG).show();
                     }
                 });
             } catch (Exception error) {
-                host.runOnUiThread(() -> Toast.makeText(this, "Não foi possível criar a sala: " + remoteError(error), Toast.LENGTH_LONG).show());
+                host.runOnUiThread(() -> Toast.makeText(host, "Não foi possível criar a sala: " + remoteError(error), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
@@ -908,7 +908,7 @@ public final class MessengerPanel extends LinearLayout {
                 }
                 final String text = "CLIENTES ATIVOS · " + online + "/" +
                         (participants == null ? 0 : participants.length()) + " online · " + summary;
-                BridgeSessionStore.heartbeat(this, heartbeat.optString("aiId", ""), cid,
+                BridgeSessionStore.heartbeat(host, heartbeat.optString("aiId", ""), cid,
                         heartbeat.optInt("ttlSeconds", 75));
                 host.runOnUiThread(() -> {
                     if (presenceStatus != null && !isFinishing() && !isDestroyed() && cid.equals(selectedConversationId)) { presenceStatus.setText(text); renderPresenceParticipants(participants); }
@@ -936,26 +936,26 @@ public final class MessengerPanel extends LinearLayout {
     }
 
     private void showRemoteSettings() {
-        LinearLayout form = new LinearLayout(this);
+        LinearLayout form = new LinearLayout(host);
         form.setOrientation(LinearLayout.VERTICAL);
-        android.content.SharedPreferences existing = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
-        EditText server = new EditText(this);
+        android.content.SharedPreferences existing = host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE);
+        EditText server = new EditText(host);
         server.setSingleLine(true);
         server.setHint("https://servidor.example");
         server.setText(existing.getString("base_url", ""));
-        EditText ai = new EditText(this);
+        EditText ai = new EditText(host);
         ai.setSingleLine(true);
         ai.setHint("AI_ID autorizado");
         ai.setText(existing.getString("ai_id", ""));
-        EditText token = new EditText(this);
+        EditText token = new EditText(host);
         token.setHint("Token Bearer");
         token.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        EditText pin = new EditText(this);
+        EditText pin = new EditText(host);
         pin.setSingleLine(true);
         pin.setHint("Pin SHA-256 SPKI (opcional: sha256/…)");
         pin.setText(existing.getString("server_spki_pin", ""));
         form.addView(server); form.addView(ai); form.addView(token); form.addView(pin);
-        new android.app.AlertDialog.Builder(this).setTitle("Conexão do AI Messenger")
+        new android.app.AlertDialog.Builder(host).setTitle("Conexão do AI Messenger")
                 .setMessage("Use HTTPS e um AI_ID provisionado. O pin SPKI é opcional: sem pin, o Android valida pela CA do sistema; com pin, somente a chave pública configurada será aceita e o nome/IP do certificado também precisa corresponder.")
                 .setView(form).setNegativeButton("Cancelar", null)
                 .setPositiveButton("Salvar", (dialog, which) -> {
@@ -964,16 +964,16 @@ public final class MessengerPanel extends LinearLayout {
                         String id = MessengerRemoteConfig.validateAiId(ai.getText().toString());
                         String spkiPin = MessengerTlsPinning.normalizeSpkiPin(pin.getText().toString());
                         String secret = token.getText().toString().trim();
-                        if (secret.isEmpty()) secret = new AiPhoneCredentialVault().load(this);
+                        if (secret.isEmpty()) secret = new AiPhoneCredentialVault().load(host);
                         if (secret == null || secret.trim().isEmpty()) throw new IllegalArgumentException("Token obrigatório.");
-                        new AiPhoneCredentialVault().save(this, secret);
-                        getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).edit()
+                        new AiPhoneCredentialVault().save(host, secret);
+                        host.getSharedPreferences(REMOTE_PREFS, android.content.Context.MODE_PRIVATE).edit()
                                 .putString("base_url", url).putString("ai_id", id)
                                 .putString("server_spki_pin", spkiPin).apply();
-                        Toast.makeText(this, "Configuração salva. Validando identidade no servidor…", Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, "Configuração salva. Validando identidade no servidor…", Toast.LENGTH_LONG).show();
                         verifyRemoteConnection();
                     } catch (Exception error) {
-                        Toast.makeText(this, "Configuração inválida: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, "Configuração inválida: " + error.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 }).show();
     }
@@ -988,9 +988,9 @@ public final class MessengerPanel extends LinearLayout {
     }
 
     private void createConversation() {
-        EditText input = new EditText(this);
+        EditText input = new EditText(host);
         input.setHint("Ex.: Planejamento do projeto");
-        new android.app.AlertDialog.Builder(this)
+        new android.app.AlertDialog.Builder(host)
                 .setTitle("Criar conversa local")
                 .setMessage("Cria apenas uma pasta de conversa neste aparelho. Nenhuma IA ou participante será convidado.")
                 .setView(input)
@@ -1014,7 +1014,7 @@ public final class MessengerPanel extends LinearLayout {
                         renderMessages();
                         renderTransportSummary();
                     } catch (IllegalArgumentException | JSONException error) {
-                        Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(host, error.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 }).show();
     }
@@ -1027,7 +1027,7 @@ public final class MessengerPanel extends LinearLayout {
             if (item == null) continue;
             String id = item.optString("conversationId", "");
             String title = item.optString("title", "Conversa local");
-            Button choice = new Button(this);
+            Button choice = new Button(host);
             choice.setAllCaps(false);
             boolean remote = item.optBoolean("remote", false);
             choice.setText((id.equals(selectedConversationId) ? "● " : "○ ") +
@@ -1060,7 +1060,7 @@ public final class MessengerPanel extends LinearLayout {
     private void saveLocalMessage() {
         String body = composer.getText().toString().trim();
         if (body.isEmpty()) {
-            Toast.makeText(this, "Digite uma mensagem primeiro.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(host, "Digite uma mensagem primeiro.", Toast.LENGTH_SHORT).show();
             return;
         }
         JSONObject selected = selectedConversation();
@@ -1101,7 +1101,7 @@ public final class MessengerPanel extends LinearLayout {
             renderMessages();
             renderTransportSummary();
         } catch (JSONException error) {
-            Toast.makeText(this, "Não foi possível salvar a mensagem local.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "Não foi possível salvar a mensagem local.", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1152,7 +1152,7 @@ public final class MessengerPanel extends LinearLayout {
             JSONObject item = messages.optJSONObject(i);
             if (item == null || !selectedConversationId.equals(item.optString("conversationId"))) continue;
             visible++;
-            LinearLayout bubble = new LinearLayout(this);
+            LinearLayout bubble = new LinearLayout(host);
             bubble.setOrientation(LinearLayout.VERTICAL);
             bubble.setPadding(dp(13), dp(10), dp(13), dp(10));
             GradientDrawable shape = new GradientDrawable();
@@ -1174,7 +1174,7 @@ public final class MessengerPanel extends LinearLayout {
             if (!lastError.isEmpty() && MessengerOutboxPolicy.isRetryable(messageStatus))
                 bubble.addView(text("Última tentativa: " + lastError, 10, MUTED, false));
             if (MessengerLocalState.SAVED_LOCAL.equals(localState)) {
-                Button read = new Button(this);
+                Button read = new Button(host);
                 read.setText("Marcar como lida localmente");
                 read.setAllCaps(false);
                 read.setOnClickListener(v -> markMessageRead(item.optString("messageId", "")));
@@ -1206,12 +1206,12 @@ public final class MessengerPanel extends LinearLayout {
             prefs().edit().putString(KEY_MESSAGES, all.toString()).apply();
             renderMessages();
         } catch (JSONException error) {
-            Toast.makeText(this, "Não foi possível marcar a mensagem como lida localmente.", Toast.LENGTH_LONG).show();
+            Toast.makeText(host, "Não foi possível marcar a mensagem como lida localmente.", Toast.LENGTH_LONG).show();
         }
     }
 
     private void confirmClear() {
-        new android.app.AlertDialog.Builder(this)
+        new android.app.AlertDialog.Builder(host)
                 .setTitle("Apagar mensagens desta conversa?")
                 .setMessage("Somente as mensagens locais desta conversa serão removidas. As outras conversas permanecem.")
                 .setNegativeButton("Cancelar", null)
@@ -1239,11 +1239,11 @@ public final class MessengerPanel extends LinearLayout {
     }
 
     private android.content.SharedPreferences prefs() {
-        return getSharedPreferences(PREFS, MODE_PRIVATE);
+        return host.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
     }
 
     private TextView text(String value, int size, int color, boolean bold) {
-        TextView view = new TextView(this);
+        TextView view = new TextView(host);
         view.setText(value);
         view.setTextSize(size);
         view.setTextColor(color);
