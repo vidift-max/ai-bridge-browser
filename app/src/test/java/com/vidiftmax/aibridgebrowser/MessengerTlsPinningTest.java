@@ -45,4 +45,9 @@ public class MessengerTlsPinningTest {
         assertThrows(IllegalArgumentException.class,
                 () -> MessengerTlsPinning.createSocketFactory("not-a-pin"));
     }
+
+    @Test public void validPinCreatesDedicatedTlsSocketFactory() throws Exception {
+        String pin = "sha256/" + Base64.getEncoder().encodeToString(new byte[32]);
+        org.junit.Assert.assertNotNull(MessengerTlsPinning.createSocketFactory(pin));
+    }
 }
