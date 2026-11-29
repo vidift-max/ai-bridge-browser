@@ -401,6 +401,14 @@ def create_http_server(host, port, handler, tls_certfile=None, tls_keyfile=None,
         raise ValueError("invalid_listener_host")
 
     loopback = _is_loopback_host(host)
+    if not loopback:
+        try:
+            bind_address = ipaddress.ip_address(host)
+        except ValueError as exc:
+            raise RuntimeError("private_lan_ip_required_for_non_loopback_listener") from exc
+        if not (bind_address.is_private or bind_address.is_link_local):
+            raise RuntimeError("private_lan_ip_required_for_non_loopback_listener")
+
     has_cert = bool(tls_certfile)
     has_key = bool(tls_keyfile)
     if has_cert != has_key:
