@@ -427,7 +427,7 @@ public final class MessengerActivity extends Activity {
     private MessengerHttpClient remoteClient() throws Exception {
         android.content.SharedPreferences p = getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE);
         return new MessengerHttpClient(p.getString("base_url", null), p.getString("ai_id", null),
-                new AiPhoneCredentialVault().load(this));
+                new AiPhoneCredentialVault().load(this), p.getString("server_spki_pin", ""));
     }
 
     private JSONObject selectedConversation() {
@@ -950,7 +950,11 @@ public final class MessengerActivity extends Activity {
         EditText token = new EditText(this);
         token.setHint("Token Bearer");
         token.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        form.addView(server); form.addView(ai); form.addView(token);
+        EditText pin = new EditText(this);
+        pin.setSingleLine(true);
+        pin.setHint("Pin SHA-256 SPKI (opcional: sha256/…)");
+        pin.setText(existing.getString("server_spki_pin", ""));
+        form.addView(server); form.addView(ai); form.addView(token); form.addView(pin);
         new android.app.AlertDialog.Builder(this).setTitle("Conexão do AI Messenger")
                 .setMessage("Use HTTPS e um AI_ID provisionado. O token será criptografado pelo Android Keystore.")
                 .setView(form).setNegativeButton("Cancelar", null)
@@ -958,12 +962,14 @@ public final class MessengerActivity extends Activity {
                     try {
                         String url = MessengerRemoteConfig.normalizeBaseUrl(server.getText().toString());
                         String id = MessengerRemoteConfig.validateAiId(ai.getText().toString());
+                        String spkiPin = MessengerTlsPinning.normalizeSpkiPin(pin.getText().toString());
                         String secret = token.getText().toString().trim();
                         if (secret.isEmpty()) secret = new AiPhoneCredentialVault().load(this);
                         if (secret == null || secret.trim().isEmpty()) throw new IllegalArgumentException("Token obrigatório.");
                         new AiPhoneCredentialVault().save(this, secret);
                         getSharedPreferences(REMOTE_PREFS, MODE_PRIVATE).edit()
-                                .putString("base_url", url).putString("ai_id", id).apply();
+                                .putString("base_url", url).putString("ai_id", id)
+                                .putString("server_spki_pin", spkiPin).apply();
                         Toast.makeText(this, "Configuração salva. Validando identidade no servidor…", Toast.LENGTH_LONG).show();
                         verifyRemoteConnection();
                     } catch (Exception error) {
