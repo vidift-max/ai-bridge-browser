@@ -1,6 +1,5 @@
 package com.vidiftmax.aibridgebrowser;
 
-import java.net.Socket;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.cert.CertificateException;
