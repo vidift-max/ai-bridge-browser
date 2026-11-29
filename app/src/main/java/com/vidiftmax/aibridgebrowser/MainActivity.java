@@ -863,7 +863,7 @@ public final class MainActivity extends Activity {
         if (panelCount == 0) {
             for (int i = 0; i < tabs.size(); i++) {
                 Tab tab = tabs.get(i);
-                controlCenter.register("AI-" + String.format(Locale.ROOT, "%02d", i + 1),
+                if (!tab.isCollective()) controlCenter.register("AI-" + String.format(Locale.ROOT, "%02d", i + 1),
                         tab.tabId, tab.profileId);
             }
         }
