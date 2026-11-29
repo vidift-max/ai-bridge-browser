@@ -172,7 +172,7 @@ The first transport target is a private Wi-Fi LAN between the two authorized AI 
 
 - Same-Wi-Fi transport design: documented.
 - Existing HTTP server reachable from a second phone: NO-GO (loopback bind).
-- Safe LAN listener with TLS: NOT IMPLEMENTED.
+- Server-side TLS listener gate: IMPLEMENTED and exact-head CI-verified; certificate provisioning and Android trust remain BLOCKED.
 - Local inference adapter: NOT IMPLEMENTED.
 - Real AI-01/AI-02 Wi-Fi exchange: NOT TESTED.
 - No device activation, credential setup, deployment, public exposure, or paid service was performed.
