@@ -71,9 +71,15 @@ public final class MessengerTlsPinning {
                     throw new CertificateException("server_certificate_missing");
                 X509Certificate leaf = chain[0];
                 leaf.checkValidity();
+                if (leaf.getBasicConstraints() >= 0)
+                    throw new CertificateException("server_leaf_certificate_required");
                 List<String> eku = leaf.getExtendedKeyUsage();
                 if (eku != null && !eku.contains(SERVER_AUTH_EKU))
                     throw new CertificateException("server_auth_eku_required");
+                boolean[] keyUsage = leaf.getKeyUsage();
+                if (keyUsage != null && (keyUsage.length == 0 || (!keyUsage[0]
+                        && (keyUsage.length < 3 || !keyUsage[2]))))
+                    throw new CertificateException("server_key_usage_required");
                 if (!matchesSpkiPin(pin, leaf.getPublicKey().getEncoded()))
                     throw new CertificateException("server_spki_pin_mismatch");
             }
