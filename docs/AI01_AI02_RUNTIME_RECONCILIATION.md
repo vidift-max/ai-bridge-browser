@@ -183,3 +183,16 @@ The first transport target is a private Wi-Fi LAN between the two authorized AI 
 - Its own comments state that `/readyz` remains 503 until persistent storage is explicitly provisioned. Therefore this manifest is preparation only, not a ready persistent two-agent server.
 - Do not treat the free Render web service as the preferred LAN path: it is a hosted relay, not direct same-Wi-Fi communication, and ephemeral storage is unsuitable for durable sessions/replay state.
 - No Render service was created or deployed during this work.
+
+## LAN listener implementation — TLS fail-closed gate
+
+- Added `create_http_server()` while preserving loopback-only HTTP as the default local development path.
+- Any non-loopback bind now requires both explicit certificate and private-key file paths. Missing, partial, unreadable, or invalid TLS material fails closed before the server starts.
+- Non-loopback binding is restricted to an explicit private or link-local IP address. Wildcard binds such as `0.0.0.0`, public IP addresses, and non-IP hostnames are rejected even when TLS files are supplied.
+- When TLS is configured, the server wraps its listening socket with Python's TLS server context; bearer tokens and message payloads are not served over plain HTTP on the LAN path.
+- `serve()` accepts explicit TLS paths or reads `MESSENGER_TLS_CERT_FILE` and `MESSENGER_TLS_KEY_FILE`. No certificate or private key is generated, embedded, or provisioned by this repository.
+- Added automated tests for loopback default, missing/partial TLS rejection, wildcard/public bind rejection, certificate loading, TLS socket wrapping, invalid certificate chains, and missing files.
+- Security boundary: this is a server-side TLS listener gate, not proof that either Android client trusts the certificate. Both clients must validate a certificate chain and a certificate SAN matching the private LAN IP; trust-all certificate bypasses are prohibited. Router/device firewall restrictions remain required.
+- A private-LAN listener can be attempted only after a trusted certificate/key pair is provisioned on the host and the two clients are configured to trust the issuing CA. No real certificate, Android client TLS change, device test, deployment, or paid service has been performed.
+- Current gate: TLS listener implementation added; exact-head CI pending; Android client trust/configuration NOT VERIFIED; physical two-device exchange NOT TESTED; provider/local-model execution still NOT IMPLEMENTED.
+
