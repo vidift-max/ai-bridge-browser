@@ -440,7 +440,13 @@ def create_http_server(host, port, handler, tls_certfile=None, tls_keyfile=None,
     return server
 
 
-def serve(host="127.0.0.1",port=8080,tls_certfile=None,tls_keyfile=None):
+def serve(host=None,port=None,tls_certfile=None,tls_keyfile=None):
+    # Loopback is the safe default. LAN binding requires an explicit private IP
+    # and the TLS certificate/key enforced by create_http_server().
+    if host is None:
+        host = RuntimeConfig.listener_host()
+    if port is None:
+        port = RuntimeConfig.listener_port()
     if tls_certfile is None:
         tls_certfile = RuntimeConfig.optional("MESSENGER_TLS_CERT_FILE", "")
     if tls_keyfile is None:
@@ -472,3 +478,6 @@ def serve(host="127.0.0.1",port=8080,tls_certfile=None,tls_keyfile=None):
     finally:
         identity_registry.close()
         backend.close()
+
+if __name__ == "__main__":
+    serve()
