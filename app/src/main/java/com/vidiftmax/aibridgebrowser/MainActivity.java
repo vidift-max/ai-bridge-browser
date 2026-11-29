@@ -68,6 +68,7 @@ public final class MainActivity extends Activity {
     private SharedPreferences prefs;
     private final Deque<PendingMessage> pendingMessages = new ArrayDeque<>();
     private int activeTab = -1;
+    private boolean activityResumed = false;
 
     private static final class Tab {
         final WebView webView;
@@ -689,7 +690,7 @@ public final class MainActivity extends Activity {
             Tab tab = tabs.get(i);
             if (tab.webView != null) tab.webView.setVisibility(i == index ? View.VISIBLE : View.GONE);
             if (tab.messengerPanel != null) {
-                if (i == index) tab.messengerPanel.onHostResume();
+                if (i == index && activityResumed) tab.messengerPanel.onHostResume();
                 else tab.messengerPanel.onHostPause();
                 tab.messengerPanel.setVisibility(i == index ? View.VISIBLE : View.GONE);
             }
@@ -896,6 +897,22 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+        if (activeTab >= 0 && activeTab < tabs.size() && tabs.get(activeTab).messengerPanel != null)
+            tabs.get(activeTab).messengerPanel.onHostResume();
+    }
+
+    @Override
+    protected void onPause() {
+        activityResumed = false;
+        if (activeTab >= 0 && activeTab < tabs.size() && tabs.get(activeTab).messengerPanel != null)
+            tabs.get(activeTab).messengerPanel.onHostPause();
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
         // Leaving the app pauses automation so queued actions cannot run while the user is using the tablet elsewhere.
         if (!isChangingConfigurations()) {
@@ -919,8 +936,6 @@ public final class MainActivity extends Activity {
             browserState.setPaused(true);
             lifecycleState = LIFECYCLE_PAUSED;
             updateAutomationStatus();
-            if (activeTab >= 0 && activeTab < tabs.size() && tabs.get(activeTab).messengerPanel != null)
-                tabs.get(activeTab).messengerPanel.onHostResume();
         }
     }
 
