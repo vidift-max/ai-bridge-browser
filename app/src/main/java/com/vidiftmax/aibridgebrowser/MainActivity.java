@@ -639,10 +639,12 @@ public final class MainActivity extends Activity {
 
             Button tabButton = new Button(this);
             String title = tab.title.length() > 14 ? tab.title.substring(0, 14) + "…" : tab.title;
-            String profileLabel = tab.sessionIsolationSupported ? " · perfil" : " · compartilhado";
+            String profileLabel = tab.isCollective() ? " · coletiva"
+                    : (tab.sessionIsolationSupported ? " · perfil" : " · compartilhado");
             tabButton.setText((i == activeTab ? "● " : "") + title + profileLabel);
-            tabButton.setContentDescription("Aba " + (i + 1) + ", " +
-                    (tab.sessionIsolationSupported
+            tabButton.setContentDescription(tab.isCollective()
+                    ? "Aba única da Sala Coletiva, conteúdo nativo compartilhado entre agentes"
+                    : "Aba " + (i + 1) + ", " + (tab.sessionIsolationSupported
                             ? "perfil WebView separado atribuído; isolamento ainda requer teste no dispositivo"
                             : "perfil padrão compartilhado; contas diferentes não estão isoladas"));
             tabButton.setTextSize(11);
