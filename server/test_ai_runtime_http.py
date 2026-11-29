@@ -329,9 +329,10 @@ class SecureListenerTests(unittest.TestCase):
                     "192.168.1.20", 8080, MessengerHandler,
                     tls_certfile=str(cert), tls_keyfile=str(key),
                     server_class=FakeServer)
+        original_socket = server.socket
         context.load_cert_chain.assert_called_once_with(
             certfile=str(cert), keyfile=str(key))
-        context.wrap_socket.assert_called_once_with(server.socket, server_side=True)
+        context.wrap_socket.assert_called_once_with(original_socket, server_side=True)
         self.assertEqual(server.socket, "tls-socket")
 
     def test_invalid_certificate_chain_fails_closed(self):
