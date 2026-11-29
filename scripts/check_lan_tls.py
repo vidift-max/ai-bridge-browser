@@ -16,11 +16,11 @@ import subprocess
 import sys
 
 
-def _run(args):
+def _run(args, input_bytes=None):
     try:
         result = subprocess.run(
             ["openssl", *args], stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, check=True,
+            stderr=subprocess.PIPE, check=True, input=input_bytes,
         )
     except FileNotFoundError as exc:
         raise RuntimeError("openssl_not_found") from exc
