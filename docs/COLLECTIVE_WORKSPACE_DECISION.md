@@ -62,3 +62,14 @@ A atividade Messenger existente contém fluxos locais e remotos experimentais. O
 - Android unit tests e assembleDebug passam no mesmo commit.
 - Backend tests passam no mesmo commit.
 - Instalação, certificados, LAN e troca real AI-01 ↔ AI-02 permanecem gates físicos separados.
+
+
+## Follow-up — capacity policy and single-tab gate (2026-11-29)
+
+- Added `AgentCapacityPolicy`: architecture ceiling is 20 agents; initial operational rollout remains limited to 2 (AI-01 and AI-02). This is a policy/test boundary, not evidence that 20 agents are provisioned or active.
+- Added unit tests for the 20-agent architectural ceiling and the two-agent initial rollout restriction.
+- The existing Android browser still caps live WebView tabs at 6 and binds control-center panels to browser tabs. This is an implementation limitation, not the product's intended 20-agent ceiling.
+- The Messenger UI is still hosted by `MessengerActivity`, so it is not yet embedded as a persistent first-class browser tab. The previous navigation change opens that Activity; it must not be described as the finished single-tab workspace.
+- A correct single-tab implementation requires extracting the Messenger screen into a reusable in-process View/component with an explicit lifecycle owner, preserving its remote polling/outbox cancellation, credential handling, and activity-result flows. A superficial WebView/HTML shell or Activity launch is not accepted as completion.
+- Real model execution remains blocked: backend provider adapter map is empty and provider readiness is NOT_IMPLEMENTED. ChatGPT account sessions are not programmatically bridged; no DOM injection, credential copying, or auto-submit is enabled.
+- Next acceptance gate: extract Messenger UI into a reusable component, host it as a persistent special tab alongside ordinary WebView tabs, then add tests for tab switching, lifecycle/poll pause-resume, saved state, and Messenger disabled gating. Only after CI and physical verification can this be PASS.
