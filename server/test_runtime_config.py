@@ -153,9 +153,6 @@ class RuntimeConfigTest(unittest.TestCase):
             else:
                 os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = old
 
-if __name__ == "__main__":
-    unittest.main()
-
 # Mission 17 Round 10 verification marker: final Backend Test must run on this HEAD.
     def test_listener_defaults_are_loopback_and_bounded(self):
         keys = ["MESSENGER_HOST", "MESSENGER_PORT"]
@@ -201,3 +198,6 @@ if __name__ == "__main__":
                 os.environ.pop("MESSENGER_PORT", None)
             else:
                 os.environ["MESSENGER_PORT"] = old
+
+if __name__ == "__main__":
+    unittest.main()
