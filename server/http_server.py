@@ -406,7 +406,8 @@ def create_http_server(host, port, handler, tls_certfile=None, tls_keyfile=None,
             bind_address = ipaddress.ip_address(host)
         except ValueError as exc:
             raise RuntimeError("private_lan_ip_required_for_non_loopback_listener") from exc
-        if not (bind_address.is_private or bind_address.is_link_local):
+        if (bind_address.is_unspecified or bind_address.is_multicast
+                or bind_address.is_reserved or not (bind_address.is_private or bind_address.is_link_local)):
             raise RuntimeError("private_lan_ip_required_for_non_loopback_listener")
 
     has_cert = bool(tls_certfile)
