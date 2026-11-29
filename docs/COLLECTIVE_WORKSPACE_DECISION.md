@@ -69,7 +69,21 @@ A atividade Messenger existente contém fluxos locais e remotos experimentais. O
 - Added `AgentCapacityPolicy`: architecture ceiling is 20 agents; initial operational rollout remains limited to 2 (AI-01 and AI-02). This is a policy/test boundary, not evidence that 20 agents are provisioned or active.
 - Added unit tests for the 20-agent architectural ceiling and the two-agent initial rollout restriction.
 - The existing Android browser still caps live WebView tabs at 6 and binds control-center panels to browser tabs. This is an implementation limitation, not the product's intended 20-agent ceiling.
-- The Messenger UI is still hosted by `MessengerActivity`, so it is not yet embedded as a persistent first-class browser tab. The previous navigation change opens that Activity; it must not be described as the finished single-tab workspace.
-- A correct single-tab implementation requires extracting the Messenger screen into a reusable in-process View/component with an explicit lifecycle owner, preserving its remote polling/outbox cancellation, credential handling, and activity-result flows. A superficial WebView/HTML shell or Activity launch is not accepted as completion.
+- The Messenger screen has now been extracted into `MessengerPanel`, a reusable native `LinearLayout`; `MessengerActivity` remains only as a compatibility host.
+- `MainActivity` now models the collective room as a special persistent browser tab (`ai-bridge://collective-room`) hosted directly in the native tab frame. It is not a WebView or HTML shell and is not a separate Activity launch.
+- Selecting another tab pauses Messenger presence polling; selecting the collective tab resumes it. MainActivity pause/ resume and stop/start transitions explicitly pause/resume the panel. The existing Messenger UI, local storage, remote sync, heartbeat, and outbox code remain in the extracted component.
+- The special tab is included in durable tab persistence/restoration and is excluded from WebView-backed AI tab bindings. The existing MessengerActivity wrapper remains available for compatibility.
+- Exact-head Android CI and device verification are required before this refactor can be called PASS.
 - Real model execution remains blocked: backend provider adapter map is empty and provider readiness is NOT_IMPLEMENTED. ChatGPT account sessions are not programmatically bridged; no DOM injection, credential copying, or auto-submit is enabled.
 - Next acceptance gate: extract Messenger UI into a reusable component, host it as a persistent special tab alongside ordinary WebView tabs, then add tests for tab switching, lifecycle/poll pause-resume, saved state, and Messenger disabled gating. Only after CI and physical verification can this be PASS.
+
+
+## Native collective-tab implementation — 2026-11-29
+
+- Added reusable native `MessengerPanel` extracted from the previous Activity implementation.
+- Kept `MessengerActivity` as a thin compatibility host delegating resume/pause to the panel.
+- MainActivity now creates or selects a single special native tab for Sala Coletiva; repeated requests select the existing tab rather than creating duplicates.
+- The special tab is persisted using an internal sentinel URL and restored with its prior tab identity. It does not create a WebView or receive a WebView AI-control binding.
+- Messenger polling/heartbeat is paused when the collective tab is backgrounded or the browser Activity pauses, and resumed when the collective tab becomes active while the Activity is resumed.
+- Existing Messenger local data, authenticated remote HTTP client, sync and retry/outbox implementation were retained in the extracted component.
+- Android Build for the exact code head is pending verification. No APK was installed, no server/certificate was provisioned, no real provider adapter was added, and no two-device message exchange was performed.
