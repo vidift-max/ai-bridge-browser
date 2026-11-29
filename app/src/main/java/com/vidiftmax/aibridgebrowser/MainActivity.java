@@ -41,6 +41,8 @@ public final class MainActivity extends Activity {
     private static final String STATE_ACTIVE = "active_tab";
     private static final String STATE_PAUSED = "automation_paused";
     private static final String PREFS = "ai_bridge_tabs_v1";
+    private static final String INTEGRATION_PREFS = "ai_phone_registry_config_v1";
+    private static final String ENABLE_MESSENGER = "bridge_messenger_enabled";
     private static final String LIFECYCLE_STATE = "lifecycle_state";
     private static final String LIFECYCLE_RUNNING = "RUNNING";
     private static final String LIFECYCLE_PAUSED = "PAUSED";
@@ -171,10 +173,10 @@ public final class MainActivity extends Activity {
         go.setOnClickListener(v -> navigateCurrent());
 
         Button center = new Button(this);
-        center.setText("Central IA");
-        center.setContentDescription("Abrir Central de Controle das IAs");
+        center.setText("Sala Coletiva");
+        center.setContentDescription("Abrir a sala coletiva compartilhada das IAs");
         controls.addView(center);
-        center.setOnClickListener(v -> toggleControlCenter());
+        center.setOnClickListener(v -> openCollectiveRoom());
 
         Button add = new Button(this);
         add.setText("+");
@@ -188,8 +190,10 @@ public final class MainActivity extends Activity {
         controls.addView(menu);
         menu.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
                 .setTitle("AI Bridge Browser")
-                .setItems(new String[]{"Configurações"}, (dialog, which) ->
-                        startActivity(new android.content.Intent(this, SettingsActivity.class)))
+                .setItems(new String[]{"Sala Coletiva", "Configurações"}, (dialog, which) -> {
+                    if (which == 0) openCollectiveRoom();
+                    else startActivity(new android.content.Intent(this, SettingsActivity.class));
+                })
                 .show());
 
         addressBar.setOnEditorActionListener((v, actionId, event) -> {
@@ -302,6 +306,22 @@ public final class MainActivity extends Activity {
         bridgeEvidence.setTextColor(0xFFD4B470);
         controlCenterView.addView(bridgeEvidence);
         renderControlCenter();
+    }
+
+    private void openCollectiveRoom() {
+        boolean enabled = getSharedPreferences(INTEGRATION_PREFS, MODE_PRIVATE)
+                .getBoolean(ENABLE_MESSENGER, false);
+        if (enabled) {
+            startActivity(new android.content.Intent(this, MessengerActivity.class));
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Sala Coletiva desativada")
+                .setMessage("Ative e autentique o AI Messenger em Configurações para abrir a sala coletiva.")
+                .setNegativeButton("Agora não", null)
+                .setPositiveButton("Abrir configurações", (dialog, which) ->
+                        startActivity(new android.content.Intent(this, SettingsActivity.class)))
+                .show();
     }
 
     private void toggleControlCenter() {
