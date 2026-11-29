@@ -130,7 +130,7 @@ public final class SettingsActivity extends Activity {
 
         LinearLayout updates = card();
         updates.addView(label("ATUALIZAÇÃO DO APLICATIVO", 16, TEXT, true));
-        updates.addView(label("Versão instalada: " + BuildConfig.VERSION_NAME + ". Verifique se há uma versão mais recente publicada oficialmente.", 13, MUTED, false));
+        updates.addView(label("Versão instalada: " + AppVersion.NAME + ". Verifique se há uma versão mais recente publicada oficialmente.", 13, MUTED, false));
         TextView updateStatus = label("VERIFICAÇÃO NÃO EXECUTADA", 11, GOLD, true);
         updates.addView(updateStatus);
         Button checkUpdates = button("Verificar atualização do APK");
