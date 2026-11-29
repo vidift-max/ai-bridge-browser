@@ -134,7 +134,70 @@ class RuntimeConfigTest(unittest.TestCase):
                 else:
                     os.environ[key] = value
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_provider_host_key_hex_is_optional_but_strict(self):
+        old = os.environ.get("AI_PROVIDER_HOST_HMAC_KEY_HEX")
+        try:
+            os.environ.pop("AI_PROVIDER_HOST_HMAC_KEY_HEX", None)
+            self.assertEqual(RuntimeConfig.provider_host_key_hex(), "")
+            os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = "ab" * 32
+            self.assertEqual(RuntimeConfig.provider_host_key_hex(), "ab" * 32)
+            os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = "bad"
+            with self.assertRaisesRegex(RuntimeError, "AI_PROVIDER_HOST_HMAC_KEY_HEX"):
+                RuntimeConfig.provider_host_key_hex()
+            os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = "gg" * 32
+            with self.assertRaisesRegex(RuntimeError, "AI_PROVIDER_HOST_HMAC_KEY_HEX"):
+                RuntimeConfig.provider_host_key_hex()
+        finally:
+            if old is None:
+                os.environ.pop("AI_PROVIDER_HOST_HMAC_KEY_HEX", None)
+            else:
+                os.environ["AI_PROVIDER_HOST_HMAC_KEY_HEX"] = old
 
 # Mission 17 Round 10 verification marker: final Backend Test must run on this HEAD.
+    def test_listener_defaults_are_loopback_and_bounded(self):
+        keys = ["MESSENGER_HOST", "MESSENGER_PORT"]
+        old = {key: os.environ.get(key) for key in keys}
+        try:
+            for key in keys:
+                os.environ.pop(key, None)
+            self.assertEqual(RuntimeConfig.listener_host(), "127.0.0.1")
+            self.assertEqual(RuntimeConfig.listener_port(), 8080)
+            os.environ["MESSENGER_HOST"] = "192.168.1.20"
+            os.environ["MESSENGER_PORT"] = "9443"
+            self.assertEqual(RuntimeConfig.listener_host(), "192.168.1.20")
+            self.assertEqual(RuntimeConfig.listener_port(), 9443)
+        finally:
+            for key, value in old.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+    def test_listener_host_rejects_empty_or_whitespace(self):
+        old = os.environ.get("MESSENGER_HOST")
+        try:
+            for value in ("", " 127.0.0.1", "127.0.0.1 "):
+                os.environ["MESSENGER_HOST"] = value
+                with self.assertRaisesRegex(RuntimeError, "MESSENGER_HOST"):
+                    RuntimeConfig.listener_host()
+        finally:
+            if old is None:
+                os.environ.pop("MESSENGER_HOST", None)
+            else:
+                os.environ["MESSENGER_HOST"] = old
+
+    def test_listener_port_rejects_invalid_and_out_of_range_values(self):
+        old = os.environ.get("MESSENGER_PORT")
+        try:
+            for value in ("abc", "0", "65536", "-1"):
+                os.environ["MESSENGER_PORT"] = value
+                with self.assertRaisesRegex(RuntimeError, "MESSENGER_PORT"):
+                    RuntimeConfig.listener_port()
+        finally:
+            if old is None:
+                os.environ.pop("MESSENGER_PORT", None)
+            else:
+                os.environ["MESSENGER_PORT"] = old
+
+if __name__ == "__main__":
+    unittest.main()

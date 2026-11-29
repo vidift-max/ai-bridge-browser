@@ -37,10 +37,13 @@ import java.util.UUID;
 public final class MainActivity extends Activity {
     private static final int MAX_TABS = 6;
     private static final String HOME_URL = "https://chatgpt.com/";
+
     private static final String STATE_URLS = "tab_urls";
     private static final String STATE_ACTIVE = "active_tab";
     private static final String STATE_PAUSED = "automation_paused";
     private static final String PREFS = "ai_bridge_tabs_v1";
+    private static final String INTEGRATION_PREFS = "ai_phone_registry_config_v1";
+    private static final String ENABLE_MESSENGER = "bridge_messenger_enabled";
     private static final String LIFECYCLE_STATE = "lifecycle_state";
     private static final String LIFECYCLE_RUNNING = "RUNNING";
     private static final String LIFECYCLE_PAUSED = "PAUSED";
@@ -65,9 +68,11 @@ public final class MainActivity extends Activity {
     private SharedPreferences prefs;
     private final Deque<PendingMessage> pendingMessages = new ArrayDeque<>();
     private int activeTab = -1;
+    private boolean activityResumed = false;
 
     private static final class Tab {
         final WebView webView;
+        final MessengerPanel messengerPanel;
         String title;
         final String tabId;
         final String profileId;
@@ -80,11 +85,24 @@ public final class MainActivity extends Activity {
         Tab(WebView webView, String title, String tabId, String profileId,
             boolean sessionIsolationSupported) {
             this.webView = webView;
+            this.messengerPanel = null;
             this.title = title;
             this.tabId = tabId;
             this.profileId = profileId;
             this.sessionIsolationSupported = sessionIsolationSupported;
         }
+
+        Tab(MessengerPanel panel, String tabId, String profileId) {
+            this.webView = null;
+            this.messengerPanel = panel;
+            this.title = "Sala Coletiva";
+            this.tabId = tabId;
+            this.profileId = profileId;
+            this.sessionIsolationSupported = false;
+            this.locked = true;
+        }
+
+        boolean isCollective() { return messengerPanel != null; }
     }
 
     private static final class PendingMessage {
@@ -171,10 +189,10 @@ public final class MainActivity extends Activity {
         go.setOnClickListener(v -> navigateCurrent());
 
         Button center = new Button(this);
-        center.setText("Central IA");
-        center.setContentDescription("Abrir Central de Controle das IAs");
+        center.setText("Sala Coletiva");
+        center.setContentDescription("Abrir a sala coletiva compartilhada das IAs");
         controls.addView(center);
-        center.setOnClickListener(v -> toggleControlCenter());
+        center.setOnClickListener(v -> openCollectiveRoom());
 
         Button add = new Button(this);
         add.setText("+");
@@ -188,8 +206,8 @@ public final class MainActivity extends Activity {
         controls.addView(menu);
         menu.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
                 .setTitle("AI Bridge Browser")
-                .setItems(new String[]{"Sala Coletiva · AI Messenger", "Configurações"}, (dialog, which) -> {
-                    if (which == 0) startActivity(new android.content.Intent(this, MessengerActivity.class));
+                .setItems(new String[]{"Sala Coletiva", "Configurações"}, (dialog, which) -> {
+                    if (which == 0) openCollectiveRoom();
                     else startActivity(new android.content.Intent(this, SettingsActivity.class));
                 })
                 .show());
@@ -306,6 +324,22 @@ public final class MainActivity extends Activity {
         renderControlCenter();
     }
 
+    private void openCollectiveRoom() {
+        boolean enabled = getSharedPreferences(INTEGRATION_PREFS, MODE_PRIVATE)
+                .getBoolean(ENABLE_MESSENGER, false);
+        if (enabled) {
+            addCollectiveTab(true, null, null);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Sala Coletiva desativada")
+                .setMessage("Ative e autentique o AI Messenger em Configurações para abrir a sala coletiva.")
+                .setNegativeButton("Agora não", null)
+                .setPositiveButton("Abrir configurações", (dialog, which) ->
+                        startActivity(new android.content.Intent(this, SettingsActivity.class)))
+                .show();
+    }
+
     private void toggleControlCenter() {
         showingControlCenter = !showingControlCenter;
         frameHost.setVisibility(showingControlCenter ? View.GONE : View.VISIBLE);
@@ -352,6 +386,10 @@ public final class MainActivity extends Activity {
     }
 
     private void addTab(String url, boolean select, String restoredTabId, String restoredProfileId) {
+        if (CollectiveWorkspaceTabPolicy.isCollectiveRoute(url)) {
+            addCollectiveTab(select, restoredTabId, restoredProfileId);
+            return;
+        }
         if (tabs.size() >= MAX_TABS) {
             Toast.makeText(this, "Limite inicial de " + MAX_TABS + " abas.", Toast.LENGTH_SHORT).show();
             return;
@@ -456,6 +494,27 @@ public final class MainActivity extends Activity {
         persistTabs();
         if (select) selectTab(tabs.size() - 1);
         else webView.setVisibility(View.GONE);
+    }
+
+    private void addCollectiveTab(boolean select, String restoredTabId, String restoredProfileId) {
+        for (int i = 0; i < tabs.size(); i++) {
+            if (tabs.get(i).isCollective()) { if (select) selectTab(i); return; }
+        }
+        if (tabs.size() >= MAX_TABS) {
+            Toast.makeText(this, "Limite inicial de " + MAX_TABS + " abas.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String tabId = restoredTabId == null ? UUID.randomUUID().toString() : restoredTabId;
+        String profileId = restoredProfileId == null ? "collective-room" : restoredProfileId;
+        MessengerPanel panel = new MessengerPanel(this);
+        Tab tab = new Tab(panel, tabId, profileId);
+        frameHost.addView(panel, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        tabs.add(tab);
+        browserState.addTab(tab.tabId);
+        renderTabs();
+        persistTabs();
+        if (select) selectTab(tabs.size() - 1); else panel.setVisibility(View.GONE);
     }
 
     private boolean isChatHost(String url) {
@@ -580,10 +639,12 @@ public final class MainActivity extends Activity {
 
             Button tabButton = new Button(this);
             String title = tab.title.length() > 14 ? tab.title.substring(0, 14) + "…" : tab.title;
-            String profileLabel = tab.sessionIsolationSupported ? " · perfil" : " · compartilhado";
+            String profileLabel = tab.isCollective() ? " · coletiva"
+                    : (tab.sessionIsolationSupported ? " · perfil" : " · compartilhado");
             tabButton.setText((i == activeTab ? "● " : "") + title + profileLabel);
-            tabButton.setContentDescription("Aba " + (i + 1) + ", " +
-                    (tab.sessionIsolationSupported
+            tabButton.setContentDescription(tab.isCollective()
+                    ? "Aba única da Sala Coletiva, conteúdo nativo compartilhado entre agentes"
+                    : "Aba " + (i + 1) + ", " + (tab.sessionIsolationSupported
                             ? "perfil WebView separado atribuído; isolamento ainda requer teste no dispositivo"
                             : "perfil padrão compartilhado; contas diferentes não estão isoladas"));
             tabButton.setTextSize(11);
@@ -628,16 +689,31 @@ public final class MainActivity extends Activity {
         activeTab = index;
         browserState.selectTab(index);
         for (int i = 0; i < tabs.size(); i++) {
-            tabs.get(i).webView.setVisibility(i == index ? View.VISIBLE : View.GONE);
+            Tab tab = tabs.get(i);
+            if (tab.webView != null) tab.webView.setVisibility(i == index ? View.VISIBLE : View.GONE);
+            if (tab.messengerPanel != null) {
+                if (CollectiveWorkspaceTabPolicy.shouldRunPresencePolling(i == index, activityResumed))
+                    tab.messengerPanel.onHostResume();
+                else tab.messengerPanel.onHostPause();
+                tab.messengerPanel.setVisibility(i == index ? View.VISIBLE : View.GONE);
+            }
         }
-        String url = tabs.get(index).webView.getUrl();
-        addressBar.setText(url == null ? "" : url);
+        Tab selected = tabs.get(index);
+        if (selected.isCollective()) {
+            addressBar.setText("Sala Coletiva");
+            addressBar.setEnabled(false);
+        } else {
+            String url = selected.webView.getUrl();
+            addressBar.setText(url == null ? "" : url);
+            addressBar.setEnabled(true);
+        }
         renderTabs();
     }
 
     private void discardCrashedTab(Tab crashedTab) {
         int index = tabs.indexOf(crashedTab);
         if (index < 0) return;
+        if (crashedTab.webView == null) return;
         String failedUrl = crashedTab.webView.getUrl();
         tabs.remove(index);
         browserState.removeTab(crashedTab.tabId);
@@ -668,9 +744,15 @@ public final class MainActivity extends Activity {
         Tab removed = tabs.remove(index);
         browserState.removeTab(removed.tabId);
         controlCenter.unregisterByTab(removed.tabId);
-        removed.webView.stopLoading();
-        frameHost.removeView(removed.webView);
-        removed.webView.destroy();
+        if (removed.webView != null) {
+            removed.webView.stopLoading();
+            frameHost.removeView(removed.webView);
+            removed.webView.destroy();
+        }
+        if (removed.messengerPanel != null) {
+            removed.messengerPanel.onHostPause();
+            frameHost.removeView(removed.messengerPanel);
+        }
 
         if (tabs.isEmpty()) {
             activeTab = -1;
@@ -727,7 +809,7 @@ public final class MainActivity extends Activity {
         }
         for (int i = 0; i < tabs.size(); i++) {
             Tab t = tabs.get(i);
-            String url = t.webView.getUrl();
+            String url = t.isCollective() ? CollectiveWorkspaceTabPolicy.ROUTE : t.webView.getUrl();
             e.putString("url_" + i, url == null ? HOME_URL : url);
             e.putString("title_" + i, t.title == null ? "Nova aba" : t.title);
             e.putString("tab_id_" + i, t.tabId);
@@ -785,7 +867,7 @@ public final class MainActivity extends Activity {
         if (panelCount == 0) {
             for (int i = 0; i < tabs.size(); i++) {
                 Tab tab = tabs.get(i);
-                controlCenter.register("AI-" + String.format(Locale.ROOT, "%02d", i + 1),
+                if (!tab.isCollective()) controlCenter.register("AI-" + String.format(Locale.ROOT, "%02d", i + 1),
                         tab.tabId, tab.profileId);
             }
         }
@@ -818,13 +900,32 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        activityResumed = true;
+        if (activeTab >= 0 && activeTab < tabs.size() && tabs.get(activeTab).messengerPanel != null)
+            tabs.get(activeTab).messengerPanel.onHostResume();
+    }
+
+    @Override
+    protected void onPause() {
+        activityResumed = false;
+        if (activeTab >= 0 && activeTab < tabs.size() && tabs.get(activeTab).messengerPanel != null)
+            tabs.get(activeTab).messengerPanel.onHostPause();
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
         // Leaving the app pauses automation so queued actions cannot run while the user is using the tablet elsewhere.
         if (!isChangingConfigurations()) {
             automationPaused = true;
             browserState.setPaused(true);
             lifecycleState = LIFECYCLE_RECOVERING;
-            for (Tab tab : tabs) tab.missionState = "PAUSED";
+            for (Tab tab : tabs) {
+                tab.missionState = "PAUSED";
+                if (tab.messengerPanel != null) tab.messengerPanel.onHostPause();
+            }
         }
         persistTabs();
         super.onStop();
@@ -845,7 +946,7 @@ public final class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         ArrayList<String> urls = new ArrayList<>();
         for (Tab tab : tabs) {
-            String url = tab.webView.getUrl();
+            String url = tab.isCollective() ? CollectiveWorkspaceTabPolicy.ROUTE : tab.webView.getUrl();
             urls.add(url == null ? HOME_URL : url);
         }
         outState.putStringArrayList(STATE_URLS, urls);
@@ -859,7 +960,7 @@ public final class MainActivity extends Activity {
     public void onBackPressed() {
         if (activeTab >= 0 && activeTab < tabs.size()) {
             WebView current = tabs.get(activeTab).webView;
-            if (current.canGoBack()) {
+            if (current != null && current.canGoBack()) {
                 current.goBack();
                 return;
             }
@@ -871,8 +972,11 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         persistTabs();
         for (Tab tab : tabs) {
-            tab.webView.stopLoading();
-            tab.webView.destroy();
+            if (tab.webView != null) {
+                tab.webView.stopLoading();
+                tab.webView.destroy();
+            }
+            if (tab.messengerPanel != null) tab.messengerPanel.onHostPause();
         }
         tabs.clear();
         super.onDestroy();

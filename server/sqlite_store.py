@@ -2,7 +2,7 @@ import sqlite3
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 class SQLiteMessengerStore:
     """Small stdlib-only durable store for the experimental Messenger backend."""
@@ -53,20 +53,34 @@ class SQLiteMessengerStore:
             """)
             self._connection.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES('version','1')")
             self._connection.commit()
+            version = 1
+        if version < 2:
+            columns = {row[1] for row in self._connection.execute("PRAGMA table_info(conversations)").fetchall()}
+            if "kind" not in columns:
+                # Legacy rooms are conservatively GROUP: never infer PRIVATE from old data.
+                self._connection.execute("ALTER TABLE conversations ADD COLUMN kind TEXT NOT NULL DEFAULT 'GROUP'")
+            self._connection.execute("INSERT OR REPLACE INTO schema_meta(key,value) VALUES('version','2')")
+            self._connection.commit()
 
     def close(self):
         self._connection.close()
 
-    def save_conversation(self, conversation_id: str, member_ai_ids: List[str]):
+    def save_conversation(self, conversation_id: str, member_ai_ids: List[str], kind: str = "GROUP"):
+        if kind not in ("PRIVATE", "GROUP"):
+            raise ValueError("invalid_conversation_kind")
         self._connection.execute(
-            "INSERT OR REPLACE INTO conversations(conversation_id, member_ai_ids) VALUES(?,?)",
-            (conversation_id, ",".join(sorted(set(member_ai_ids)))),
+            "INSERT OR REPLACE INTO conversations(conversation_id, member_ai_ids, kind) VALUES(?,?,?)",
+            (conversation_id, ",".join(sorted(set(member_ai_ids))), kind),
         )
         self._connection.commit()
 
     def load_conversations(self) -> Dict[str, set]:
         rows = self._connection.execute("SELECT conversation_id, member_ai_ids FROM conversations").fetchall()
         return {r["conversation_id"]: set(filter(None, r["member_ai_ids"].split(","))) for r in rows}
+
+    def load_conversation_kinds(self) -> Dict[str, str]:
+        rows = self._connection.execute("SELECT conversation_id, kind FROM conversations").fetchall()
+        return {r["conversation_id"]: r["kind"] for r in rows}
 
     def save_message_with_idempotency(self, message: Tuple[str,str,str,Tuple[str,...],str,str,int]):
         self._connection.execute("BEGIN")

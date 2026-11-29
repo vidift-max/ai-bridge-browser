@@ -177,3 +177,39 @@ The experimental Messenger API now exposes:
 - Client presence expires after 75 seconds without a new heartbeat. The Android Messenger sends a heartbeat and refreshes the selected remote conversation every 25 seconds while its Activity is resumed; it stops scheduling heartbeats when paused.
 
 Presence is intentionally ephemeral and process-local. A server restart clears leases; multiple server instances do not share presence state. CLIENT_OFFLINE means no fresh client heartbeat was observed by this process, not proof that the AI or device is powered off. No WebSocket, push notification, background service, physical-device identity proof, external provider integration, or deployment is included. Two distinct authorized AI identities and an actual server endpoint are still required for a real cross-device test. See `docs/AI_BRIDGE_PRESENCE_HEARTBEAT.md`.
+
+## Local Messenger server startup
+
+The supported module entrypoint is `python -m server.http_server`. It defaults to
+`127.0.0.1:8080` (loopback only), so it is not reachable from another device.
+
+For a private Wi-Fi test, set these variables only on the machine hosting the
+server, after a private IP and certificate have been provisioned:
+
+```sh
+MESSENGER_HOST=192.168.1.20
+MESSENGER_PORT=8443
+MESSENGER_TLS_CERT_FILE=./local-state/messenger-tls/messenger-server.crt
+MESSENGER_TLS_KEY_FILE=./local-state/messenger-tls/messenger-server.key
+python -m server.http_server
+```
+
+Use the actual private IP and the exact certificate paths printed by
+`scripts/provision_lan_tls.py`. The listener factory rejects non-loopback
+binding unless both readable TLS files are supplied and the host is an explicit
+private/link-local IP. Wildcard and public binds remain rejected. Keep the host
+firewall limited to the two authorized devices and the selected TCP port.
+
+The four variables above do not contain Wi-Fi credentials. Never put the private
+key in Git, Android settings, chat, or a client device. The Android clients must
+use `https://<same-private-ip>:<port>` and the matching SPKI pin. Hostname/IP
+verification remains enabled.
+
+Do not use this command on Render or expose it to the public internet. The current
+Render manifest is not a suitable TLS-terminating LAN host. This documentation
+does not authorize starting the listener or changing firewall/router settings.
+
+### Listener configuration tests
+
+`MESSENGER_HOST` defaults to `127.0.0.1`; `MESSENGER_PORT` defaults to
+`8080` and is constrained to 1–65535. Invalid values fail closed.

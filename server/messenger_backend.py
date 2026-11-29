@@ -28,6 +28,7 @@ class MessengerBackend:
         self._authenticator = authenticator or Authenticator(tokens)
         self._store = store or SQLiteMessengerStore(":memory:")
         self._conversations = self._store.load_conversations()
+        self._conversation_kinds = self._store.load_conversation_kinds()
         for conversation_id, members in conversations.items():
             normalized = set(members)
             if not conversation_id or len(normalized) < 2 or len(normalized) > self.MAX_ROOM_MEMBERS:
@@ -35,7 +36,8 @@ class MessengerBackend:
             if not normalized.issubset(self._known_ai_ids):
                 raise ValueError("unknown_conversation_member")
             self._conversations.setdefault(conversation_id, normalized)
-            self._store.save_conversation(conversation_id, sorted(normalized))
+            self._conversation_kinds.setdefault(conversation_id, "GROUP")
+            self._store.save_conversation(conversation_id, sorted(normalized), self._conversation_kinds[conversation_id])
         self._messages: Dict[str, Message] = {}
         self._presence = {}
         self._presence_lock = threading.RLock()
@@ -50,6 +52,10 @@ class MessengerBackend:
             self._messages[msg.message_id] = msg
             self._idempotency[(msg.sender_ai_id, msg.client_request_id)] = msg.message_id
             self._next_sequence[msg.conversation_id] = max(self._next_sequence.get(msg.conversation_id,0), msg.sequence)
+
+    def known_ai_ids(self) -> Tuple[str, ...]:
+        """Return a stable, defensive snapshot of configured AI identities."""
+        return tuple(sorted(self._known_ai_ids))
 
     def close(self):
         self._store.close()
@@ -95,6 +101,12 @@ class MessengerBackend:
         return {"conversationId": conversation_id, "ttlSeconds": self.PRESENCE_TTL_SECONDS,
                 "participants": participants}
 
+    def conversation_members(self) -> Dict[str, Set[str]]:
+        return {conversation_id: set(members) for conversation_id, members in self._conversations.items()}
+
+    def conversation_kinds(self) -> Dict[str, str]:
+        return dict(self._conversation_kinds)
+
     def list_conversations(self, bearer_token: str) -> List[Dict[str, object]]:
         ai_id = self.authenticate(bearer_token)
         visible = []
@@ -105,6 +117,7 @@ class MessengerBackend:
                 "conversationId": conversation_id,
                 "memberAiIds": sorted(members),
                 "memberCount": len(members),
+                "kind": self._conversation_kinds.get(conversation_id, "GROUP"),
             })
         return visible
 
@@ -129,8 +142,9 @@ class MessengerBackend:
             raise ValueError("unknown_conversation_member")
         if conversation_id in self._conversations:
             raise ValueError("conversation_id_conflict")
-        self._store.save_conversation(conversation_id, sorted(members))
+        self._store.save_conversation(conversation_id, sorted(members), kind)
         self._conversations[conversation_id] = members
+        self._conversation_kinds[conversation_id] = kind
         return {"conversationId": conversation_id, "kind": kind,
                 "memberAiIds": sorted(members), "memberCount": len(members)}
 

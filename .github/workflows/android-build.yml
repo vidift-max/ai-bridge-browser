@@ -2,9 +2,9 @@ name: Android Build
 
 on:
   push:
-    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox" ]
+    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation" ]
   pull_request:
-    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui" ]
+    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox" ]
   workflow_dispatch:
 
 permissions:
@@ -29,3 +29,10 @@ jobs:
         run: gradle :app:testDebugUnitTest
       - name: Build debug APK
         run: gradle :app:assembleDebug
+      - name: Upload debug APK for authorized tablet validation
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-bridge-browser-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

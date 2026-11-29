@@ -10,6 +10,12 @@ class MessengerBackendTest(unittest.TestCase):
     def tearDown(self):
         self.backend.close()
 
+    def test_known_ai_ids_returns_sorted_defensive_snapshot(self):
+        self.assertEqual(self.backend.known_ai_ids(), ("AI-A", "AI-B"))
+        snapshot = self.backend.known_ai_ids()
+        self.assertIsInstance(snapshot, tuple)
+        self.assertEqual(snapshot, ("AI-A", "AI-B"))
+
     def test_authenticated_heartbeat_marks_only_its_identity_online(self):
         result = self.backend.heartbeat("opaque-a", now=100.0)
         self.assertEqual(result["aiId"], "AI-A")
@@ -125,6 +131,28 @@ class MessengerBackendTest(unittest.TestCase):
                 backend.create_conversation("a", "private-3", ["AI-A", "AI-B", "AI-C"], "PRIVATE")
         finally:
             backend.close()
+
+    def test_conversation_kind_accessors_are_copy_safe(self):
+        self.backend.create_conversation("opaque-a", "private-room", ["AI-A", "AI-B"], "PRIVATE")
+        members = self.backend.conversation_members()
+        members["private-room"].clear()
+        kinds = self.backend.conversation_kinds()
+        kinds["private-room"] = "GROUP"
+        self.assertEqual(self.backend.conversation_members()["private-room"], {"AI-A", "AI-B"})
+        self.assertEqual(self.backend.conversation_kinds()["private-room"], "PRIVATE")
+
+    def test_private_kind_survives_backend_restart(self):
+        with tempfile.NamedTemporaryFile(suffix=".sqlite") as f:
+            tokens = {"opaque-a": "AI-A", "opaque-b": "AI-B"}
+            first = MessengerBackend(tokens, {}, SQLiteMessengerStore(f.name))
+            first.create_conversation("opaque-a", "private-room", ["AI-A", "AI-B"], "PRIVATE")
+            first.close()
+            second = MessengerBackend(tokens, {}, SQLiteMessengerStore(f.name))
+            try:
+                self.assertEqual(second.conversation_kinds()["private-room"], "PRIVATE")
+                self.assertEqual(second.conversation_members()["private-room"], {"AI-A", "AI-B"})
+            finally:
+                second.close()
 
     def test_created_conversation_authorizes_message_delivery(self):
         self.backend.create_conversation(

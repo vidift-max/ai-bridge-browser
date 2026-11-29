@@ -1,6 +1,9 @@
-"""Recovery primitives for the experimental SQLite-backed Messenger."""
+"""Read-only recovery and restore validation for the SQLite Messenger."""
 from pathlib import Path
 import sqlite3
+
+
+_SUPPORTED_SCHEMA_VERSIONS = {"1", "2"}
 
 
 def _verify_sqlite_recovery_connection(connection) -> tuple[bool, str]:
@@ -23,12 +26,22 @@ def verify_sqlite_recovery(path: str) -> tuple[bool, str]:
         return False, "STORAGE_INTEGRITY"
 
 
-def _verify_messenger_schema_connection(connection) -> tuple[bool, str]:
-    version_row = connection.execute(
+def _messenger_schema_version(connection):
+    """Return the supported schema version, or None for an unknown schema."""
+    rows = connection.execute(
         "SELECT value FROM schema_meta WHERE key='version'"
     ).fetchone()
-    if not version_row or version_row[0] != "1":
+    if not rows:
+        return None
+    version = rows[0]
+    return version if version in _SUPPORTED_SCHEMA_VERSIONS else None
+
+
+def _verify_messenger_schema_connection(connection) -> tuple[bool, str]:
+    version = _messenger_schema_version(connection)
+    if version is None:
         return False, "RESTORE_SCHEMA_UNSUPPORTED"
+
     required_columns = {
         "schema_meta": {"key", "value"},
         "conversations": {"conversation_id", "member_ai_ids"},
@@ -39,10 +52,14 @@ def _verify_messenger_schema_connection(connection) -> tuple[bool, str]:
         "idempotency": {"sender_ai_id", "client_request_id", "message_id"},
         "acknowledgements": {"message_id", "ai_id"},
     }
+    if version == "2":
+        required_columns["conversations"].add("kind")
+
     for table, expected in required_columns.items():
         rows = connection.execute(f"PRAGMA table_info({table})").fetchall()
         if not expected.issubset({row[1] for row in rows}):
             return False, "RESTORE_SCHEMA_UNSUPPORTED"
+
     index_row = connection.execute(
         "SELECT sql FROM sqlite_master WHERE type='index' "
         "AND name='idx_messages_conversation_sequence'"
@@ -86,13 +103,27 @@ def _parse_identifier_list(value, *, allow_empty: bool = False):
 
 def _verify_messenger_data_connection(connection) -> tuple[bool, str]:
     connection.row_factory = sqlite3.Row
+    version = _messenger_schema_version(connection)
+    if version is None:
+        return False, "RESTORE_DATA_SCHEMA_UNSUPPORTED"
+
     conversations = {}
-    for row in connection.execute(
-        "SELECT conversation_id, member_ai_ids FROM conversations"
-    ):
+    if version == "2":
+        conversation_query = "SELECT conversation_id, member_ai_ids, kind FROM conversations"
+    else:
+        # Schema v1 has no trustworthy kind metadata. Treat every legacy room as GROUP.
+        conversation_query = "SELECT conversation_id, member_ai_ids FROM conversations"
+
+    for row in connection.execute(conversation_query):
         members = _parse_identifier_list(row["member_ai_ids"])
         if not row["conversation_id"] or not members:
             return False, "RESTORE_DATA_CONVERSATION_INVALID"
+        if version == "2":
+            kind = row["kind"]
+            if kind not in ("PRIVATE", "GROUP"):
+                return False, "RESTORE_DATA_CONVERSATION_INVALID"
+            if kind == "PRIVATE" and len(members) != 2:
+                return False, "RESTORE_DATA_CONVERSATION_INVALID"
         conversations[row["conversation_id"]] = set(members)
 
     messages = {}

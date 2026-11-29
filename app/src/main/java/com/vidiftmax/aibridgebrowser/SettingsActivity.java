@@ -74,18 +74,31 @@ public final class SettingsActivity extends Activity {
         messengerToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
         messengerToggle.setChecked(prefs.getBoolean(ENABLE_MESSENGER, false));
         messenger.addView(messengerToggle);
-        messengerStatus = label(messengerToggle.isChecked() ? "ATIVAÇÃO SALVA · toque em testar para revalidar" : "DESABILITADO", 11, GOLD, true);
+        messengerStatus = label(messengerToggle.isChecked() ? "ATIVAÇÃO SALVA · revalidação disponível" : "DESABILITADO", 11, GOLD, true);
         messenger.addView(messengerStatus);
-        Button messengerSave = button("Testar e ativar AI Messenger");
-        messengerSave.setOnClickListener(v -> {
-            if (!messengerToggle.isChecked()) {
+        messengerToggle.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) {
+                verifyMessengerConnection();
+            } else {
                 prefs.edit().putBoolean(ENABLE_MESSENGER, false).apply();
                 messengerStatus.setText("DESABILITADO");
-                return;
             }
-            verifyMessengerConnection();
+        });
+        Button messengerSave = button("Revalidar conexão AI Messenger");
+        messengerSave.setOnClickListener(v -> {
+            if (messengerToggle.isChecked()) verifyMessengerConnection();
+            else Toast.makeText(this, "Ative o AI Messenger para validar a conexão.", Toast.LENGTH_SHORT).show();
         });
         messenger.addView(messengerSave);
+        Button openMessenger = button("Abrir AI Messenger");
+        openMessenger.setOnClickListener(v -> {
+            if (prefs.getBoolean(ENABLE_MESSENGER, false)) {
+                startActivity(new android.content.Intent(this, MessengerActivity.class));
+            } else {
+                Toast.makeText(this, "Ative e autentique o AI Messenger primeiro.", Toast.LENGTH_SHORT).show();
+            }
+        });
+        messenger.addView(openMessenger);
         page.addView(messenger);
 
         LinearLayout phone = card();
@@ -97,19 +110,55 @@ public final class SettingsActivity extends Activity {
         phoneToggle.setButtonTintList(android.content.res.ColorStateList.valueOf(GOLD));
         phoneToggle.setChecked(prefs.getBoolean(ENABLE_PHONE, false));
         phone.addView(phoneToggle);
-        phoneStatus = label(phoneToggle.isChecked() ? "ATIVAÇÃO SALVA · toque em testar para revalidar" : "DESABILITADO", 11, GOLD, true);
+        phoneStatus = label(phoneToggle.isChecked() ? "ATIVAÇÃO SALVA · revalidação disponível" : "DESABILITADO", 11, GOLD, true);
         phone.addView(phoneStatus);
-        Button phoneSave = button("Testar e ativar AI Phone");
-        phoneSave.setOnClickListener(v -> {
-            if (!phoneToggle.isChecked()) {
+        phoneToggle.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) {
+                verifyPhoneConnection();
+            } else {
                 prefs.edit().putBoolean(ENABLE_PHONE, false).apply();
                 phoneStatus.setText("DESABILITADO");
-                return;
             }
-            verifyPhoneConnection();
+        });
+        Button phoneSave = button("Revalidar identidade AI Phone");
+        phoneSave.setOnClickListener(v -> {
+            if (phoneToggle.isChecked()) verifyPhoneConnection();
+            else Toast.makeText(this, "Ative o AI Phone para validar a identidade.", Toast.LENGTH_SHORT).show();
         });
         phone.addView(phoneSave);
         page.addView(phone);
+
+        LinearLayout updates = card();
+        updates.addView(label("ATUALIZAÇÃO DO APLICATIVO", 16, TEXT, true));
+        updates.addView(label("Versão instalada: " + AppVersion.NAME + ". Verifique se há uma versão mais recente publicada oficialmente.", 13, MUTED, false));
+        TextView updateStatus = label("VERIFICAÇÃO NÃO EXECUTADA", 11, GOLD, true);
+        updates.addView(updateStatus);
+        Button checkUpdates = button("Verificar atualização do APK");
+        checkUpdates.setOnClickListener(v -> {
+            checkUpdates.setEnabled(false);
+            updateStatus.setText("VERIFICANDO · consultando versão oficial…");
+            AppUpdateChecker.check(this, result -> {
+                if (isFinishing() || isDestroyed()) return;
+                checkUpdates.setEnabled(true);
+                updateStatus.setText(result.message);
+                if (result.releaseUrl != null) {
+                    new AlertDialog.Builder(this)
+                            .setTitle("Nova versão disponível")
+                            .setMessage("Versão " + result.version + " disponível. A página oficial será aberta para baixar o APK.")
+                            .setNegativeButton("Agora não", null)
+                            .setPositiveButton("Abrir download", (dialog, which) -> {
+                                try {
+                                    startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(result.releaseUrl)));
+                                } catch (Exception error) {
+                                    Toast.makeText(this, "Não foi possível abrir a página de download.", Toast.LENGTH_LONG).show();
+                                }
+                            }).show();
+                }
+            });
+        });
+        updates.addView(checkUpdates);
+        page.addView(updates);
 
         page.addView(label("Os controles acima habilitam ou desabilitam as integrações no navegador. A indicação HABILITADO não significa que o servidor esteja conectado: a verificação real será exibida separadamente quando o teste autenticado for executado.", 12, MUTED, false));
         Button done = button("Voltar ao navegador");

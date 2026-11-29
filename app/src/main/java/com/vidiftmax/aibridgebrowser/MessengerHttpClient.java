@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
@@ -16,12 +17,18 @@ public final class MessengerHttpClient {
     private final String baseUrl;
     private final String aiId;
     private final String token;
+    private final String spkiPin;
 
     public MessengerHttpClient(String baseUrl, String aiId, String token) {
+        this(baseUrl, aiId, token, "");
+    }
+
+    public MessengerHttpClient(String baseUrl, String aiId, String token, String spkiPin) {
         this.baseUrl = MessengerRemoteConfig.normalizeBaseUrl(baseUrl);
         this.aiId = MessengerRemoteConfig.validateAiId(aiId);
         if (token == null || token.trim().isEmpty()) throw new IllegalArgumentException("bearer_token_required");
         this.token = token.trim();
+        this.spkiPin = MessengerTlsPinning.normalizeSpkiPin(spkiPin);
     }
 
     public String getAuthenticatedAiId() throws Exception {
@@ -125,6 +132,13 @@ public final class MessengerHttpClient {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(baseUrl + path).openConnection();
+            if (!spkiPin.isEmpty()) {
+                if (!(connection instanceof HttpsURLConnection))
+                    throw new SecurityException("spki_pinning_requires_https");
+                // Keep HttpsURLConnection's default hostname verifier enabled.
+                ((HttpsURLConnection) connection).setSSLSocketFactory(
+                        MessengerTlsPinning.createSocketFactory(spkiPin));
+            }
             connection.setRequestMethod(method);
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(15000);

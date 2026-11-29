@@ -7,3 +7,9 @@ local.properties
 **/build/
 .externalNativeBuild/
 .cxx/
+
+# Local-only Messenger LAN TLS material (never commit keys/certificates)
+/local-state/
+*.key
+*.pem
+*.crt
