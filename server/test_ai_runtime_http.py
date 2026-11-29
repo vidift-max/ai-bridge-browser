@@ -259,6 +259,7 @@ class FakeServer:
         self.address = address
         self.handler = handler
         self.socket = object()
+        self.initial_socket = self.socket
         self.closed = False
 
     def server_close(self):
@@ -280,7 +281,7 @@ class SecureListenerTests(unittest.TestCase):
 
     def test_wildcard_listener_is_rejected_without_tls(self):
         with self.assertRaisesRegex(
-                RuntimeError, "tls_required_for_non_loopback_listener"):
+                RuntimeError, "private_lan_ip_required_for_non_loopback_listener"):
             create_http_server("0.0.0.0", 8080, MessengerHandler,
                                server_class=FakeServer)
 
@@ -329,10 +330,9 @@ class SecureListenerTests(unittest.TestCase):
                     "192.168.1.20", 8080, MessengerHandler,
                     tls_certfile=str(cert), tls_keyfile=str(key),
                     server_class=FakeServer)
-        original_socket = server.socket
         context.load_cert_chain.assert_called_once_with(
             certfile=str(cert), keyfile=str(key))
-        context.wrap_socket.assert_called_once_with(original_socket, server_side=True)
+        context.wrap_socket.assert_called_once_with(server.initial_socket, server_side=True)
         self.assertEqual(server.socket, "tls-socket")
 
     def test_invalid_certificate_chain_fails_closed(self):
