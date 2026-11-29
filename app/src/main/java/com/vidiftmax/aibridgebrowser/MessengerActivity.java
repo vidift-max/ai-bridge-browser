@@ -956,7 +956,7 @@ public final class MessengerActivity extends Activity {
         pin.setText(existing.getString("server_spki_pin", ""));
         form.addView(server); form.addView(ai); form.addView(token); form.addView(pin);
         new android.app.AlertDialog.Builder(this).setTitle("Conexão do AI Messenger")
-                .setMessage("Use HTTPS e um AI_ID provisionado. O token será criptografado pelo Android Keystore.")
+                .setMessage("Use HTTPS e um AI_ID provisionado. O pin SPKI é opcional: sem pin, o Android valida pela CA do sistema; com pin, somente a chave pública configurada será aceita e o nome/IP do certificado também precisa corresponder.")
                 .setView(form).setNegativeButton("Cancelar", null)
                 .setPositiveButton("Salvar", (dialog, which) -> {
                     try {
