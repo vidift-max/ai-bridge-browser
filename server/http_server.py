@@ -1,4 +1,7 @@
+import ipaddress
 import json
+import os
+import ssl
 from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from server.auth import Authenticator
@@ -375,7 +378,64 @@ class MessengerHandler(BaseHTTPRequestHandler):
 
     def log_message(self,*_args): return
 
-def serve(host="127.0.0.1",port=8080):
+def _is_loopback_host(host):
+    if not isinstance(host, str) or not host or host.strip() != host:
+        return False
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def create_http_server(host, port, handler, tls_certfile=None, tls_keyfile=None,
+                       server_class=None):
+    """Create a loopback HTTP server or a TLS-protected non-loopback server.
+
+    Non-loopback listeners are deliberately impossible without an explicit
+    certificate and private key. The caller remains responsible for firewall
+    scoping and for provisioning a certificate trusted by both clients.
+    """
+    if not isinstance(host, str) or not host or host.strip() != host:
+        raise ValueError("invalid_listener_host")
+
+    loopback = _is_loopback_host(host)
+    has_cert = bool(tls_certfile)
+    has_key = bool(tls_keyfile)
+    if has_cert != has_key:
+        raise RuntimeError("incomplete_tls_configuration")
+    if not loopback and not (has_cert and has_key):
+        raise RuntimeError("tls_required_for_non_loopback_listener")
+
+    tls_context = None
+    if has_cert and has_key:
+        for path in (tls_certfile, tls_keyfile):
+            if (not isinstance(path, str) or not path or path.strip() != path
+                    or not os.path.isfile(path) or not os.access(path, os.R_OK)):
+                raise RuntimeError("invalid_tls_certificate_configuration")
+        try:
+            tls_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls_context.load_cert_chain(certfile=tls_certfile, keyfile=tls_keyfile)
+        except (OSError, ssl.SSLError, ValueError) as exc:
+            raise RuntimeError("invalid_tls_certificate_configuration") from exc
+
+    factory = server_class or HTTPServer
+    server = factory((host, port), handler)
+    if tls_context is not None:
+        try:
+            server.socket = tls_context.wrap_socket(server.socket, server_side=True)
+        except (OSError, ssl.SSLError, ValueError) as exc:
+            server.server_close()
+            raise RuntimeError("tls_listener_initialization_failed") from exc
+    return server
+
+
+def serve(host="127.0.0.1",port=8080,tls_certfile=None,tls_keyfile=None):
+    if tls_certfile is None:
+        tls_certfile = RuntimeConfig.optional("MESSENGER_TLS_CERT_FILE", "")
+    if tls_keyfile is None:
+        tls_keyfile = RuntimeConfig.optional("MESSENGER_TLS_KEY_FILE", "")
     tokens=RuntimeConfig.auth_tokens()
     authenticator=Authenticator(tokens)
     store=SQLiteMessengerStore(RuntimeConfig.storage_path())
@@ -395,7 +455,11 @@ def serve(host="127.0.0.1",port=8080):
     MessengerHandler.conversation_host=runtime.conversation_host
     from server.operational_runtime import OperationalRuntime
     MessengerHandler.operational=OperationalRuntime()
-    try: HTTPServer((host,port),MessengerHandler).serve_forever()
+    try:
+        create_http_server(
+            host, port, MessengerHandler,
+            tls_certfile=tls_certfile, tls_keyfile=tls_keyfile,
+        ).serve_forever()
     finally:
         identity_registry.close()
         backend.close()
