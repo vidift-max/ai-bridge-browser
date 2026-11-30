@@ -206,7 +206,7 @@ public final class OperatorAudioActivity extends Activity {
             }
 
             @Override public void onError(String message) {
-                if (requestGeneration != approvalRequestGeneration
+                if (requestGeneration == approvalRequestGeneration
                         && activityResumed && !isFinishing() && !isDestroyed()) {
                     checkingApprovalForStart = false;
                     serverExpiresAtMillis = 0L;
