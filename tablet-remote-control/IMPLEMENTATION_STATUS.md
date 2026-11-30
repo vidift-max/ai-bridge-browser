@@ -75,6 +75,18 @@ This is a standalone Android application, separate from AI Bridge Browser.
 - Commits: `4908958fdb06504458c95c17732c85bfe3f0777c`, `3391c79319756553e0c4a00bc5f6ed81135c2822`, `24d4df410b93494bfe838b5b13d6dd2c886ce7dc`, `2ed053efbcbc0649f88af3bd08f8636ebb0d91a6`, `254c0413e8cda4e9db50b285fa36c1beb88f2bb9`.
 - This is signaling metadata only. Android WebRTC screen capture, operator viewer, media connectivity, and GPT-6 operator compatibility remain unimplemented/unproven. Migration `0003` is not applied.
 
+## FM-09 — Android screen-video sender foundation
+
+- Added the open-source WebRTC Android SDK dependency to the standalone module.
+- Added an authenticated HTTPS screen-signaling client with per-pairing send sequence and receive cursor; bearer credentials are fetched from Android Keystore for each request and never logged.
+- Added a client-side screen signaling policy that accepts only video-only SDP, bounded video ICE candidates, and empty SCREEN_STOP metadata.
+- Added `ScreenWebRtcSender`: Android `ScreenCapturerAndroid` consumes the one-use MediaProjection consent result, creates a video-only WebRTC track, uses STUN only, exchanges offer/answer/ICE through the dedicated screen-signaling endpoint, and stops on session lease expiry, relay heartbeat failure, local guard termination, or Android capture revocation.
+- Added `ScreenVideoService`, a foreground mediaProjection service; MainActivity now requires an ACTIVE owner-approved session before requesting Android's screen-capture consent and starting the sender.
+- No microphone, camera, screen recording to disk, media proxy, or paid TURN service is enabled.
+- Android Build run `46362631387` completed SUCCESS for the source including the WebRTC sender/service; Android unit tests and standalone APK build/upload passed. Follow-up run `46362701477` is checking the latest Activity-only cleanup change.
+- Worker screen-signaling validation run `46362701535` SUCCESS and Worker Typecheck run `46362701600` SUCCESS.
+- This remains sender/signaling infrastructure only: no authenticated operator viewer/answerer UI, no proven direct media path between devices, no GPT-6 operator compatibility, and no physical tablet E2E test. STUN-only connectivity may fail behind restrictive NAT; no paid TURN fallback is activated.
+
 ## FM-05 — CI failure diagnosis and correction
 
 - Exact-head Android Build run `46360285742` failed during Java compilation.
@@ -106,7 +118,7 @@ This is a standalone Android application, separate from AI Bridge Browser.
 3. Owner configuration, pairing creation and local approval UI are now implemented in source; a live command polling loop and physical approval verification remain pending.
 4. The command poller and allow-listed TAP/SWIPE/BACK/HOME/RECENTS dispatcher are implemented in source with local lease/sequence/expiry checks; CI passes, but physical-device verification is pending.
 5. STOP/REVOKE server APIs exist in the relay client, but there is no complete connected device-side termination path.
-6. MediaProjection frames are immediately closed. No frame encoding, WebRTC screen-video track, signaling contract, or operator viewer exists in this standalone app.
+6. A consent-gated WebRTC screen-video sender and separate signaling contract now exist in source and pass CI. An authenticated operator viewer/answerer, proven media connectivity, and physical stream test are still missing.
 7. Existing audio WebRTC is not screen video and is not a ChatGPT operator interface.
 8. No proof exists that the actual ChatGPT runtime can view the tablet stream and issue approved commands.
 9. No physical APK installation, Android permission exercise, real pairing, screen-stream test, or end-to-end device test has been performed.
