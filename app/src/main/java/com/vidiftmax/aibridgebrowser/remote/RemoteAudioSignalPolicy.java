@@ -28,12 +28,16 @@ public final class RemoteAudioSignalPolicy {
                 Set<String> required = setOf("candidate", "sdpMid", "sdpMLineIndex");
                 Set<String> optional = setOf("candidate", "sdpMid", "sdpMLineIndex", "usernameFragment");
                 if (!keys.equals(required) && !keys.equals(optional)) return false;
-                String candidate = payload.getString("candidate");
+                Object candidateValue = payload.get("candidate");
+                if (!(candidateValue instanceof String)) return false;
+                String candidate = (String) candidateValue;
                 if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_CHARS) return false;
                 Object mid = payload.get("sdpMid");
                 if (mid != JSONObject.NULL && (!(mid instanceof String) || ((String) mid).length() > 64)) return false;
-                int line = payload.getInt("sdpMLineIndex");
-                if (line < 0 || line > 32) return false;
+                Object lineValue = payload.get("sdpMLineIndex");
+                if (!(lineValue instanceof Number)) return false;
+                double lineNumber = ((Number) lineValue).doubleValue();
+                if (lineNumber != Math.rint(lineNumber) || lineNumber < 0 || lineNumber > 32) return false;
                 if (keys.contains("usernameFragment")) {
                     Object fragment = payload.get("usernameFragment");
                     if (!(fragment instanceof String) || ((String) fragment).length() > 256) return false;
