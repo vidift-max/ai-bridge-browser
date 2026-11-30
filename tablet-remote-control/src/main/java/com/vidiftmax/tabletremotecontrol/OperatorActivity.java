@@ -178,6 +178,7 @@ public final class OperatorActivity extends Activity {
                         status.setText("Relay não retornou uma referência de pareamento válida.");
                         return;
                     }
+                    pairingCodeInput.setText("");
                     status.setText("Código reivindicado. O proprietário precisa aprovar no tablet.");
                     handler.removeCallbacks(statusPoll);
                     statusPoll.run();
@@ -193,10 +194,17 @@ public final class OperatorActivity extends Activity {
         try {
             viewer = new ScreenWebRtcViewer(this, setupStore.getRelayUrl(), credentials,
                     pairingId, video, new ScreenWebRtcViewer.Listener() {
-                @Override public void onState(String state) { status.setText("Sessão ativa: " + state); }
+                @Override public void onState(String state) {
+                    status.setText("Sessão ativa: " + state);
+                    if ("TABLET_STOPPED_SCREEN_SHARE".equals(state)) {
+                        handler.post(() -> {
+                            if (viewer != null) { viewer.close(); viewer = null; }
+                        });
+                    }
+                }
                 @Override public void onError(String safeMessage) {
                     status.setText(safeMessage);
-                    handler.post(() -> stopViewer());
+                    handler.post(() -> stopSession());
                 }
             });
             viewer.start();
