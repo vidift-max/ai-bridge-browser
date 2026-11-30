@@ -48,7 +48,8 @@ public final class MainActivity extends Activity {
     private long sessionExpiresAt;
     private long sessionExpiresIn;
     private boolean polling;
-    private boolean approvalPromptShown;\n    private boolean floatingControlRequested;
+    private boolean approvalPromptShown;
+    private boolean floatingControlRequested;
 
     private final Runnable approvalPoll = new Runnable() {
         @Override public void run() {
@@ -135,7 +136,10 @@ public final class MainActivity extends Activity {
         status.setLineSpacing(dp(5), 1.0f);
         addTop(root, status, 24);
 
-        addSection(root, "CONTROLE RÁPIDO");\n        addButton(root, "Mostrar botão flutuante ATIVAR / DESATIVAR", v -> showFloatingControl(), 8);\n\n        addSection(root, "1. CONFIGURAÇÃO DO RELAY");
+        addSection(root, "CONTROLE RÁPIDO");
+        addButton(root, "Mostrar botão flutuante ATIVAR / DESATIVAR", v -> showFloatingControl(), 8);
+
+        addSection(root, "1. CONFIGURAÇÃO DO RELAY");
         relayUrlInput = new EditText(this);
         relayUrlInput.setSingleLine(true);
         relayUrlInput.setHint("https://seu-relay.example");
@@ -185,7 +189,26 @@ public final class MainActivity extends Activity {
         setContentView(scroll);
     }
 
-    private void showFloatingControl() {\n        floatingControlRequested = true;\n        if (!Settings.canDrawOverlays(this)) {\n            status.setText("Autorize a exibição sobre outros apps para mostrar o botão flutuante. O controle permanece desativado até você tocar nele.");\n            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())));\n            return;\n        }\n        startService(new Intent(this, FloatingControlService.class));\n        status.setText("Botão flutuante exibido. Ele começa DESATIVADO; toque nele para ativar. A aprovação e o pareamento continuam obrigatórios.");\n    }\n\n    @Override protected void onResume() {\n        super.onResume();\n        if (floatingControlRequested && Settings.canDrawOverlays(this)) {\n            startService(new Intent(this, FloatingControlService.class));\n            floatingControlRequested = false;\n        }\n    }\n\n    private void saveConfiguration() {
+    private void showFloatingControl() {
+        floatingControlRequested = true;
+        if (!Settings.canDrawOverlays(this)) {
+            status.setText("Autorize a exibição sobre outros apps para mostrar o botão flutuante. O controle permanece desativado até você tocar nele.");
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        startService(new Intent(this, FloatingControlService.class));
+        status.setText("Botão flutuante exibido. Ele começa DESATIVADO; toque nele para ativar. A aprovação e o pareamento continuam obrigatórios.");
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (floatingControlRequested && Settings.canDrawOverlays(this)) {
+            startService(new Intent(this, FloatingControlService.class));
+            floatingControlRequested = false;
+        }
+    }
+
+    private void saveConfiguration() {
         try {
             setupStore.saveRelayUrl(relayUrlInput.getText().toString().trim());
             String token = tokenInput.getText().toString();
