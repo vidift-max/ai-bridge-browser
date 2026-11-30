@@ -117,7 +117,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json(202, { pairingId: found.pairing_id, state: "WAITING_FOR_LOCAL_APPROVAL", approvalRequiredOnTablet: true });
   }
 
-  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke))?$/.exec(path);
+  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke)|\/audio\/signals)?$/.exec(path);
   if (!match || !pairingId(match[1])) return fail(404, "not_found");
   const id = match[1];
   const action = match[2] || "status";
