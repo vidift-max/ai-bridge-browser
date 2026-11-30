@@ -14,7 +14,7 @@
 - No operator-side WebRTC client yet.
 - No TURN service, paid fallback, Worker deployment, D1 migration, or device test.
 
-## WebRTC dependency investigation\n- Candidate: `io.github.webrtc-sdk:android:150.7871.09`, published on Maven Central and documented by the upstream repository.\n- The upstream GitHub repository advertises an MIT license, while the Maven Central POM declares BSD 3-Clause. This metadata discrepancy must be resolved against the actual packaged source/binary notices before adding the dependency.\n- No dependency was added in this stage.\n\n## Required next work
+## WebRTC dependency investigation\n- Pinned build-evaluation dependency: `io.github.webrtc-sdk:android:150.7871.09` from Maven Central.\n- The upstream Android packaging repository is MIT-licensed; the Maven POM declares BSD 3-Clause for the AAR; the underlying WebRTC fork identifies BSD core and Apache 2.0 patches. `THIRD_PARTY_NOTICES.md` records provenance, and the exact bundled notices must be verified before release.\n- The dependency is added only to validate resolution and build. No microphone permission or media capture is enabled.\n\n## Required next work
 1. Add route-level Worker tests with a D1 test double for participant isolation, active-session expiry, per-sender sequence, rate limits, cursor paging, and acknowledgement recovery.
 2. Verify the selected WebRTC Android library's active maintenance, Maven availability, native ABI coverage, license, and reproducible build before adding it.
 3. Implement a peer-connection abstraction and lifecycle tests without requesting microphone permission.
