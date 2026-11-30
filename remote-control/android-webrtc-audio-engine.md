@@ -2,7 +2,7 @@
 
 The tablet-side engine is audio-only and uses WebRTC DTLS-SRTP for media. The Worker carries signaling metadata only. The Android app requests RECORD_AUDIO only after the user taps **Iniciar áudio** in the local safety console.
 
-The tablet-side `RemoteControlActivity` is the answerer. The new `OperatorAudioActivity` is the offerer: it claims the one-time pairing code using its own AI-PHONE credential, checks tablet approval, then requests microphone permission only after the operator taps Start. The tablet separately requires local approval and its own explicit Start action. Both exchange SDP/ICE metadata through the authenticated Worker signaling route.
+The tablet-side `RemoteControlActivity` is the answerer. The new `OperatorAudioActivity` is the offerer: it claims the one-time pairing code using its own AI-PHONE credential, checks tablet approval, then requests microphone permission only after the operator taps Start. The tablet separately requires local approval and its own explicit Start action. Both exchange SDP/ICE metadata through the authenticated Worker signaling route. Incoming SDP/ICE/hang-up payloads are checked against the same strict allow-list before use, and queued ICE candidates are capped at 128. Both Activities close local media when leaving the foreground or being destroyed; the tablet also handles the Android microphone permission result explicitly.
 
 ## Network and privacy
 - Uses the public Google STUN endpoint `stun:stun.l.google.com:19302` for direct candidate discovery.
