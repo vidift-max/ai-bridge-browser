@@ -20,7 +20,7 @@ Starting commit: `76b00ef202f67a59cc8f8fc64d671fc5b5b167cc`
 ## Evidence and limits
 
 - PR #257 CI: run `46337013220`, job `141579567760`, SUCCESS.
-- New relay branch HEAD: pending final commit/PR metadata.
+- Relay branch HEAD is tracked by PR #258; latest code includes atomic STOP persistence and expiry handling.
 - Relay CI: pending; do not mark PASS until GitHub Actions completes.
 - D1 database ID: still unknown to this workflow and intentionally left as `REPLACE_WITH_THE_D1_DATABASE_ID`.
 - Existing Cloudflare D1 database is reused by name; no second database was created.
