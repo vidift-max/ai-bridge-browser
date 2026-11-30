@@ -28,6 +28,7 @@ This is a separate Android application module, not a feature packaged inside AI 
 - Screen frames are currently acquired and immediately closed; no screen video transport or operator viewer exists.
 - A fail-closed command poller and TAP/SWIPE/BACK/HOME/RECENTS dispatcher are implemented in source. Commands are checked against the locally approved lease, expiry, sequence and exact payload schema before AccessibilityService dispatch. Android CI run 46361738638 passed and generated standalone APK artifact 15350637288; physical-device verification remains pending.
 - The ChatGPT operator path has not been proven compatible with this relay protocol.
+- A separate screen-signaling relay endpoint and D1 migration are implemented and validated, but they carry SDP/ICE metadata only; no Android screen-video sender or operator viewer is included yet.
 - No physical tablet installation or end-to-end device test has been performed.
 
 ## Security boundaries
