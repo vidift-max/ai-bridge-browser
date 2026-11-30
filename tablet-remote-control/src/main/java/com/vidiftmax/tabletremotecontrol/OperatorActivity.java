@@ -201,6 +201,7 @@ public final class OperatorActivity extends Activity {
             });
             viewer.start();
         } catch (Exception failure) {
+            if (viewer != null) viewer.close();
             viewer = null;
             status.setText("Não foi possível iniciar o visualizador de vídeo.");
         }
