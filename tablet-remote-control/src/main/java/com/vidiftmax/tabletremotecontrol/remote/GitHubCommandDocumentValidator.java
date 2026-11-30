@@ -16,7 +16,9 @@ public final class GitHubCommandDocumentValidator {
     public static boolean valid(JSONObject document) {
         if (document == null || !exactTopLevelKeys(document)) return false;
         String state = document.optString("state", "");
+        String pairingId = document.optString("pairingId", "");
         if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) return false;
+        if (!isPairingId(pairingId)) return false;
         JSONArray commands = document.optJSONArray("commands");
         if (commands == null || commands.length() > MAX_COMMANDS) return false;
 
@@ -30,10 +32,20 @@ public final class GitHubCommandDocumentValidator {
         return true;
     }
 
+    public static boolean belongsToPairing(JSONObject document, String expectedPairingId) {
+        return valid(document) && expectedPairingId != null
+                && expectedPairingId.equals(document.optString("pairingId", ""));
+    }
+
+    private static boolean isPairingId(String value) {
+        return value != null && value.matches("[A-Za-z0-9_-]{16,128}");
+    }
+
     private static boolean exactTopLevelKeys(JSONObject document) {
         Set<String> keys = new HashSet<>();
         Iterator<String> iterator = document.keys();
         while (iterator.hasNext()) keys.add(iterator.next());
-        return keys.size() == 2 && keys.contains("state") && keys.contains("commands");
+        return keys.size() == 3 && keys.contains("state")
+                && keys.contains("pairingId") && keys.contains("commands");
     }
 }
