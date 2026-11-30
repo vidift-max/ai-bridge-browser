@@ -67,8 +67,9 @@ public final class RemoteCommandPoller {
             listener.onFailure("Confirmação local recente para este pareamento é obrigatória.");
             return false;
         }
-        // Do not create an ACTIVE lease unless the owner has already enabled
-        // the local master switch and Android Accessibility is actually live.
+        // Do not create an ACTIVE lease unless the owner has explicitly enabled
+        // the local master switch. Read-only status queries work without
+        // Accessibility; gesture dispatch checks the service at execution time.
         if (!LocalRemoteControlSwitch.isEnabled()) {
             listener.onFailure("O controle local não foi habilitado pelo proprietário. Sessão não iniciada.");
             return false;
