@@ -27,9 +27,10 @@ public final class AudioSignalPolicy {
             return mediaSections == 1 && audio;
         }
         if ("AUDIO_ICE_CANDIDATE".equals(type)) {
-            boolean baseKeys = payload.length() == 3 && payload.has("candidate")
-                    && payload.has("sdpMid") && payload.has("sdpMLineIndex");
-            boolean extendedKeys = payload.length() == 4 && baseKeys && payload.has("usernameFragment");
+            boolean baseFields = payload.has("candidate") && payload.has("sdpMid")
+                    && payload.has("sdpMLineIndex");
+            boolean baseKeys = payload.length() == 3 && baseFields;
+            boolean extendedKeys = payload.length() == 4 && baseFields && payload.has("usernameFragment");
             if (!baseKeys && !extendedKeys) return false;
             String candidate = payload.optString("candidate", "");
             Object mid = payload.opt("sdpMid");
