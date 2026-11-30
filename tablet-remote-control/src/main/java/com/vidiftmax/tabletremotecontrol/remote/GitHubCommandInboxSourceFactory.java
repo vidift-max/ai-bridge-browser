@@ -13,7 +13,7 @@ import android.content.Context;
 public final class GitHubCommandInboxSourceFactory {
     private GitHubCommandInboxSourceFactory() { }
 
-    public static GitHubCommandSource create(Context context) throws Exception {
+    private static GitHubCommandSource create(Context context) throws Exception {
         if (context == null) throw new IllegalArgumentException("context required");
         GitHubCommandInboxSettingsStore settingsStore =
                 new GitHubCommandInboxSettingsStore(context);
