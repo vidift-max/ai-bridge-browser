@@ -62,6 +62,47 @@ public class RemoteSessionGuardTest {
         assertEquals(RemoteSessionGuard.State.REVOKED, revoked.state());
     }
 
+
+    @Test public void cannotReplaceActiveOrPendingPairing() {
+        RemoteSessionGuard guard = active();
+        try {
+            guard.beginPairing("another-valid-pairing-id");
+            fail("active pairing must not be silently replaced");
+        } catch (IllegalStateException expected) {
+            assertEquals(RemoteSessionGuard.State.ACTIVE, guard.state());
+            assertTrue(guard.isActiveFor(ID, 150));
+        }
+
+        RemoteSessionGuard waiting = new RemoteSessionGuard();
+        waiting.beginPairing(ID);
+        try {
+            waiting.beginPairing("another-valid-pairing-id");
+            fail("pending pairing must not be silently replaced");
+        } catch (IllegalStateException expected) {
+            assertEquals(RemoteSessionGuard.State.WAITING_APPROVAL, waiting.state());
+        }
+    }
+
+    @Test public void allowsNewPairingOnlyAfterTerminalState() {
+        RemoteSessionGuard guard = active();
+        guard.stop();
+        guard.beginPairing("another-valid-pairing-id");
+        assertEquals(RemoteSessionGuard.State.WAITING_APPROVAL, guard.state());
+        assertFalse(guard.isActiveFor(ID, 150));
+    }
+
+    @Test public void rejectsInvalidPairingIdsAndNegativeTime() {
+        RemoteSessionGuard guard = new RemoteSessionGuard();
+        try {
+            guard.beginPairing("../unsafe");
+            fail("invalid pairing ID must be rejected");
+        } catch (IllegalArgumentException expected) {
+            assertEquals(RemoteSessionGuard.State.IDLE, guard.state());
+        }
+        guard.beginPairing(ID);
+        assertFalse(guard.approve(ID, 200, -1));
+    }
+
     private static RemoteSessionGuard active() {
         RemoteSessionGuard guard = new RemoteSessionGuard();
         guard.beginPairing(ID);
