@@ -115,11 +115,14 @@ public final class RemoteAudioSignalingClient {
                 postSessionEnded(callback);
                 return;
             }
-            if (pollStatus != 200 || state.optBoolean("_invalidJson", false)) {
+            long expected = state.optLong("nextSenderSequence", 0L);
+            if (pollStatus != 200 || state.optBoolean("_invalidJson", false)
+                    || !RemoteAudioSignalPolicy.isValidSignalPollResponse(
+                            state.optString("pairingId", null), pairingId,
+                            state.optJSONArray("signals") != null, expected)) {
                 postError(callback, "Não foi possível reconciliar a sequência do relay.");
                 return;
             }
-            long expected = state.optLong("nextSenderSequence", 0L);
             int resolution = RemoteAudioSignalPolicy.resolveSequenceConflict(attemptedSequence, expected);
             if (resolution == 1) {
                 body.put("sequence", expected);
@@ -166,6 +169,13 @@ public final class RemoteAudioSignalingClient {
                     return;
                 }
                 JSONArray signals = response.optJSONArray("signals");
+                long serverNextSequence = response.optLong("nextSenderSequence", 0L);
+                if (!RemoteAudioSignalPolicy.isValidSignalPollResponse(
+                        response.optString("pairingId", null), pairingId,
+                        signals != null, serverNextSequence)) {
+                    postError(callback, "O relay retornou sinalização de outra sessão ou estrutura inválida.");
+                    return;
+                }
                 long nextCursor = after;
                 if (signals != null) {
                     for (int i = 0; i < signals.length(); i++) {
@@ -175,7 +185,6 @@ public final class RemoteAudioSignalingClient {
                 }
                 SharedPreferences.Editor editor = preferences.edit();
                 if (nextCursor > after) editor.putLong(receiveCursorKey, nextCursor);
-                long serverNextSequence = response.optLong("nextSenderSequence", 1L);
                 if (serverNextSequence > 0) {
                     long serverLastAccepted = serverNextSequence - 1L;
                     long localLastAccepted = preferences.getLong(sendSequenceKey, 0L);
