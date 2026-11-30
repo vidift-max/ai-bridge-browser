@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Audio-only WebRTC call engine. Construct/start only after a visible user action
@@ -55,6 +56,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
     private AudioSource audioSource;
     private AudioTrack localAudio;
     private final List<IceCandidate> pendingCandidates = new ArrayList<>();
+    private final AtomicBoolean pollInFlight = new AtomicBoolean(false);
     private volatile boolean closed;
     private boolean remoteDescriptionReady;
     private boolean offerStarted;
@@ -177,8 +179,10 @@ public final class WebRtcAudioCall implements AutoCloseable {
                 close();
                 return;
             }
+            if (!pollInFlight.compareAndSet(false, true)) return;
             signaling.poll(new RemoteAudioSignalingClient.Callback() {
                 @Override public void onResult(JSONObject response) {
+                    pollInFlight.set(false);
                     if (!isUsable()) return;
                     JSONArray signals = response.optJSONArray("signals");
                     if (signals == null) return;
@@ -188,6 +192,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
                     }
                 }
                 @Override public void onError(String message) {
+                    pollInFlight.set(false);
                     if (isUsable()) emit("SIGNALING_RETRY");
                 }
             });
