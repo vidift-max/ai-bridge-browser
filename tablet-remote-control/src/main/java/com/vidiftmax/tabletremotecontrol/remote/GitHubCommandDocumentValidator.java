@@ -26,7 +26,9 @@ public final class GitHubCommandDocumentValidator {
         for (int i = 0; i < commands.length(); i++) {
             JSONObject command = commands.optJSONObject(i);
             if (command == null) return false;
-            long sequence = command.optLong("sequence", -1);
+            Object rawSequence = command.opt("sequence");
+            if (!(rawSequence instanceof Integer) && !(rawSequence instanceof Long)) return false;
+            long sequence = ((Number) rawSequence).longValue();
             if (sequence <= 0 || !sequences.add(sequence)) return false;
         }
         return true;
