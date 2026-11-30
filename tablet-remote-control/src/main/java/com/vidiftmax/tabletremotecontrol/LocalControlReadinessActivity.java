@@ -11,8 +11,10 @@ import android.widget.TextView;
 /**
  * Honest launcher screen for the Cloudflare-independent control milestone.
  *
- * The local companion transport and a supported ChatGPT connector do not
- * exist yet. This screen intentionally exposes no remote-control start action.
+ * A read-only GitHub inbox adapter and protocol validation exist in source,
+ * but credential provisioning, owner-selected activation, screen return and
+ * a complete supported ChatGPT connector workflow are not wired or tested.
+ * This screen intentionally exposes no remote-control start action.
  */
 public final class LocalControlReadinessActivity extends Activity {
     @Override
@@ -46,14 +48,17 @@ public final class LocalControlReadinessActivity extends Activity {
 
         TextView explanation = new TextView(this);
         explanation.setText(
-                "Este aplicativo ainda não está conectado ao ChatGPT. "
-                + "O canal local autenticado, o envio seguro da tela e um conector "
-                + "ChatGPT compatível ainda precisam ser implementados e testados.\n\n"
+                "Este aplicativo ainda não está conectado operacionalmente ao ChatGPT. "
+                + "O projeto já contém um adaptador de leitura do inbox privado do GitHub "
+                + "e validação de comandos, mas a configuração segura da credencial, "
+                + "a ativação escolhida pelo proprietário e a integração completa ainda "
+                + "não foram ligadas nem testadas.\n\n"
+                + "O retorno seguro da tela do tablet ao ChatGPT também não está pronto. "
                 + "Nenhuma sessão remota está ativa. Não informe senhas, tokens ou "
-                + "credenciais nesta tela. A Cloudflare é apenas um possível site "
-                + "de destino, nunca o transporte de controle.\n\n"
-                + "A versão de desenvolvimento não oferece um botão para iniciar "
-                + "controle remoto enquanto essas condições não forem comprovadas."
+                + "credenciais nesta tela.\n\n"
+                + "A Cloudflare é apenas um possível site de destino, nunca o transporte "
+                + "de controle. Esta versão não oferece um botão para iniciar controle "
+                + "remoto enquanto essas condições não forem comprovadas."
         );
         explanation.setTextColor(Color.rgb(205, 211, 222));
         explanation.setTextSize(15);
