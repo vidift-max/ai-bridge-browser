@@ -38,6 +38,31 @@ public final class GitHubCommandInboxConfigTest {
                         "github-token-value-123456789\n"));
     }
 
+    @Test public void rejectsEmptyAndRepeatedPathSegments() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "inbox//AI-01.json", TEST_TOKEN));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "/inbox/AI-01.json", TEST_TOKEN));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "inbox/AI-01.json/", TEST_TOKEN));
+    }
+
+    @Test public void rejectsUnsafeBranchRefCharacters() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "../main", "command.json", TEST_TOKEN));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main?x=1", "command.json", TEST_TOKEN));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main//other", "command.json", TEST_TOKEN));
+    }
+
+    @Test public void rejectsQueryAndFragmentCharactersInPath() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "inbox/file.json?ref=other", TEST_TOKEN));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "inbox/file.json#fragment", TEST_TOKEN));
+    }
+
     @Test public void rejectsTooShortCredential() {
         assertThrows(IllegalArgumentException.class, () ->
                 new GitHubCommandInboxConfig("owner", "repo", "main", "command.json", "short-token"));
