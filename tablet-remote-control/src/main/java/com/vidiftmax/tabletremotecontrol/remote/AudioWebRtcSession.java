@@ -45,6 +45,7 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private static final String STUN_URI = "stun:stun.l.google.com:19302";
     private static final long POLL_INTERVAL_MS = 900L;
     private static final long HEARTBEAT_TIMEOUT_MS = 15000L;
+    private static final long ICE_DISCONNECT_GRACE_MS = 15000L;
     private static final int MAX_PENDING_ICE = 128;
     private static volatile boolean factoryInitialized;
 
@@ -71,6 +72,12 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private boolean answerCreated;
     private boolean offerCreated;
     private volatile long lastSuccessfulPollElapsedMillis;
+    private volatile boolean iceDisconnected;
+    private final Runnable iceDisconnectTimeout = () -> {
+        if (iceDisconnected && !closed.get()) {
+            closeWithError("Conexão direta de áudio não foi restabelecida; chamada encerrada.");
+        }
+    };
 
     public AudioWebRtcSession(Context context, String relayUrl, RelayCredentials credentials,
                               String pairingId, boolean offerer, Listener listener) {
@@ -131,10 +138,18 @@ public final class AudioWebRtcSession implements AutoCloseable {
         peer = factory.createPeerConnection(config, new PeerConnection.Observer() {
             @Override public void onIceConnectionChange(PeerConnection.IceConnectionState state) {
                 if (state == PeerConnection.IceConnectionState.CONNECTED
-                        || state == PeerConnection.IceConnectionState.COMPLETED) emit("AUDIO_CONNECTED");
-                else if (state == PeerConnection.IceConnectionState.FAILED) {
+                        || state == PeerConnection.IceConnectionState.COMPLETED) {
+                    iceDisconnected = false;
+                    mainHandler.removeCallbacks(iceDisconnectTimeout);
+                    emit("AUDIO_CONNECTED");
+                } else if (state == PeerConnection.IceConnectionState.FAILED) {
+                    mainHandler.removeCallbacks(iceDisconnectTimeout);
                     closeWithError("Conexão direta de áudio falhou. Nenhum TURN pago será ativado.");
                 } else if (state == PeerConnection.IceConnectionState.DISCONNECTED) {
+                    if (!iceDisconnected) {
+                        iceDisconnected = true;
+                        mainHandler.postDelayed(iceDisconnectTimeout, ICE_DISCONNECT_GRACE_MS);
+                    }
                     emit("AUDIO_RECONNECTING");
                 }
             }
@@ -344,6 +359,8 @@ public final class AudioWebRtcSession implements AutoCloseable {
 
     private synchronized void releaseResources() {
         poller.shutdownNow();
+        iceDisconnected = false;
+        mainHandler.removeCallbacks(iceDisconnectTimeout);
         if (localAudioTrack != null) { localAudioTrack.setEnabled(false); localAudioTrack.dispose(); localAudioTrack = null; }
         if (peer != null) { peer.close(); peer.dispose(); peer = null; }
         if (audioSource != null) { audioSource.dispose(); audioSource = null; }
