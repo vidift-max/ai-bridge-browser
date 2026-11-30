@@ -316,6 +316,13 @@ public final class RemoteControlActivity extends Activity {
             Toast.makeText(this, "Já existe uma chamada de áudio nesta tela.", Toast.LENGTH_SHORT).show();
             return;
         }
+        // Do not even request Android microphone permission until the exact pairing
+        // is locally approved and its lease is still active.
+        String id = getRelayPreferences().getString(PAIRING_ID, null);
+        if (id == null || !manager.isActiveForSession(id, System.currentTimeMillis())) {
+            Toast.makeText(this, "Aprove primeiro a sessão exata de pareamento.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
             return;
