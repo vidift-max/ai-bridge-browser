@@ -32,6 +32,7 @@ public final class RemoteAudioSignalingClient {
     public interface Callback {
         void onResult(JSONObject response);
         void onError(String safeMessage);
+        default void onSessionEnded() { }
     }
 
     private final String baseUrl;
@@ -87,17 +88,60 @@ public final class RemoteAudioSignalingClient {
                 body.put("payload", safePayload);
                 body.put("sequence", sequence);
                 JSONObject response = request("POST", endpoint(), body);
-                if (response.optInt("_httpStatus", 0) != 202) {
-                    postError(callback, "O relay não aceitou o sinal de áudio.");
+                int status = response.optInt("_httpStatus", 0);
+                if (status == 409) {
+                    reconcileSequenceConflict(callback, body, sequence);
                     return;
                 }
-                // Advance only after HTTP 202; transient failures can safely retry the same sequence.
+                if (status != 202) {
+                    if (RemoteAudioSignalPolicy.isTerminalSessionStatus(status)) postSessionEnded(callback);
+                    else postError(callback, "O relay não aceitou o sinal de áudio.");
+                    return;
+                }
                 preferences.edit().putLong(sendSequenceKey, sequence).apply();
                 postResult(callback, response);
             } catch (Exception failure) {
                 postError(callback, "Sinalização indisponível. Nenhum áudio foi transmitido.");
             }
         });
+    }
+
+    private void reconcileSequenceConflict(Callback callback, JSONObject body, long attemptedSequence) {
+        try {
+            long after = preferences.getLong(receiveCursorKey, 0L);
+            JSONObject state = request("GET", endpoint() + "?after=" + after, null);
+            int pollStatus = state.optInt("_httpStatus", 0);
+            if (RemoteAudioSignalPolicy.isTerminalSessionStatus(pollStatus)) {
+                postSessionEnded(callback);
+                return;
+            }
+            if (pollStatus != 200 || state.optBoolean("_invalidJson", false)) {
+                postError(callback, "Não foi possível reconciliar a sequência do relay.");
+                return;
+            }
+            long expected = state.optLong("nextSenderSequence", 0L);
+            int resolution = RemoteAudioSignalPolicy.resolveSequenceConflict(attemptedSequence, expected);
+            if (resolution == 1) {
+                body.put("sequence", expected);
+                JSONObject retry = request("POST", endpoint(), body);
+                int retryStatus = retry.optInt("_httpStatus", 0);
+                if (retryStatus == 202) {
+                    preferences.edit().putLong(sendSequenceKey, expected).apply();
+                    postResult(callback, retry);
+                } else if (RemoteAudioSignalPolicy.isTerminalSessionStatus(retryStatus)) {
+                    postSessionEnded(callback);
+                } else {
+                    postError(callback, "O relay não aceitou o sinal após reconciliar a sequência.");
+                }
+                return;
+            }
+            if (expected > attemptedSequence + 1L) {
+                preferences.edit().putLong(sendSequenceKey, expected - 1L).apply();
+            }
+            postError(callback, "Conflito de sequência reconciliado; o sinal atual não foi reenviado.");
+        } catch (Exception failure) {
+            postError(callback, "Não foi possível reconciliar a sequência do relay.");
+        }
     }
 
     /** Polls only the other participant's signaling metadata. */
@@ -111,8 +155,14 @@ public final class RemoteAudioSignalingClient {
             long after = preferences.getLong(receiveCursorKey, 0L);
             try {
                 JSONObject response = request("GET", endpoint() + "?after=" + after, null);
-                if (response.optInt("_httpStatus", 0) != 200) {
-                    postError(callback, "Não foi possível consultar a sinalização do áudio.");
+                int status = response.optInt("_httpStatus", 0);
+                if (status != 200) {
+                    if (RemoteAudioSignalPolicy.isTerminalSessionStatus(status)) postSessionEnded(callback);
+                    else postError(callback, "Não foi possível consultar a sinalização do áudio.");
+                    return;
+                }
+                if (response.optBoolean("_invalidJson", false)) {
+                    postError(callback, "O relay retornou uma resposta de sinalização inválida.");
                     return;
                 }
                 JSONArray signals = response.optJSONArray("signals");
@@ -170,7 +220,13 @@ public final class RemoteAudioSignalingClient {
             int status = connection.getResponseCode();
             InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
             String text = stream == null ? "{}" : readBounded(stream);
-            JSONObject response = new JSONObject(text);
+            JSONObject response;
+            try {
+                response = new JSONObject(text);
+            } catch (JSONException malformed) {
+                response = new JSONObject();
+                response.put("_invalidJson", true);
+            }
             response.put("_httpStatus", status);
             return response;
         } finally {
@@ -196,5 +252,9 @@ public final class RemoteAudioSignalingClient {
 
     private static void postError(Callback callback, String message) {
         MAIN.post(() -> callback.onError(message));
+    }
+
+    private static void postSessionEnded(Callback callback) {
+        MAIN.post(callback::onSessionEnded);
     }
 }
