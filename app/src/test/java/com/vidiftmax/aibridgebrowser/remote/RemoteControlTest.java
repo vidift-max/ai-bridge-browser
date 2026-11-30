@@ -28,17 +28,35 @@ public class RemoteControlTest {
         assertEquals("https://relay.example",
                 RemoteControlRelayConfig.normalizeHttpsBaseUrl("https://relay.example/"));
         try {
-            RemoteControlRelayClient.normalizeHttpsBaseUrl("http://relay.example");
+            RemoteControlRelayConfig.normalizeHttpsBaseUrl("http://relay.example");
             fail("cleartext HTTP must be rejected");
         } catch (IllegalArgumentException expected) { }
         try {
-            RemoteControlRelayClient.normalizeHttpsBaseUrl("https://user:pass@relay.example");
+            RemoteControlRelayConfig.normalizeHttpsBaseUrl("https://user:pass@relay.example");
             fail("embedded credentials must be rejected");
         } catch (IllegalArgumentException expected) { }
         try {
-            RemoteControlRelayClient.normalizeHttpsBaseUrl("https://relay.example?token=secret");
+            RemoteControlRelayConfig.normalizeHttpsBaseUrl("https://relay.example?token=secret");
             fail("query parameters must be rejected");
         } catch (IllegalArgumentException expected) { }
+    }
+
+    @Test public void audioSessionGuardRequiresExactActivePairing() {
+        RemoteSessionManager manager = activeManager();
+        assertTrue(manager.isActiveForSession(SESSION, System.currentTimeMillis()));
+        assertFalse(manager.isActiveForSession("session_foreign", System.currentTimeMillis()));
+        manager.stop();
+        assertFalse(manager.isActiveForSession(SESSION, System.currentTimeMillis()));
+    }
+
+    @Test public void audioSessionGuardExpiresAndClearsSession() {
+        RemoteSessionManager manager = new RemoteSessionManager();
+        manager.beginPairing();
+        long expiry = System.currentTimeMillis() + 60_000;
+        manager.requestLocalApproval(SESSION, expiry);
+        manager.approveLocally();
+        assertFalse(manager.isActiveForSession(SESSION, expiry + 1));
+        assertEquals(RemoteSessionState.EXPIRED, manager.state());
     }
 
     @Test public void approvalRequired() {

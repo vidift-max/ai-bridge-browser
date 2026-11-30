@@ -31,6 +31,7 @@ public final class RemoteControlRelayClient {
         void onError(String safeMessage);
     }
 
+
     private final String baseUrl;
     private final String bearerToken;
 
