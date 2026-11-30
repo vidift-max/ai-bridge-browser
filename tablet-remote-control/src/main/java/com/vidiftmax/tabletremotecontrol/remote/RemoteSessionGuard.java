@@ -6,6 +6,8 @@ package com.vidiftmax.tabletremotecontrol.remote;
  * Accessibility availability before dispatching any gesture.
  */
 public final class RemoteSessionGuard {
+    private static final long MAX_LEASE_SECONDS = 600;
+
     public enum State { IDLE, WAITING_APPROVAL, ACTIVE, STOPPED, REVOKED, EXPIRED }
 
     private State state = State.IDLE;
@@ -23,6 +25,7 @@ public final class RemoteSessionGuard {
 
     public synchronized boolean approve(String id, long expiresAt, long now) {
         if (state != State.WAITING_APPROVAL || !samePairing(id) || expiresAt <= now) return false;
+        if (expiresAt - now > MAX_LEASE_SECONDS) return false;
         state = State.ACTIVE;
         expiresAtEpochSeconds = expiresAt;
         return true;
