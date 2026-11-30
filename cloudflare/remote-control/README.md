@@ -37,6 +37,7 @@ The other remote-control endpoints are:
 | GET | `/v1/remote/pairings/{id}` | Participant reads session state |
 | POST | `/v1/remote/pairings/{id}/commands` | Operator queues an allow-listed command |
 | GET | `/v1/remote/pairings/{id}/commands?after=N` | Tablet polls commands |
+| POST/GET | `/v1/remote/pairings/{id}/screen/signals` | Exchange bounded video-only SDP/ICE signaling metadata |
 | POST | `/v1/remote/pairings/{id}/stop` | Either participant stops |
 | POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |
 
