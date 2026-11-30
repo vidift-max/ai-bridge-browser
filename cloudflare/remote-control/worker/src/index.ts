@@ -64,7 +64,7 @@ async function getPairing(env: Env, id: string): Promise<Pairing | null> {
   ).bind(id).first<Pairing>();
 }
 function pairingId(value: string): boolean { return /^[0-9a-f-]{36}$/i.test(value); }
-function payloadValid(type: string, payload: unknown): boolean {
+export function payloadValid(type: string, payload: unknown): boolean {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
   const p = payload as Record<string, unknown>;
   const keys = Object.keys(p).sort().join(",");
@@ -153,7 +153,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (pairing.status !== "ACTIVE" || pairing.expires_at <= now) return fail(410, "session_not_active");
     const input = await body(request);
     const allowed = ["TAP", "SWIPE", "BACK", "HOME", "RECENTS", "STOP"];
-    if (!input || typeof input.commandId !== "string" || !/^[0-9a-f-]{36}$/i.test(input.commandId) ||
+    if (!input || Object.keys(input).sort().join(",") !== "commandId,payload,sequence,type" ||
+        typeof input.commandId !== "string" || !/^[0-9a-f-]{36}$/i.test(input.commandId) ||
         !Number.isSafeInteger(input.sequence) || (input.sequence as number) !== pairing.last_sequence + 1 ||
         typeof input.type !== "string" || !allowed.includes(input.type) || !payloadValid(input.type, input.payload)) return fail(400, "invalid_command");
     if (!await rateLimit(env, principal.aiId, "command", now, 60)) return fail(429, "rate_limited");
