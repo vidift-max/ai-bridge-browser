@@ -81,10 +81,6 @@ public final class RemoteCommandPoller {
     private final Runnable pollTask = new Runnable() {
         @Override public void run() {
             if (!running) return;
-            if (!LocalRemoteControlSwitch.isEnabled()) {
-                fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
-                return;
-            }
             if (SystemClock.elapsedRealtime() >= leaseDeadlineElapsedMillis) {
                 fail("Prazo da sessão expirou. Execução remota encerrada.");
                 return;
@@ -96,10 +92,6 @@ public final class RemoteCommandPoller {
             relay.getCommands(pairingId, guard.lastSequence(), new RemoteControlRelayClient.Callback() {
                 @Override public void onResult(JSONObject response) {
                     if (!running) return;
-                    if (!LocalRemoteControlSwitch.isEnabled()) {
-                        fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
-                        return;
-                    }
                     String state = response.optString("state", "UNKNOWN");
                     if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
                         fail("Relay informou estado " + state + ". Sessão local encerrada.");
@@ -155,6 +147,23 @@ public final class RemoteCommandPoller {
         }
 
         RemoteAccessibilityService service = RemoteAccessibilityService.getConnectedInstance();
+        if ("ENABLE_CONTROL".equals(type) || "DISABLE_CONTROL".equals(type)) {
+            if (service == null) {
+                fail("Serviço de acessibilidade indisponível. Alteração remota bloqueada.");
+                return false;
+            }
+            boolean enabled = "ENABLE_CONTROL".equals(type);
+            service.setRemoteControlEnabled(enabled);
+            listener.onStatus(enabled
+                    ? "Controle remoto ativado pelo operador autorizado. A captura de tela ainda exige consentimento local."
+                    : "Controle remoto desativado pelo operador autorizado. Gestos e captura interrompidos.");
+            return true;
+        }
+
+        if (!LocalRemoteControlSwitch.isEnabled()) {
+            listener.onStatus("Controle remoto desativado. Comando " + type + " ignorado.");
+            return true;
+        }
         if (service == null) {
             fail("Serviço de acessibilidade desconectado. Sessão encerrada.");
             return false;

@@ -21,7 +21,7 @@ describe("remote command payload policy", () => {
   });
 
   it("requires empty payload for navigation and STOP commands", () => {
-    for (const type of ["BACK", "HOME", "RECENTS", "STOP"]) {
+    for (const type of ["BACK", "HOME", "RECENTS", "STOP", "ENABLE_CONTROL", "DISABLE_CONTROL"]) {
       expect(payloadValid(type, {})).toBe(true);
       expect(payloadValid(type, { x: 0.5 })).toBe(false);
     }

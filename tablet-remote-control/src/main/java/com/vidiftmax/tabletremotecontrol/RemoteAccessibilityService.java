@@ -30,8 +30,17 @@ public final class RemoteAccessibilityService extends AccessibilityService {
         connectedInstance = null;
     }
 
+    public void setRemoteControlEnabled(boolean enabled) {
+        LocalRemoteControlSwitch.setEnabled(enabled);
+        if (!enabled) {
+            stopService(new android.content.Intent(this, ScreenCaptureService.class));
+            stopService(new android.content.Intent(this, ScreenVideoService.class));
+        }
+    }
+
     public boolean dispatchApprovedTap(float normalizedX, float normalizedY) {
-        if (!RemoteGesturePolicy.validNormalizedPoint(normalizedX, normalizedY)) return false;
+        if (!LocalRemoteControlSwitch.isEnabled()
+                || !RemoteGesturePolicy.validNormalizedPoint(normalizedX, normalizedY)) return false;
         float x = RemoteGesturePolicy.clampNormalized(normalizedX) * getResources().getDisplayMetrics().widthPixels;
         float y = RemoteGesturePolicy.clampNormalized(normalizedY) * getResources().getDisplayMetrics().heightPixels;
         Path path = new Path();
@@ -43,7 +52,8 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     }
 
     public boolean dispatchApprovedSwipe(float x1, float y1, float x2, float y2, int durationMs) {
-        if (!RemoteGesturePolicy.validNormalizedPoint(x1, y1)
+        if (!LocalRemoteControlSwitch.isEnabled()
+                || !RemoteGesturePolicy.validNormalizedPoint(x1, y1)
                 || !RemoteGesturePolicy.validNormalizedPoint(x2, y2)
                 || durationMs < 50 || durationMs > 10000) return false;
         float width = getResources().getDisplayMetrics().widthPixels;
@@ -60,8 +70,9 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     }
 
     public boolean performApprovedGlobalAction(int action) {
-        if (action != GLOBAL_ACTION_BACK && action != GLOBAL_ACTION_HOME
-                && action != GLOBAL_ACTION_RECENTS) return false;
+        if (!LocalRemoteControlSwitch.isEnabled()
+                || (action != GLOBAL_ACTION_BACK && action != GLOBAL_ACTION_HOME
+                && action != GLOBAL_ACTION_RECENTS)) return false;
         return performGlobalAction(action);
     }
 

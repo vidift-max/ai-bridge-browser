@@ -141,9 +141,11 @@ public final class OperatorActivity extends Activity {
         addSmallButton(row, "RECENTS", v -> sendCommand("RECENTS", new JSONObject()));
         root.addView(row, matchWrap());
 
+        addButton(root, "ATIVAR CONTROLE REMOTO", v -> sendCommand("ENABLE_CONTROL", new JSONObject()), 10);
+        addButton(root, "DESATIVAR CONTROLE REMOTO", v -> sendCommand("DISABLE_CONTROL", new JSONObject()), 8);
         addButton(root, "STOP — encerrar sessão remota", v -> stopSession(), 14);
         TextView note = new TextView(this);
-        note.setText("O vídeo usa conexão WebRTC direta com STUN gratuito. Redes com NAT restritivo podem impedir a conexão; nenhum TURN pago será ativado. Toque na imagem para TAP ou arraste para SWIPE.");
+        note.setText("O vídeo usa conexão WebRTC direta com STUN gratuito. Redes com NAT restritivo podem impedir a conexão; nenhum TURN pago será ativado. ATIVAR/DESATIVAR controla gestos remotos; DESATIVAR também interrompe a captura no tablet. Reativar gestos não reinicia a captura: o proprietário precisa conceder novamente a permissão de tela do Android. Toque na imagem para TAP ou arraste para SWIPE.");
         note.setTextColor(Color.rgb(160, 170, 185));
         note.setTextSize(12);
         note.setGravity(Gravity.CENTER);

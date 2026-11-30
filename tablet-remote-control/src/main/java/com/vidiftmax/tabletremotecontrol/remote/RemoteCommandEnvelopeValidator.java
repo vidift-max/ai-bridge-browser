@@ -23,7 +23,8 @@ public final class RemoteCommandEnvelopeValidator {
                     && ((Number) duration).intValue() <= 10000;
         }
         return ("BACK".equals(type) || "HOME".equals(type)
-                || "RECENTS".equals(type) || "STOP".equals(type))
+                || "RECENTS".equals(type) || "STOP".equals(type)
+                || "ENABLE_CONTROL".equals(type) || "DISABLE_CONTROL".equals(type))
                 && payload.length() == 0;
     }
 

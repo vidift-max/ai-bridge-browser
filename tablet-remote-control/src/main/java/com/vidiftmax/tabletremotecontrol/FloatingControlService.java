@@ -7,6 +7,8 @@ import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.WindowManager;
@@ -19,6 +21,13 @@ public final class FloatingControlService extends Service {
     private WindowManager.LayoutParams params;
     private float downX, downY;
     private int startX, startY;
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private final Runnable stateRefresh = new Runnable() {
+        @Override public void run() {
+            if (button != null) refresh();
+            uiHandler.postDelayed(this, 400);
+        }
+    };
 
     @Override public void onCreate() {
         super.onCreate();
@@ -60,16 +69,18 @@ public final class FloatingControlService extends Service {
             }
         });
         refresh();
-        try { windowManager.addView(button, params); }
-        catch (Exception denied) { stopSelf(); }
+        try {
+            windowManager.addView(button, params);
+            uiHandler.postDelayed(stateRefresh, 400);
+        } catch (Exception denied) { stopSelf(); }
     }
 
     private void toggle() {
         boolean enable = !LocalRemoteControlSwitch.isEnabled();
         LocalRemoteControlSwitch.setEnabled(enable);
         if (!enable) {
-            // Immediately remove screen capture; the command poller observes the switch
-            // and sends relay STOP on its next main-loop turn.
+            // Immediately remove screen capture. The authenticated command channel
+            // remains alive so the remote operator can later re-enable gestures.
             stopService(new Intent(this, ScreenCaptureService.class));
             stopService(new Intent(this, ScreenVideoService.class));
         }
@@ -89,6 +100,7 @@ public final class FloatingControlService extends Service {
     }
 
     @Override public void onDestroy() {
+        uiHandler.removeCallbacks(stateRefresh);
         LocalRemoteControlSwitch.setEnabled(false);
         if (button != null && windowManager != null) {
             try { windowManager.removeView(button); } catch (Exception ignored) { }

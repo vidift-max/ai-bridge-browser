@@ -28,6 +28,9 @@ public class RemoteCommandEnvelopeValidatorTest {
 
     @Test public void systemCommandsRequireEmptyPayload() throws Exception {
         assertTrue(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject()));
+        assertTrue(RemoteCommandEnvelopeValidator.valid("ENABLE_CONTROL", new JSONObject()));
+        assertTrue(RemoteCommandEnvelopeValidator.valid("DISABLE_CONTROL", new JSONObject()));
+        assertFalse(RemoteCommandEnvelopeValidator.valid("ENABLE_CONTROL", new JSONObject("{\"x\":0}")));
         assertFalse(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject("{\"x\":0}")));
         assertFalse(RemoteCommandEnvelopeValidator.valid("UNKNOWN", new JSONObject()));
     }

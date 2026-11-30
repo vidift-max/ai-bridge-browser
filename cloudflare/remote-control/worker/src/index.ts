@@ -76,7 +76,7 @@ export function payloadValid(type: string, payload: unknown): boolean {
   if (type === "SWIPE") return keys === "duration_ms,x1,x2,y1,y2" &&
     coord(p.x1) && coord(p.y1) && coord(p.x2) && coord(p.y2) &&
     Number.isInteger(p.duration_ms) && (p.duration_ms as number) >= 50 && (p.duration_ms as number) <= 10000;
-  return ["BACK", "HOME", "RECENTS", "STOP"].includes(type) && keys === "";
+  return ["BACK", "HOME", "RECENTS", "STOP", "ENABLE_CONTROL", "DISABLE_CONTROL"].includes(type) && keys === "";
 }
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
