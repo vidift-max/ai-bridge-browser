@@ -15,6 +15,13 @@ public class RemoteSessionGuardTest {
         assertTrue(guard.accept(ID, 1, 120, 100));
     }
 
+    @Test public void rejectsLeaseLongerThanTenMinutes() {
+        RemoteSessionGuard guard = new RemoteSessionGuard();
+        guard.beginPairing(ID);
+        assertFalse(guard.approve(ID, 701, 100));
+        assertTrue(guard.approve(ID, 700, 100));
+    }
+
     @Test public void activeLeaseRequiresExactPairingAndExpires() {
         RemoteSessionGuard guard = active();
         assertTrue(guard.isActiveFor(ID, 150));
