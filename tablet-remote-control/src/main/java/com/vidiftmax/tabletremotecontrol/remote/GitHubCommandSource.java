@@ -11,10 +11,15 @@ import org.json.JSONObject;
  */
 public final class GitHubCommandSource implements RemoteCommandSource {
     private final GitHubCommandInboxClient inbox;
+    private final String expectedDeviceId;
 
-    public GitHubCommandSource(GitHubCommandInboxClient inbox) {
-        if (inbox == null) throw new IllegalArgumentException("inbox required");
+    public GitHubCommandSource(GitHubCommandInboxClient inbox, String expectedDeviceId) {
+        if (inbox == null || expectedDeviceId == null
+                || !expectedDeviceId.matches("[A-Za-z0-9_-]{8,64}")) {
+            throw new IllegalArgumentException("inbox and device identity required");
+        }
         this.inbox = inbox;
+        this.expectedDeviceId = expectedDeviceId;
     }
 
     @Override
@@ -28,7 +33,7 @@ public final class GitHubCommandSource implements RemoteCommandSource {
             @Override public void onResult(JSONObject response) {
                 try {
                     callback.onResult(GitHubCommandSourcePolicy.normalize(
-                            response, pairingId, afterSequence));
+                            response, pairingId, expectedDeviceId, afterSequence));
                 } catch (IllegalArgumentException invalid) {
                     callback.onError("GitHub inbox document is invalid for this session.");
                 }
