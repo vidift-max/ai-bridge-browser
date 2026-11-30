@@ -65,6 +65,11 @@ public final class RemoteAudioSignalPolicy {
         return hasAudio && mediaSections == 1;
     }
 
+    /** A microphone permission prompt is eligible only for a named, active, locally approved pairing. */
+    public static boolean isMicrophonePermissionEligible(String pairingId, boolean sessionActive) {
+        return pairingId != null && !pairingId.trim().isEmpty() && sessionActive;
+    }
+
     /** Terminal HTTP responses mean the authenticated pairing cannot carry media anymore. */
     public static boolean isTerminalSessionStatus(int status) {
         return status == 401 || status == 403 || status == 404 || status == 410;
