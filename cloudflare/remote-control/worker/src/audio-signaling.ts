@@ -38,7 +38,7 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
     const allowed = ["candidate,sdpMLineIndex,sdpMid", "candidate,sdpMLineIndex,sdpMid,usernameFragment"];
     return allowed.includes(keys) &&
       typeof p.candidate === "string" && p.candidate.length > 0 && p.candidate.length <= MAX_CANDIDATE_LENGTH &&
-      p.candidate.startsWith("candidate:") && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(p.candidate) &&
+      p.candidate.startsWith("candidate:") && !/[\u0000-\u001f\u007f]/.test(p.candidate) &&
       (p.sdpMid === null || p.sdpMid === "audio" || p.sdpMid === "0") &&
       Number.isInteger(p.sdpMLineIndex) && p.sdpMLineIndex === 0 &&
       (p.usernameFragment === undefined || typeof p.usernameFragment === "string" && p.usernameFragment.length <= 256);
