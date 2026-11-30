@@ -35,7 +35,7 @@ public final class GitHubCommandDocumentValidatorTest {
                 .put("state", "ACTIVE").put("pairingId", PAIRING).put("deviceId", DEVICE).put("commands", maximum)));
         maximum.put(new JSONObject().put("sequence", 257));
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
-                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", maximum)));
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("deviceId", DEVICE).put("commands", maximum)));
     }
 
     @Test public void rejectsStoppedDocumentContainingCommands() throws Exception {
@@ -64,7 +64,7 @@ public final class GitHubCommandDocumentValidatorTest {
                 .put(new JSONObject().put("sequence", 2))
                 .put(new JSONObject().put("sequence", 1));
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
-                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", commands)));
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("deviceId", DEVICE).put("commands", commands)));
     }
 
     @Test public void rejectsExtraTopLevelField() throws Exception {
