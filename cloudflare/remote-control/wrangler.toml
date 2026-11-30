@@ -7,3 +7,4 @@ workers_dev = true
 binding = "DB"
 database_name = "ai-phone-messenger-db"
 database_id = "REPLACE_WITH_THE_D1_DATABASE_ID"
+migrations_dir = "migrations"
