@@ -6,23 +6,40 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 public final class GitHubCommandInboxConfigTest {
+    private static final String TEST_TOKEN = "github-token-value-1234567890";
+
     @Test public void acceptsPrivateInboxShape() {
         GitHubCommandInboxConfig config = new GitHubCommandInboxConfig(
-                "owner", "control-repo", "main", "inbox/AI-01.json",
-                "github-token-value");
+                "owner", "control-repo", "main", "inbox/AI-01.json", TEST_TOKEN);
         assertEquals("control-repo", config.repository);
         assertEquals("inbox/AI-01.json", config.path);
     }
 
     @Test public void rejectsTraversalAndArbitraryHostInputs() {
         assertThrows(IllegalArgumentException.class, () ->
-                new GitHubCommandInboxConfig("owner", "repo", "main", "../command.json", "token"));
+                new GitHubCommandInboxConfig("owner", "repo", "main", "../command.json", TEST_TOKEN));
         assertThrows(IllegalArgumentException.class, () ->
-                new GitHubCommandInboxConfig("owner/x", "repo", "main", "command.json", "token"));
+                new GitHubCommandInboxConfig("owner/x", "repo", "main", "command.json", TEST_TOKEN));
     }
 
     @Test public void rejectsMissingCredential() {
         assertThrows(IllegalArgumentException.class, () ->
                 new GitHubCommandInboxConfig("owner", "repo", "main", "command.json", " "));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "command.json", null));
+    }
+
+    @Test public void rejectsWhitespaceAndControlCharactersInCredential() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "command.json",
+                        "github-token-value-123456789\t"));
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "command.json",
+                        "github-token-value-123456789\n"));
+    }
+
+    @Test public void rejectsTooShortCredential() {
+        assertThrows(IllegalArgumentException.class, () ->
+                new GitHubCommandInboxConfig("owner", "repo", "main", "command.json", "short-token"));
     }
 }
