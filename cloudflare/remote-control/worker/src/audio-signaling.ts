@@ -36,6 +36,15 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
   return type === "AUDIO_HANGUP" && keys === "";
 }
 
+async function allowSignalRate(env: AudioSignalEnv, aiId: string, now: number): Promise<boolean> {
+  const windowStart = Math.floor(now / 60);
+  const row = await env.DB.prepare(
+    "INSERT INTO remote_rate_limits(ai_id,action,window_start,attempts) VALUES(?,?,?,1) " +
+    "ON CONFLICT(ai_id,action,window_start) DO UPDATE SET attempts=attempts+1 RETURNING attempts",
+  ).bind(aiId, "audio_signal", windowStart).first<{ attempts: number }>();
+  return !!row && row.attempts <= 120;
+}
+
 async function readJson(request: Request): Promise<Record<string, unknown> | null> {
   if ((request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() !== "application/json") return null;
   try {
