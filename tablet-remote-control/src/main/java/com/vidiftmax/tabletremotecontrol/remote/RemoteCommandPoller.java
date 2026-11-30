@@ -105,14 +105,18 @@ public final class RemoteCommandPoller {
                         fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
                         return;
                     }
+                    if (response == null) {
+                        fail("Fonte de comandos retornou resposta vazia. Sessão encerrada.");
+                        return;
+                    }
                     String state = response.optString("state", "UNKNOWN");
                     if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
-                        fail("Relay informou estado " + state + ". Sessão local encerrada.");
+                        fail("Fonte de comandos informou estado inválido. Sessão local encerrada.");
                         return;
                     }
                     JSONArray commands = response.optJSONArray("commands");
                     if (commands == null) {
-                        fail("Resposta do relay inválida. Sessão encerrada.");
+                        fail("Resposta da fonte de comandos inválida. Sessão encerrada.");
                         return;
                     }
                     for (int i = 0; i < commands.length(); i++) {
@@ -121,14 +125,14 @@ public final class RemoteCommandPoller {
                         if (!running) return;
                     }
                     if ("STOPPED".equals(state)) {
-                        stopLocal("STOP recebido do relay.");
+                        stopLocal("Fonte de comandos sinalizou STOPPED.");
                         return;
                     }
                     if (running) handler.postDelayed(pollTask, POLL_INTERVAL_MS);
                 }
 
                 @Override public void onError(String safeMessage) {
-                    if (running) fail("Falha de comunicação com o relay. " + safeMessage
+                    if (running) fail("Falha na fonte de comandos. " + safeMessage
                             + " Sessão encerrada por segurança.");
                 }
             });
