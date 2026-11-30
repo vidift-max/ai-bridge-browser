@@ -70,3 +70,19 @@ The project may claim "GPT-6 can control the tablet" only when all are true:
 
 ## Current decision
 NO-GO for exposing a network control server or installing this debug APK for GPT-6 operation. Continue with non-networking refactor/specification work until the connector reachability gate is solved.
+
+
+## Implementation checkpoint — rounds 31–40 (2026-11-30)
+
+The launcher entry point has now been redirected to a new `LocalControlReadinessActivity`:
+- The new launcher explicitly states that ChatGPT is not connected and that local transport, safe screen delivery, and a compatible connector are not implemented.
+- It exposes no remote-control start action and asks the owner not to enter credentials.
+- `MainActivity` is no longer the exported launcher activity; it is declared non-exported in the manifest.
+- The legacy `MainActivity`, relay client, pairing flow, and relay-backed `ScreenVideoService` remain in source. This is an isolation step, not complete removal of legacy runtime code.
+- The manifest still declares the network permission and old services because legacy source remains; this PR must not claim that all relay/network code has been removed.
+
+Commit containing the launcher change: `213fc66b46e0aa3a4910fcd8d5d85be08ee60c6c`.
+
+Android Build run `46385619863` was observed in progress after checkout/JDK setup; Gradle setup was still running and unit tests had not started at that observation. Do not call the new code build-passing until the run completes successfully.
+
+Decision remains NO-GO for install-for-operation, network exposure, or GPT-6 control. No device installation, permissions, Cloudflare operation, paid service, or merge was performed.
