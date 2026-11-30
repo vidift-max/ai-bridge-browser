@@ -34,8 +34,9 @@ public final class GitHubCommandInboxSourceFactory {
         return new GitHubCommandSource(new GitHubCommandInboxClient(config));
     }
     /**
-     * Creates the GitHub source only for an already owner-approved, active
-     * pairing. Merely saving settings or credentials cannot pass this gate.
+     * Prepares the GitHub source only for the exact pairing awaiting local
+     * owner approval. This does not activate the lease or permit a read;
+     * the returned wrapper rejects reads until the poller activates the lease.
      */
     static OwnerApprovedRemoteCommandSource createForPendingOwnerApproval(
             Context context, String pairingId, RemoteSessionGuard guard) throws Exception {
