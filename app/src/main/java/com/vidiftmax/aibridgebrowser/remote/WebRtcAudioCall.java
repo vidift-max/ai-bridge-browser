@@ -41,6 +41,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
 
     private static final String STUN_URI = "stun:stun.l.google.com:19302";
     private static final long POLL_INTERVAL_MS = 900L;
+    private static final long SIGNALING_HEARTBEAT_TIMEOUT_MS = 15_000L;
     private static final int MAX_PENDING_ICE_CANDIDATES = 128;
     private static volatile boolean factoryInitialized;
 
@@ -59,6 +60,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
     private final List<IceCandidate> pendingCandidates = new ArrayList<>();
     private final AtomicBoolean pollInFlight = new AtomicBoolean(false);
     private volatile boolean closed;
+    private volatile long lastSuccessfulSignalPollAtMillis;
     private boolean remoteDescriptionReady;
     private boolean offerStarted;
 
@@ -175,15 +177,23 @@ public final class WebRtcAudioCall implements AutoCloseable {
     }
 
     private void startPolling() {
+        lastSuccessfulSignalPollAtMillis = System.currentTimeMillis();
         poller.scheduleWithFixedDelay(() -> {
             if (!isUsable()) {
                 close();
+                return;
+            }
+            if (RemoteAudioSignalPolicy.isSignalHeartbeatExpired(
+                    lastSuccessfulSignalPollAtMillis, System.currentTimeMillis(),
+                    SIGNALING_HEARTBEAT_TIMEOUT_MS)) {
+                fail("Relay sem resposta por tempo excessivo. Áudio encerrado por segurança.");
                 return;
             }
             if (!pollInFlight.compareAndSet(false, true)) return;
             signaling.poll(new RemoteAudioSignalingClient.Callback() {
                 @Override public void onResult(JSONObject response) {
                     pollInFlight.set(false);
+                    lastSuccessfulSignalPollAtMillis = System.currentTimeMillis();
                     if (!isUsable()) return;
                     JSONArray signals = response.optJSONArray("signals");
                     if (signals == null) return;
