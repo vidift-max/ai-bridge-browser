@@ -91,6 +91,11 @@ export async function handleScreenSignal(
         typeof input.type !== "string" ||
         !["SCREEN_OFFER", "SCREEN_ANSWER", "SCREEN_ICE_CANDIDATE", "SCREEN_STOP"].includes(input.type) ||
         !screenSignalPayloadValid(input.type, input.payload)) return error(400, "invalid_screen_signal");
+    // The tablet owner sends the screen offer; the paired operator answers it.
+    if ((input.type === "SCREEN_OFFER" && principal.aiId !== pairing.owner_ai_id) ||
+        (input.type === "SCREEN_ANSWER" && principal.aiId !== pairing.operator_ai_id)) {
+      return error(403, "screen_signal_role_forbidden");
+    }
     const sequence = input.sequence as number;
     const inserted = await env.DB.prepare(
       "INSERT INTO remote_screen_signals(pairing_id,sender_ai_id,sender_sequence,signal_type,payload_json,created_at,expires_at) " +
