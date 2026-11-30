@@ -80,6 +80,18 @@ public class RemoteCommandEnvelopeValidatorTest {
         assertFalse(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "50.5}")));
     }
 
+    @Test public void acceptsReadOnlyDeviceStatusWithEmptyPayload() throws Exception {
+        assertTrue(RemoteCommandEnvelopeValidator.valid("GET_DEVICE_STATUS", new JSONObject()));
+        JSONObject status = validTap().put("type", "GET_DEVICE_STATUS")
+                .put("payload", new JSONObject());
+        assertTrue(RemoteCommandEnvelopeValidator.validEnvelope(status));
+    }
+
+    @Test public void rejectsDeviceStatusWithAnyPayloadField() throws Exception {
+        assertFalse(RemoteCommandEnvelopeValidator.valid("GET_DEVICE_STATUS",
+                new JSONObject().put("includeScreen", true)));
+    }
+
     @Test public void systemCommandsRequireEmptyPayload() throws Exception {
         assertTrue(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject()));
         assertFalse(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject("{\"x\":0}")));
