@@ -34,7 +34,11 @@ public class AudioSignalPolicyTest {
         assertFalse(AudioSignalPolicy.valid("AUDIO_ICE_CANDIDATE",
                 new JSONObject(candidate.toString()).put("unexpected", "field")));
         assertFalse(AudioSignalPolicy.valid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("sdpMLineIndex", 1)));
+        assertFalse(AudioSignalPolicy.valid("AUDIO_ICE_CANDIDATE",
                 new JSONObject(candidate.toString()).put("sdpMLineIndex", 99)));
+        assertFalse(AudioSignalPolicy.valid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("sdpMid", "video")));
     }
 
     @Test public void hangupRequiresEmptyPayload() throws Exception {
