@@ -29,6 +29,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
     private static final int ACTION_STORE = 1;
     private static final int ACTION_REVOKE = 2;
     private static final int ACTION_SAVE_TARGET = 3;
+    private static final int ACTION_CLEAR_TARGET = 4;
 
     private EditText tokenInput;
     private TextView status;
@@ -102,6 +103,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
         root.addView(branchInput);
         root.addView(pathInput);
         loadTargetFields();
+        refreshStatus();
 
         Button saveTarget = new Button(this);
         saveTarget.setText("Salvar destino do inbox");
@@ -110,15 +112,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
 
         Button clearTarget = new Button(this);
         clearTarget.setText("Apagar configuração do inbox");
-        clearTarget.setOnClickListener(v -> {
-            settingsStore.clear();
-            ownerInput.setText("");
-            repositoryInput.setText("");
-            branchInput.setText("");
-            pathInput.setText("");
-            refreshStatus();
-            Toast.makeText(this, "Configuração local removida.", Toast.LENGTH_LONG).show();
-        });
+        clearTarget.setOnClickListener(v -> requestOwnerAuthentication(ACTION_CLEAR_TARGET));
         root.addView(clearTarget);
 
         tokenInput = new EditText(this);
@@ -212,6 +206,13 @@ public final class GitHubInboxCredentialActivity extends Activity {
             if (pendingAction == ACTION_SAVE_TARGET && pendingTarget != null) {
                 settingsStore.save(pendingTarget[0], pendingTarget[1], pendingTarget[2], pendingTarget[3]);
                 Toast.makeText(this, "Destino do inbox salvo localmente. Nenhuma conexão foi iniciada.", Toast.LENGTH_LONG).show();
+            } else if (pendingAction == ACTION_CLEAR_TARGET) {
+                settingsStore.clear();
+                ownerInput.setText("");
+                repositoryInput.setText("");
+                branchInput.setText("");
+                pathInput.setText("");
+                Toast.makeText(this, "Configuração local removida.", Toast.LENGTH_LONG).show();
             } else if (pendingAction == ACTION_STORE && pendingToken != null) {
                 credentials.storeBearerToken(pendingToken);
                 tokenInput.setText("");
