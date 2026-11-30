@@ -46,6 +46,7 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private static final long POLL_INTERVAL_MS = 900L;
     private static final long HEARTBEAT_TIMEOUT_MS = 15000L;
     private static final long ICE_DISCONNECT_GRACE_MS = 15000L;
+    private static final long ICE_CONNECT_TIMEOUT_MS = 60000L;
     private static final int MAX_PENDING_ICE = 128;
     private static volatile boolean factoryInitialized;
 
@@ -73,6 +74,12 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private boolean offerCreated;
     private volatile long lastSuccessfulPollElapsedMillis;
     private volatile boolean iceDisconnected;
+    private volatile boolean everConnected;
+    private final Runnable iceConnectTimeout = () -> {
+        if (!everConnected && !closed.get()) {
+            closeWithError("Conexão de áudio não estabelecida no prazo. Chamada encerrada.");
+        }
+    };
     private final Runnable iceDisconnectTimeout = () -> {
         if (iceDisconnected && !closed.get()) {
             closeWithError("Conexão direta de áudio não foi restabelecida; chamada encerrada.");
@@ -102,6 +109,7 @@ public final class AudioWebRtcSession implements AutoCloseable {
             initializePeer();
             lastSuccessfulPollElapsedMillis = SystemClock.elapsedRealtime();
             startSignalPolling();
+            mainHandler.postDelayed(iceConnectTimeout, ICE_CONNECT_TIMEOUT_MS);
             emit("AUDIO_CONNECTING");
         } catch (RuntimeException failure) {
             closeWithError("Não foi possível iniciar a chamada de áudio.");
@@ -139,10 +147,13 @@ public final class AudioWebRtcSession implements AutoCloseable {
             @Override public void onIceConnectionChange(PeerConnection.IceConnectionState state) {
                 if (state == PeerConnection.IceConnectionState.CONNECTED
                         || state == PeerConnection.IceConnectionState.COMPLETED) {
+                    everConnected = true;
                     iceDisconnected = false;
+                    mainHandler.removeCallbacks(iceConnectTimeout);
                     mainHandler.removeCallbacks(iceDisconnectTimeout);
                     emit("AUDIO_CONNECTED");
                 } else if (state == PeerConnection.IceConnectionState.FAILED) {
+                    mainHandler.removeCallbacks(iceConnectTimeout);
                     mainHandler.removeCallbacks(iceDisconnectTimeout);
                     closeWithError("Conexão direta de áudio falhou. Nenhum TURN pago será ativado.");
                 } else if (state == PeerConnection.IceConnectionState.DISCONNECTED) {
@@ -360,6 +371,7 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private synchronized void releaseResources() {
         poller.shutdownNow();
         iceDisconnected = false;
+        mainHandler.removeCallbacks(iceConnectTimeout);
         mainHandler.removeCallbacks(iceDisconnectTimeout);
         if (localAudioTrack != null) { localAudioTrack.setEnabled(false); localAudioTrack.dispose(); localAudioTrack = null; }
         if (peer != null) { peer.close(); peer.dispose(); peer = null; }
