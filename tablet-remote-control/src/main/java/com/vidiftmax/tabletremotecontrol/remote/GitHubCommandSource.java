@@ -20,18 +20,19 @@ public final class GitHubCommandSource implements RemoteCommandSource {
 
     @Override
     public void getCommands(String pairingId, long afterSequence, Callback callback) {
+        if (pairingId == null || !pairingId.matches("[A-Za-z0-9_-]{16,128}")
+                || afterSequence < 0 || callback == null) {
+            if (callback != null) callback.onError("GitHub inbox request is invalid.");
+            return;
+        }
         inbox.getCommands(new GitHubCommandInboxClient.Callback() {
             @Override public void onResult(JSONObject response) {
+                if (!GitHubCommandDocumentValidator.belongsToPairing(response, pairingId)) {
+                    callback.onError("GitHub inbox document does not match this pairing session.");
+                    return;
+                }
                 String state = response.optString("state", "");
                 JSONArray commands = response.optJSONArray("commands");
-                if (!GitHubCommandDocumentValidator.valid(response)) {
-                    callback.onError("GitHub inbox command document is invalid.");
-                    return;
-                }
-                if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
-                    callback.onError("GitHub inbox commands are missing.");
-                    return;
-                }
                 JSONArray fresh = new JSONArray();
                 for (int i = 0; i < commands.length(); i++) {
                     JSONObject command = commands.optJSONObject(i);
@@ -59,7 +60,7 @@ public final class GitHubCommandSource implements RemoteCommandSource {
 
     @Override
     public void stop(String pairingId, Callback callback) {
-        callback.onResult(new JSONObject());
+        if (callback != null) callback.onResult(new JSONObject());
     }
 
     public void shutdown() {
