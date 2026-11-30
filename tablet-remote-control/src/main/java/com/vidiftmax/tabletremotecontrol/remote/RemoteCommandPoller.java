@@ -94,18 +94,22 @@ public final class RemoteCommandPoller {
                 fail("Permissão/serviço de acessibilidade indisponível. Sessão encerrada por segurança.");
                 return;
             }
-            source.getCommands(pairingId, guard.lastSequence(), new RemoteCommandSource.Callback() {
-                @Override public void onResult(JSONObject response) {
-                    handler.post(() -> handleResponse(response));
-                }
+            try {
+                source.getCommands(pairingId, guard.lastSequence(), new RemoteCommandSource.Callback() {
+                    @Override public void onResult(JSONObject response) {
+                        handler.post(() -> handleResponse(response));
+                    }
 
-                @Override public void onError(String safeMessage) {
-                    handler.post(() -> {
-                        if (running) fail("Falha na fonte de comandos. " + safeMessage
-                                + " Sessão encerrada por segurança.");
-                    });
-                }
-            });
+                    @Override public void onError(String safeMessage) {
+                        handler.post(() -> {
+                            if (running) fail("Falha na fonte de comandos. "
+                                    + safeMessage + " Sessão encerrada por segurança.");
+                        });
+                    }
+                });
+            } catch (RuntimeException transportFailure) {
+                fail("A fonte de comandos não pôde iniciar a leitura. Sessão encerrada por segurança.");
+            }
         }
     };
 
@@ -225,10 +229,14 @@ public final class RemoteCommandPoller {
         running = false;
         handler.removeCallbacks(pollTask);
         guard.failClosed();
-        source.stop(pairingId, new RemoteCommandSource.Callback() {
-            @Override public void onResult(JSONObject ignored) { }
-            @Override public void onError(String ignored) { }
-        });
+        try {
+            source.stop(pairingId, new RemoteCommandSource.Callback() {
+                @Override public void onResult(JSONObject ignored) { }
+                @Override public void onError(String ignored) { }
+            });
+        } catch (RuntimeException ignored) {
+            // Local fail-closed state must not depend on transport shutdown.
+        }
         listener.onFailure(safeMessage);
     }
 }
