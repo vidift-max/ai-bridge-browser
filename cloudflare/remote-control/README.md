@@ -42,6 +42,22 @@ The other remote-control endpoints are:
 | POST | `/v1/remote/pairings/{id}/stop` | Either participant stops |
 | POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |
 
+## Offline activation preflight
+
+From the repository's `cloudflare/` directory, run:
+
+```sh
+node remote-control/scripts/preflight-relay.mjs
+```
+
+This local-only check validates the Worker entrypoint, expected D1 binding name, database ID format, and presence/order of migrations. It does not contact Cloudflare. It intentionally exits BLOCKED while the D1 ID remains a placeholder. CI uses `--allow-placeholder` only to validate the repository layout while preserving that deployment block:
+
+```sh
+node remote-control/scripts/preflight-relay.mjs --allow-placeholder
+```
+
+A successful offline preflight is not evidence that the existing database belongs to the intended account, exists, or has migrations applied. Those checks require a separately authorized read-only account inspection before any migration or deploy.
+
 ## D1 configuration and migrations
 
 The database ID in `wrangler.toml` is intentionally still a placeholder:
