@@ -38,6 +38,7 @@ public final class OperatorAudioActivity extends Activity {
     private RemoteSessionManager localSession;
     private WebRtcAudioCall call;
     private boolean muted;
+    private boolean checkingApprovalForStart;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -157,15 +158,55 @@ public final class OperatorAudioActivity extends Activity {
             statusView.setText("Já existe uma chamada nesta tela.");
             return;
         }
-        if (pairingId == null || serverExpiresAtMillis <= System.currentTimeMillis()) {
-            statusView.setText("Verifique primeiro se o tablet aprovou a sessão.");
+        if (pairingId == null) {
+            statusView.setText("Vincule primeiro o código do tablet.");
             return;
         }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+        if (checkingApprovalForStart) return;
+
+        // Never trust the previously displayed approval state for microphone capture.
+        // Re-query the authenticated relay immediately before showing the permission prompt
+        // and again after the user responds to that prompt.
+        checkingApprovalForStart = true;
+        serverExpiresAtMillis = 0L;
+        statusView.setText("Confirmando novamente no relay se o tablet mantém a aprovação…");
+        final RemoteControlRelayClient client;
+        try {
+            client = relayClient();
+        } catch (Exception error) {
+            checkingApprovalForStart = false;
+            showError(error);
             return;
         }
-        startAfterPermission();
+        client.getStatus(pairingId, new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                checkingApprovalForStart = false;
+                if (isFinishing() || isDestroyed()) return;
+                String state = response.optString("state", "UNKNOWN");
+                long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
+                if (!"ACTIVE".equals(state) || expiresAt <= System.currentTimeMillis()) {
+                    serverExpiresAtMillis = 0L;
+                    statusView.setText("Microfone bloqueado: o relay não confirma uma sessão ACTIVE e válida (" + state + ").");
+                    return;
+                }
+                serverExpiresAtMillis = expiresAt;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    statusView.setText("Sessão confirmada. Aguardando sua autorização explícita para o microfone…");
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+                    return;
+                }
+                startAfterPermission();
+            }
+
+            @Override public void onError(String message) {
+                checkingApprovalForStart = false;
+                serverExpiresAtMillis = 0L;
+                if (!isFinishing() && !isDestroyed()) {
+                    statusView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
+                }
+            }
+        });
     }
 
     private void startAfterPermission() {
@@ -206,7 +247,8 @@ public final class OperatorAudioActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_RECORD_AUDIO) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                startAfterPermission();
+                // Permission can take time; revalidate server approval after the prompt.
+                requestPermissionAndStart();
             } else {
                 statusView.setText("Microfone não autorizado. Nenhuma chamada foi iniciada.");
             }
