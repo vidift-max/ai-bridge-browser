@@ -34,6 +34,13 @@ public final class RemoteAudioSignalPolicyTest {
                 new JSONObject(candidate.toString()).put("candidate", 123)));
     }
 
+    @Test public void microphonePermissionRequiresAnActiveNamedPairing() {
+        assertTrue(RemoteAudioSignalPolicy.isMicrophonePermissionEligible("pairing-1", true));
+        assertFalse(RemoteAudioSignalPolicy.isMicrophonePermissionEligible("pairing-1", false));
+        assertFalse(RemoteAudioSignalPolicy.isMicrophonePermissionEligible(null, true));
+        assertFalse(RemoteAudioSignalPolicy.isMicrophonePermissionEligible("  ", true));
+    }
+
     @Test public void hangupHasNoPayloadAndNoMediaCanPass() throws Exception {
         assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject()));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject().put("audio", "base64")));
