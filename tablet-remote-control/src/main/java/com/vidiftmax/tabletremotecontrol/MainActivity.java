@@ -73,6 +73,7 @@ public final class MainActivity extends Activity {
                             @Override public void onError(String ignored) { }
                         });
                         stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                        stopService(new Intent(MainActivity.this, ScreenVideoService.class));
                         status.setText("Havia uma sessão ativa antes da reabertura do app. Ela foi encerrada localmente; "
                                 + "gere um novo pareamento e aprove novamente.");
                     } else if ("EXPIRED".equals(state) || "STOPPED".equals(state)
@@ -169,9 +170,9 @@ public final class MainActivity extends Activity {
         addButton(root, "REVOGAR pareamento", v -> revokePairing(), 8);
 
         TextView note = new TextView(this);
-        note.setText("A captura atual é apenas local: ainda não transmite vídeo. "
-                + "Os comandos remotos ainda não são executados. Nunca compartilhe sua credencial; "
-                + "insira-a somente nesta tela local se e quando receber uma credencial válida.");
+        note.setText("A transmissão WebRTC exige sessão aprovada e consentimento do Android. "
+                + "O relay só troca metadados de sinalização; um visualizador autenticado do operador e o teste ponta a ponta ainda são necessários. "
+                + "Nunca compartilhe sua credencial; insira-a somente nesta tela local.");
         note.setTextColor(Color.rgb(160, 170, 185));
         note.setTextSize(12);
         note.setGravity(Gravity.CENTER);
