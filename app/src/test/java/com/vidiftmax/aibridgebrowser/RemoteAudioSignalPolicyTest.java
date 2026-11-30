@@ -51,6 +51,16 @@ public final class RemoteAudioSignalPolicyTest {
         assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(null, now + 1L, now));
     }
 
+    @Test public void lostRelayHeartbeatExpiresAndFailsClosed() {
+        long lastSuccess = 10_000L;
+        long timeout = 15_000L;
+        assertFalse(RemoteAudioSignalPolicy.isSignalHeartbeatExpired(0L, 99_000L, timeout));
+        assertFalse(RemoteAudioSignalPolicy.isSignalHeartbeatExpired(lastSuccess, 24_999L, timeout));
+        assertTrue(RemoteAudioSignalPolicy.isSignalHeartbeatExpired(lastSuccess, 25_000L, timeout));
+        assertFalse(RemoteAudioSignalPolicy.isSignalHeartbeatExpired(lastSuccess, 9_999L, timeout));
+        assertFalse(RemoteAudioSignalPolicy.isSignalHeartbeatExpired(lastSuccess, 25_000L, 0L));
+    }
+
     @Test public void hangupHasNoPayloadAndNoMediaCanPass() throws Exception {
         assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject()));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject().put("audio", "base64")));
