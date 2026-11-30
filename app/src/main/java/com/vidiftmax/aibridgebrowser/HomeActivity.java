@@ -143,6 +143,15 @@ public final class HomeActivity extends Activity {
         page.addView(browser, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        Button remoteControl = new Button(this);
+        remoteControl.setText("Controle remoto seguro · painel local");
+        remoteControl.setAllCaps(false);
+        remoteControl.setMinHeight(dp(52));
+        remoteControl.setOnClickListener(v ->
+                startActivity(new Intent(this, RemoteControlActivity.class)));
+        page.addView(remoteControl, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         TextView foot = label("Versão experimental · serviços de mensagens, presença e chamadas ainda não conectados.", 12, MUTED, false);
         foot.setPadding(0, dp(16), 0, 0);
         page.addView(foot);
