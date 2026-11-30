@@ -96,7 +96,7 @@ This is a standalone Android application, separate from AI Bridge Browser.
 - Operator bearer token is stored via Android Keystore and never displayed/logged. No credentials are sent to GPT-6 or another external system by this UI.
 - Uses STUN only; direct media may fail on restrictive NAT. No paid TURN is configured or enabled.
 - Fresh Android CI for the operator UI/viewer is pending. No build PASS is claimed yet for FM-10.
-- This is a human-operated viewer path, not proof of GPT-6/ChatGPT runtime control. Physical two-device pairing, video, gesture, STOP and revoke E2E tests remain mandatory. A follow-up ARM-only ABI filter is being built to reduce the debug APK size; its CI is pending.
+- This is a human-operated viewer path, not proof of GPT-6/ChatGPT runtime control. Physical two-device pairing, video, gesture, STOP and revoke E2E tests remain mandatory. Added ARM-only ABI filters (`arm64-v8a`, `armeabi-v7a`) to remove unused x86 native WebRTC libraries. Android Build run `46363564088` completed SUCCESS on commit `ee559775e226e1c4741f442650ab074d3124e39e`; standalone artifact ID `15350684427`. Extracted APK size 22,333,648 bytes; SHA-256 `1995f4d7d47ee6cada676f6424000fa2543960ebcc8f013bb03b3510dc8b1ede`.
 
 ## FM-05 — CI failure diagnosis and correction
 
