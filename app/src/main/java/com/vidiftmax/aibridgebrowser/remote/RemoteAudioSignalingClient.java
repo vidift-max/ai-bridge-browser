@@ -63,7 +63,10 @@ public final class RemoteAudioSignalingClient {
     /** Sends one bounded offer, answer, ICE candidate, or explicit hang-up. */
     public void send(String type, JSONObject payload, Callback callback) {
         if (callback == null) throw new IllegalArgumentException("callback_required");
-        if (!RemoteAudioSignalPolicy.isValid(type, payload)) {
+        final JSONObject safePayload;
+        try { safePayload = new JSONObject(payload.toString()); }
+        catch (Exception invalid) { throw new IllegalArgumentException("Metadado de áudio inválido."); }
+        if (!RemoteAudioSignalPolicy.isValid(type, safePayload)) {
             throw new IllegalArgumentException("Metadado de áudio inválido ou fora da lista permitida.");
         }
         EXECUTOR.execute(() -> {
@@ -71,7 +74,7 @@ public final class RemoteAudioSignalingClient {
             JSONObject body = new JSONObject();
             try {
                 body.put("type", type);
-                body.put("payload", payload);
+                body.put("payload", safePayload);
                 body.put("sequence", sequence);
                 JSONObject response = request("POST", endpoint(), body);
                 if (response.optInt("_httpStatus", 0) != 202) {
