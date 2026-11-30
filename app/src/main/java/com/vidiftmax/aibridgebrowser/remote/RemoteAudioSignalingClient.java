@@ -32,6 +32,12 @@ public final class RemoteAudioSignalingClient {
     public interface Callback {
         void onResult(JSONObject response);
         void onError(String safeMessage);
+        default void onSessionEnded() { }
+    }
+
+    /** HTTP responses that mean the remote pairing can no longer carry media. */
+    public static boolean isTerminalSessionStatus(int status) {
+        return status == 401 || status == 403 || status == 404 || status == 410;
     }
 
     private final String baseUrl;
@@ -111,8 +117,10 @@ public final class RemoteAudioSignalingClient {
             long after = preferences.getLong(receiveCursorKey, 0L);
             try {
                 JSONObject response = request("GET", endpoint() + "?after=" + after, null);
-                if (response.optInt("_httpStatus", 0) != 200) {
-                    postError(callback, "Não foi possível consultar a sinalização do áudio.");
+                int status = response.optInt("_httpStatus", 0);
+                if (status != 200) {
+                    if (isTerminalSessionStatus(status)) postSessionEnded(callback);
+                    else postError(callback, "Não foi possível consultar a sinalização do áudio.");
                     return;
                 }
                 JSONArray signals = response.optJSONArray("signals");
@@ -196,5 +204,9 @@ public final class RemoteAudioSignalingClient {
 
     private static void postError(Callback callback, String message) {
         MAIN.post(() -> callback.onError(message));
+    }
+
+    private static void postSessionEnded(Callback callback) {
+        MAIN.post(callback::onSessionEnded);
     }
 }
