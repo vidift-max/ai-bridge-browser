@@ -40,3 +40,16 @@ Starting HEAD: `a0cd6ba909c42728700fb41510d2686726d8a54b`
 **BLOCKED / NO-GO:** the settings and token are not yet composed into an active client configuration; no client/poller wiring, owner-approved pairing/session activation, connector publication/acknowledgement, tablet-to-GPT screen/status return, or physical-device testing is proven.
 
 No token was requested or provisioned. No APK installation, Accessibility grant, activation, merge, deployment, paid service, Cloudflare change, reset, or force-push occurred. GitHub remains transport only; Cloudflare remains destination only.
+
+
+## Final CI update
+
+- Android Build #2424 — **FAILURE** from Maven Central HTTP 429 during dependency resolution (transient external rate limit; no test or source compilation failure was reported).
+- Android Build #2425 — **SUCCESS** for `688b0ba...`.
+- Android Builds #2426/#2427 — **SUCCESS** for `ba4bbba...`.
+- Android Builds #2428/#2429 — **SUCCESS** for `f5cded2...`.
+- Android Build #2430 — **SUCCESS** for `05f6213...`.
+- Android Builds #2431/#2432 — **SUCCESS** for target validation tests `d2f3dfd...`.
+- Android Builds #2433/#2434 — **SUCCESS** for report HEAD `edf9201...`.
+
+All corrected implementation commits and the report commit passed both push and pull-request checks. The transient #2424 dependency-rate-limit failure remains visible in this record.
