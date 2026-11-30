@@ -1,77 +1,39 @@
-# Tablet Local Control — GitHub Command Protocol (Rounds 71–80)
+# Tablet Local Control — Rounds 71–80
 
-## Status
+## 71 — Command-source boundary
+Added `RemoteCommandSource` so command transport is an explicit interface rather than embedded in the poller.
 
-This checkpoint completes the command-source boundary for the supported GitHub connector path.
+## 72 — Legacy relay isolation
+Added `RelayCommandSource`, preserving the existing relay implementation behind the new boundary. The existing poller constructor remains compatible.
 
-**Implemented:** a generic bounded command source, a legacy relay adapter, and a read-only GitHub adapter.  
-**Not claimed:** physical tablet control, screen return to GPT-6, or end-to-end Cloudflare operation.
+## 73 — GitHub read-only source
+Added `GitHubCommandSource`. It reads the bounded GitHub inbox and has no GitHub write operation. Local STOP remains authoritative.
 
-## 1. Transport topology
+## 74 — Protocol contract
+Documented the command JSON contract, GitHub transport topology, safety gates, and the explicit NO-GO boundary for physical unattended control.
 
-`GPT-6 / supported GitHub connector -> private control repository -> command JSON -> Android read-only GitHub inbox -> command source -> existing validator/session guard -> owner-approved Accessibility executor`
+## 75 — Envelope validator
+Added `GitHubCommandDocumentValidator` with exact top-level keys, ACTIVE/STOPPED state, bounded command count, positive sequences, and duplicate-sequence rejection.
 
-Cloudflare is only the destination website. It is not used as the control transport.
+## 76 — Regression tests
+Added JVM tests for valid ACTIVE/STOPPED documents, invalid state, duplicate sequences, and unexpected top-level fields.
 
-## 2. Command document contract
+## 77 — Validator enforcement
+The GitHub command source now rejects a document before sequence filtering unless the complete bounded envelope passes validation.
 
-The GitHub inbox document is JSON:
+## 78 — Poller fail-closed refactor
+The poller now depends on `RemoteCommandSource`. Transport failure invokes the source's best-effort STOP hook, while all local session/Accessibility safety checks remain unchanged.
 
-```json
-{
-  "state": "ACTIVE",
-  "commands": [
-    {
-      "commandId": "UUID",
-      "type": "TAP | SWIPE | BACK | HOME | RECENTS | STOP",
-      "sequence": 1,
-      "issuedAt": 1760000000,
-      "expiresAt": 1760000020,
-      "expired": false,
-      "payload": {}
-    }
-  ]
-}
-```
+## 79 — CI truth boundary
+The Android workflow is configured for `feat/tablet-remote-control-*`, but the GitHub connector did not expose a fresh workflow run for the latest connector commits. Therefore no new CI PASS is claimed for this final head.
 
-The Android source accepts only `ACTIVE` or `STOPPED`, requires a commands array, and removes commands whose sequence is not newer than the local session sequence.
+## 80 — Final decision
+**PASS:** command-source architecture, GitHub read-only adapter, envelope validation, sequence filtering, and fail-closed integration.
 
-The existing `RemoteCommandEnvelopeValidator` and `RemoteSessionGuard` remain authoritative for command shape, lease, ordering, expiry and replay protection.
+**BLOCKED/NO-GO:** physical tablet control remains unproven because secure credential provisioning, explicit GitHub-mode activation, physical Android tests, and tablet-to-GPT screen/status return are not yet verified.
 
-## 3. Read-only boundary
+No merge, deployment, paid service, public listener, arbitrary shell execution, or credential extraction was introduced.
 
-The Android GitHub client performs GET only against the fixed GitHub API host and a bounded repository path. Redirects are disabled, response size is bounded, and the credential is never logged.
+## Final verification rule
 
-The Android adapter has no GitHub write capability. Local STOP/revoke remains authoritative even when the transport is unavailable.
-
-## 4. Session safety
-
-The generic poller still requires:
-
-- local remote-control switch enabled;
-- active, owner-approved session;
-- Accessibility service connected;
-- maximum 10-minute lease;
-- command lifetime no longer than 30 seconds;
-- monotonically increasing command sequence;
-- fail-closed behavior on malformed, expired, repeated or rejected commands.
-
-A failed transport no longer requires the poller itself to know whether the transport is relay-backed or read-only GitHub-backed.
-
-## 5. Remaining gates
-
-1. Securely provision the read-only GitHub credential on the owner tablet.
-2. Wire `GitHubCommandSource` into an explicit owner-selected control mode.
-3. Add a publication/acknowledgement strategy so the connector can safely advance beyond consumed commands without requiring Android write access.
-4. Build and run Android CI on the current head.
-5. Perform physical tablet tests for TAP, SWIPE, BACK, HOME, RECENTS, STOP, expiry, replay and offline behavior.
-6. Implement a safe tablet-to-GPT screen/status return channel; this must not require a broad GitHub write token or a public Android listener.
-7. Only after those gates pass, test the first real browser navigation to Cloudflare.
-
-## Decision
-
-**NO-GO for unattended/end-to-end remote tablet control.**
-
-**PASS for the command-source architecture foundation.**
-
-No merge, deployment, paid infrastructure, public listener, arbitrary shell execution, credential extraction, or automatic activation is introduced by this checkpoint.
+The authoritative implementation status is the exact current branch HEAD. Previous Android Build successes only validate the earlier commits they ran against and must not be reused as evidence for this final head.
