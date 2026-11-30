@@ -6,21 +6,21 @@ import static org.junit.Assert.*;
 
 public class AudioSignalPolicyTest {
     private static final String AUDIO_SDP =
-            "v=0\r\\no=- 1 1 IN IP4 127.0.0.1\r\\ns=-\r\\nt=0 0\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\\na=mid:audio\r\\n";
+            "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\na=mid:audio\r\n";
 
     @Test public void acceptsOnlyAudioOfferAndAnswer() throws Exception {
         assertTrue(AudioSignalPolicy.valid("AUDIO_OFFER", new JSONObject().put("sdp", AUDIO_SDP)));
         assertTrue(AudioSignalPolicy.valid("AUDIO_ANSWER", new JSONObject().put("sdp", AUDIO_SDP)));
         assertFalse(AudioSignalPolicy.valid("AUDIO_OFFER", new JSONObject().put("sdp",
-                AUDIO_SDP + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\\n")));
+                AUDIO_SDP + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\n")));
     }
 
     @Test public void rejectsVideoDataAndMalformedSdp() throws Exception {
-        String prefix = "v=0\r\\no=- 1 1 IN IP4 127.0.0.1\r\\ns=-\r\\nt=0 0\r\\n";
+        String prefix = "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n";
         assertFalse(AudioSignalPolicy.valid("AUDIO_OFFER", new JSONObject().put("sdp",
-                prefix + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\\n")));
+                prefix + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\n")));
         assertFalse(AudioSignalPolicy.valid("AUDIO_OFFER", new JSONObject().put("sdp",
-                prefix + "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\\n")));
+                prefix + "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n")));
         assertFalse(AudioSignalPolicy.valid("AUDIO_OFFER", new JSONObject().put("sdp", "not-sdp")));
     }
 
