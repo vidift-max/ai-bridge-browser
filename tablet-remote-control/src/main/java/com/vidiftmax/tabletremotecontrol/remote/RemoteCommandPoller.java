@@ -3,9 +3,9 @@ package com.vidiftmax.tabletremotecontrol.remote;
 import android.accessibilityservice.AccessibilityService;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
-import com.vidiftmax.tabletremotecontrol.ScreenCaptureService;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -34,7 +34,10 @@ public final class RemoteCommandPoller {
     private final RemoteSessionGuard guard;
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private long leaseExpiresAt;
+    private long leaseExpiresAtEpochSeconds;
+    private long serverTimeAnchorEpochSeconds;
+    private long elapsedAnchorMillis;
+    private long leaseDeadlineElapsedMillis;
     private boolean running;
 
     public RemoteCommandPoller(RemoteControlRelayClient relay, String pairingId,
@@ -55,7 +58,11 @@ public final class RemoteCommandPoller {
             listener.onFailure("Aprovação ou prazo da sessão inválido. Controle remoto bloqueado.");
             return false;
         }
-        leaseExpiresAt = expiresAtEpochSeconds;
+        serverTimeAnchorEpochSeconds = now;
+        elapsedAnchorMillis = SystemClock.elapsedRealtime();
+        leaseExpiresAtEpochSeconds = expiresAtEpochSeconds;
+        leaseDeadlineElapsedMillis = elapsedAnchorMillis
+                + (expiresAtEpochSeconds - now) * 1000L;
         running = true;
         handler.removeCallbacks(pollTask);
         pollTask.run();
@@ -70,8 +77,8 @@ public final class RemoteCommandPoller {
     private final Runnable pollTask = new Runnable() {
         @Override public void run() {
             if (!running) return;
-            long now = System.currentTimeMillis() / 1000L;
-            if (now >= leaseExpiresAt) {
+            long now = estimatedServerTimeSeconds();
+            if (SystemClock.elapsedRealtime() >= leaseDeadlineElapsedMillis) {
                 fail("Prazo da sessão expirou. Execução remota encerrada.");
                 return;
             }
@@ -123,7 +130,7 @@ public final class RemoteCommandPoller {
 
         if (!UUID.matcher(commandId).matches() || command.optBoolean("expired", true)
                 || issuedAt < 0 || issuedAt > now + 5 || expiresAt <= issuedAt
-                || expiresAt - issuedAt > 30 || expiresAt > leaseExpiresAt
+                || expiresAt - issuedAt > 30 || expiresAt > leaseExpiresAtEpochSeconds
                 || !RemoteCommandEnvelopeValidator.valid(type, payload)
                 || !guard.accept(pairingId, sequence, expiresAt, now)) {
             fail("Comando expirado, inválido ou repetido. Sessão encerrada.");
@@ -175,6 +182,11 @@ public final class RemoteCommandPoller {
         }
         listener.onStatus("Comando " + type + " validado e enviado ao Android (sequência " + sequence + ").");
         return true;
+    }
+
+    private long estimatedServerTimeSeconds() {
+        long elapsed = SystemClock.elapsedRealtime() - elapsedAnchorMillis;
+        return serverTimeAnchorEpochSeconds + Math.max(0L, elapsed / 1000L);
     }
 
     private void stopLocal(String reason) {
