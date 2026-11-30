@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.ScrollView;
 import android.widget.Toast;
 
 import com.vidiftmax.tabletremotecontrol.remote.AndroidKeystoreGitHubCredentials;
@@ -37,6 +38,10 @@ public final class GitHubInboxCredentialActivity extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         credentials = new AndroidKeystoreGitHubCredentials(this);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.rgb(13, 17, 25));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -97,7 +102,9 @@ public final class GitHubInboxCredentialActivity extends Activity {
         safety.setPadding(0, dp(18), 0, 0);
         root.addView(safety);
 
-        setContentView(root);
+        scroll.addView(root, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        setContentView(scroll);
     }
 
     private void requestOwnerAuthentication(int action) {
