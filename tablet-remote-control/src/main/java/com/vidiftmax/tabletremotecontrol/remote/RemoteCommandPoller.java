@@ -96,6 +96,10 @@ public final class RemoteCommandPoller {
             relay.getCommands(pairingId, guard.lastSequence(), new RemoteControlRelayClient.Callback() {
                 @Override public void onResult(JSONObject response) {
                     if (!running) return;
+                    if (!LocalRemoteControlSwitch.isEnabled()) {
+                        fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
+                        return;
+                    }
                     String state = response.optString("state", "UNKNOWN");
                     if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
                         fail("Relay informou estado " + state + ". Sessão local encerrada.");
