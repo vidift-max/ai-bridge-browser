@@ -262,9 +262,11 @@ public final class MainActivity extends Activity {
                     return;
                 }
                 final String createdPairingId = pairingId;
+                boolean localPairingClaimed = false;
                 try {
                     // Claim local state before persisting; never overwrite a live/pending session.
                     sessionGuard.beginPairing(createdPairingId);
+                    localPairingClaimed = true;
                     setupStore.savePairingId(createdPairingId);
                     status.setText("CÓDIGO DE PAREAMENTO (válido por " + ttl + " segundos):\n\n"
                             + code + "\n\nCompartilhe este código somente com o operador pretendido. "
@@ -272,12 +274,14 @@ public final class MainActivity extends Activity {
                     approvalPromptShown = false;
                     startApprovalPolling();
                 } catch (Exception failure) {
-                    sessionGuard.failClosed();
+                    // If beginPairing itself refused, preserve the existing local session state.
+                    if (localPairingClaimed) sessionGuard.failClosed();
+                    pairingId = setupStore.getPairingId();
                     relayClient.revoke(createdPairingId, new RemoteControlRelayClient.Callback() {
                         @Override public void onResult(JSONObject ignored) { }
                         @Override public void onError(String ignored) { }
                     });
-                    status.setText("Pareamento local não iniciado. O pareamento remoto foi revogado por segurança.");
+                    status.setText("Novo pareamento bloqueado ou não persistido. O pareamento remoto recém-criado foi revogado; a sessão anterior não foi substituída.");
                 }
             }
             @Override public void onError(String safeMessage) { status.setText(safeMessage); }
