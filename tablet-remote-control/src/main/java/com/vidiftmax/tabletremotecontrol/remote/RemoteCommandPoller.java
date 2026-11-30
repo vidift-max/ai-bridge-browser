@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 
 import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
+import com.vidiftmax.tabletremotecontrol.OwnerCredentialConfirmation;
 import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
 
 import org.json.JSONArray;
@@ -55,7 +56,14 @@ public final class RemoteCommandPoller {
         this.listener = listener;
     }
 
-    public boolean start(long expiresAtEpochSeconds, long expiresInSeconds) {
+    public boolean start(long expiresAtEpochSeconds, long expiresInSeconds,
+                         OwnerCredentialConfirmation ownerConfirmation) {
+        // The one-use proof is issued only by the owner Activity after the
+        // exact pairing's Android credential challenge returns RESULT_OK.
+        if (ownerConfirmation == null || !ownerConfirmation.consumeFor(pairingId)) {
+            listener.onFailure("Confirmação local recente para este pareamento é obrigatória.");
+            return false;
+        }
         // Do not create an ACTIVE lease unless the owner has already enabled
         // the local master switch and Android Accessibility is actually live.
         if (!LocalRemoteControlSwitch.isEnabled()
