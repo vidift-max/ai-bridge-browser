@@ -9,7 +9,7 @@ The tablet-side `RemoteControlActivity` is the answerer. The new `OperatorAudioA
 - STUN is best-effort and not a relay. Direct P2P can fail on restrictive NAT/firewall networks.
 - STUN-assisted P2P may expose each peer's public IP address to the other peer.
 - No TURN, paid fallback, recording, transcription, video, or cloud media storage.
-- No background audio service. Leaving/destroying the console closes the call.
+- No background audio service. Leaving/destroying either console closes the call; the operator also requests server-side STOP so the tablet observes lease termination even if the hang-up signal races local session shutdown.
 
 ## Still required
 The code paths are present, but a real two-way call is not yet proven. The Worker must be deployed and D1 migration `0002_remote_audio_signals.sql` must be applied only after explicit authorization; then both Android devices need a physical end-to-end test. No physical tablet test, Worker deployment, or D1 migration is claimed.
