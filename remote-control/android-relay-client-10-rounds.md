@@ -17,7 +17,7 @@ It does **not** poll or execute remote commands, enable Accessibility, capture t
 7. **Pending-request polling** — Tablet can ask the relay whether a separately authenticated operator claimed the code; only a partial operator fingerprint is displayed.
 8. **Explicit local approval** — A confirmation dialog is required. Only its positive action calls the relay approval endpoint; the local session manager is marked ACTIVE only after server confirmation.
 9. **Local STOP/REVOKE** — Local session state is stopped/revoked immediately; server invalidation is attempted asynchronously. If the network is unavailable, the UI states that server confirmation is pending.
-10. **Regression coverage and evidence** — Added HTTPS URL validation tests. CI runs Android unit tests and debug APK assembly through the existing remote-control workflow.
+10. **Regression coverage and evidence** — Added HTTPS URL validation tests in a pure Java configuration class so JVM tests do not initialize Android Handler/Looper state. The first CI attempt exposed that test-environment issue; the validator was separated from the Android networking client and the workflow was rerun.
 
 ## Important limitations
 
