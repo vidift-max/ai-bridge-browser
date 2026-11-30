@@ -42,6 +42,10 @@ The other remote-control endpoints are:
 | POST | `/v1/remote/pairings/{id}/stop` | Either participant stops |
 | POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |
 
+## Activation runbook
+
+See [ACTIVATION_RUNBOOK.md](ACTIVATION_RUNBOOK.md) for the staged, approval-gated procedure covering read-only D1 inventory, migration, credentials, deployment, and device validation. It deliberately does not execute Cloudflare account operations.
+
 ## Offline activation preflight
 
 From the repository's `cloudflare/` directory, run:
@@ -91,8 +95,9 @@ The script requires the explicit `--apply` flag, generates a random 256-bit base
 
 ## Validation status and release gates
 
-- The previous Android, Worker TypeScript, and Relay policy CI checks passed on the earlier baseline. A new CI run is required for this migration and test change.
-- These are source/CI checks only. They do not prove a deployed Worker, applied D1 schema, provisioned credentials, physical installation, or live two-device connection.
+- On commit `d54bfb75cae24f7080cdbfa75f6cc351042cdee6`, Android Build, Worker TypeScript, and Remote Control Relay Validation all passed. The Relay workflow includes offline preflight, isolated SQLite migration checks, policy tests, TypeScript, and Wrangler dry-run.
+- The Tablet Remote Control debug APK artifact was uploaded by Android Build run `46380830283` (artifact `15358482397`, expires 2026-12-07). This is a debug build, not a production-signed release.
+- CI does not prove a deployed Worker, applied live D1 schema, provisioned credentials, physical installation, or live two-device connection.
 
 ## Privacy, security, and cost boundaries
 
