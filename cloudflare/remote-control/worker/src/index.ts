@@ -1,4 +1,5 @@
 import { handleAudioSignal } from "./audio-signaling";
+import { handleScreenSignal } from "./screen-signaling";
 
 export interface Env {
   DB: D1Database;
@@ -122,12 +123,14 @@ async function route(request: Request, env: Env): Promise<Response> {
   const id = match[1];
   const action = match[2] || "status";
   const audioPath = path.endsWith("/audio/signals");
+  const screenPath = path.endsWith("/screen/signals");
   const pairing = await getPairing(env, id);
   if (!pairing) return fail(404, "pairing_not_found");
   const owner = pairing.owner_ai_id === principal.aiId;
   const operator = pairing.operator_ai_id === principal.aiId;
   if (!owner && !operator) return fail(403, "forbidden");
   if (audioPath) return handleAudioSignal(request, env, principal, pairing);
+  if (screenPath) return handleScreenSignal(request, env, principal, pairing);
 
   if (request.method === "GET" && action === "request") {
     if (!owner) return fail(403, "owner_only");
@@ -179,6 +182,7 @@ async function route(request: Request, env: Env): Promise<Response> {
         env.DB.prepare("UPDATE remote_pairings SET status='STOPPED',ended_at=? WHERE pairing_id=? AND status='ACTIVE'").bind(now, id),
         env.DB.prepare("DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'").bind(id),
         env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+        env.DB.prepare("DELETE FROM remote_screen_signals WHERE pairing_id=?").bind(id),
       );
     }
     try {
