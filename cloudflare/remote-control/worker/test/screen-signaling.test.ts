@@ -25,6 +25,7 @@ describe("screen signaling payload policy", () => {
       sdpMLineIndex: 0,
     };
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", candidate)).toBe(true);
+    expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, sdpMid: "0" })).toBe(true);
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, sdpMid: "audio" })).toBe(false);
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, sdpMLineIndex: 1 })).toBe(false);
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, password: "secret" })).toBe(false);
