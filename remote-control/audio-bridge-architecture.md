@@ -44,7 +44,7 @@ Use the open-source WebRTC stack and direct P2P where possible. No paid TURN pro
 
 **Implemented in source:** Android WebRTC dependency and audio engine; operator audio activity; microphone permission declaration; explicit start/mute/end controls; authenticated Worker signaling routes; D1 migration `0002_remote_audio_signaling.sql`; bounded audio signaling validation and tests.
 
-**CI evidence:** the consolidated feature-branch tree passed Remote Control Relay Validation and Cloudflare Worker Typecheck. Android build/test validation passed on the same source tree in the preceding PR chain. Re-run Android CI after subsequent edits.
+**CI evidence:** the consolidated feature-branch tree passed Remote Control Relay Validation and Cloudflare Worker Typecheck before the latest Android permission-gate patch. A unit test now covers the eligibility policy; Android CI for the latest source commit remains unverified.
 
 **Not yet verified:** Worker deployment, D1 migration application, production credentials, APK installation, actual Android permission prompt, microphone/speaker routing, live two-device P2P audio, NAT traversal, mute at the hardware capture boundary, teardown under STOP/REVOKE/expiry/background, and real-device resource release.
 
