@@ -49,6 +49,19 @@ public class OwnerApprovedRemoteCommandSourceTest {
         assertEquals(0, delegate.reads);
     }
 
+    @Test public void preparedSourceBecomesReadableOnlyAfterPollerLeaseApproval() {
+        RemoteSessionGuard guard = new RemoteSessionGuard();
+        guard.beginPairing(PAIRING);
+        FakeSource delegate = new FakeSource();
+        OwnerApprovedRemoteCommandSource source = new OwnerApprovedRemoteCommandSource(
+                delegate, guard, PAIRING, () -> 1001L);
+        source.getCommands(PAIRING, 0, callback());
+        assertEquals(0, delegate.reads);
+        assertTrue(guard.approve(PAIRING, 1500, 1000));
+        source.getCommands(PAIRING, 0, callback());
+        assertEquals(1, delegate.reads);
+    }
+
     @Test public void readsOnlyForExactActivePairingAndCursor() {
         RemoteSessionGuard guard = activeGuard();
         FakeSource delegate = new FakeSource();
