@@ -3,9 +3,9 @@ package com.vidiftmax.tabletremotecontrol.remote;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
+import java.util.HashSet;
 
 /** Pure validation for the bounded GitHub command document envelope. */
 public final class GitHubCommandDocumentValidator {
@@ -21,15 +21,18 @@ public final class GitHubCommandDocumentValidator {
         if (!isPairingId(pairingId)) return false;
         JSONArray commands = document.optJSONArray("commands");
         if (commands == null || commands.length() > MAX_COMMANDS) return false;
+        if ("STOPPED".equals(state) && commands.length() != 0) return false;
 
         Set<Long> sequences = new HashSet<>();
+        long previousSequence = 0;
         for (int i = 0; i < commands.length(); i++) {
             JSONObject command = commands.optJSONObject(i);
             if (command == null) return false;
             Object rawSequence = command.opt("sequence");
             if (!(rawSequence instanceof Integer) && !(rawSequence instanceof Long)) return false;
             long sequence = ((Number) rawSequence).longValue();
-            if (sequence <= 0 || !sequences.add(sequence)) return false;
+            if (sequence <= previousSequence || !sequences.add(sequence)) return false;
+            previousSequence = sequence;
         }
         return true;
     }
