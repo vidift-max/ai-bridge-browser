@@ -30,6 +30,7 @@ public final class RemoteSessionGuard {
 
     public synchronized boolean accept(String id, long sequence, long commandExpiry, long now) {
         if (state != State.ACTIVE || !samePairing(id)) return false;
+        if (sequence <= 0 || lastSequence == Long.MAX_VALUE) return false;
         if (expiresAtEpochSeconds <= now) {
             state = State.EXPIRED;
             return false;
