@@ -50,6 +50,11 @@ public final class RemoteAudioSignalPolicy {
         }
     }
 
+    /** Terminal HTTP responses mean the authenticated pairing cannot carry media anymore. */
+    public static boolean isTerminalSessionStatus(int status) {
+        return status == 401 || status == 403 || status == 404 || status == 410;
+    }
+
     private static Set<String> keys(JSONObject object) {
         Set<String> result = new HashSet<>();
         Iterator<String> iterator = object.keys();
