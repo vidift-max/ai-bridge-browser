@@ -70,6 +70,11 @@ public final class RemoteAudioSignalPolicy {
         return pairingId != null && !pairingId.trim().isEmpty() && sessionActive;
     }
 
+    /** The operator may request microphone access only while the relay confirms a live lease. */
+    public static boolean isServerApprovalActive(String state, long expiresAtMillis, long nowMillis) {
+        return "ACTIVE".equals(state) && expiresAtMillis > nowMillis;
+    }
+
     /** Terminal HTTP responses mean the authenticated pairing cannot carry media anymore. */
     public static boolean isTerminalSessionStatus(int status) {
         return status == 401 || status == 403 || status == 404 || status == 410;
