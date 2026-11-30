@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import com.vidiftmax.tabletremotecontrol.remote.AndroidKeystoreGitHubCredentials;
 import com.vidiftmax.tabletremotecontrol.remote.GitHubInboxCredentialPolicy;
+import com.vidiftmax.tabletremotecontrol.remote.GitHubCommandInboxSettingsStore;
 
 /**
  * Owner-local provisioning and revocation of the read-only GitHub inbox token.
@@ -27,17 +28,26 @@ public final class GitHubInboxCredentialActivity extends Activity {
     private static final int REQUEST_OWNER_AUTH = 5101;
     private static final int ACTION_STORE = 1;
     private static final int ACTION_REVOKE = 2;
+    private static final int ACTION_SAVE_TARGET = 3;
 
     private EditText tokenInput;
     private TextView status;
+    private TextView targetStatus;
+    private EditText ownerInput;
+    private EditText repositoryInput;
+    private EditText branchInput;
+    private EditText pathInput;
     private AndroidKeystoreGitHubCredentials credentials;
+    private GitHubCommandInboxSettingsStore settingsStore;
     private int pendingAction;
     private String pendingToken;
+    private String[] pendingTarget;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         credentials = new AndroidKeystoreGitHubCredentials(this);
+        settingsStore = new GitHubCommandInboxSettingsStore(this);
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -70,6 +80,46 @@ public final class GitHubInboxCredentialActivity extends Activity {
         status.setPadding(0, 0, 0, dp(12));
         root.addView(status);
         refreshStatus();
+
+        TextView targetTitle = new TextView(this);
+        targetTitle.setText("DESTINO DO INBOX (SEM SEGREDOS)");
+        targetTitle.setTextColor(Color.rgb(226, 190, 112));
+        targetTitle.setTextSize(16);
+        targetTitle.setPadding(0, dp(18), 0, dp(8));
+        root.addView(targetTitle);
+
+        targetStatus = new TextView(this);
+        targetStatus.setTextColor(Color.WHITE);
+        targetStatus.setTextSize(13);
+        root.addView(targetStatus);
+
+        ownerInput = createTextField("Proprietário GitHub");
+        repositoryInput = createTextField("Repositório privado de controle");
+        branchInput = createTextField("Branch (ex.: main)");
+        pathInput = createTextField("Caminho (ex.: inbox/AI-01.json)");
+        root.addView(ownerInput);
+        root.addView(repositoryInput);
+        root.addView(branchInput);
+        root.addView(pathInput);
+        loadTargetFields();
+
+        Button saveTarget = new Button(this);
+        saveTarget.setText("Salvar destino do inbox");
+        saveTarget.setOnClickListener(v -> requestOwnerAuthentication(ACTION_SAVE_TARGET));
+        root.addView(saveTarget);
+
+        Button clearTarget = new Button(this);
+        clearTarget.setText("Apagar configuração do inbox");
+        clearTarget.setOnClickListener(v -> {
+            settingsStore.clear();
+            ownerInput.setText("");
+            repositoryInput.setText("");
+            branchInput.setText("");
+            pathInput.setText("");
+            refreshStatus();
+            Toast.makeText(this, "Configuração local removida.", Toast.LENGTH_LONG).show();
+        });
+        root.addView(clearTarget);
 
         tokenInput = new EditText(this);
         tokenInput.setSingleLine(true);
@@ -108,7 +158,20 @@ public final class GitHubInboxCredentialActivity extends Activity {
     }
 
     private void requestOwnerAuthentication(int action) {
-        if (action == ACTION_STORE) {
+        if (action == ACTION_SAVE_TARGET) {
+            String owner = ownerInput.getText().toString().trim();
+            String repository = repositoryInput.getText().toString().trim();
+            String branch = branchInput.getText().toString().trim();
+            String path = pathInput.getText().toString().trim();
+            try {
+                com.vidiftmax.tabletremotecontrol.remote.GitHubCommandInboxConfig
+                        .validateTarget(owner, repository, branch, path);
+                pendingTarget = new String[] {owner, repository, branch, path};
+            } catch (IllegalArgumentException invalid) {
+                Toast.makeText(this, "Destino inválido. Revise proprietário, repositório, branch e caminho.", Toast.LENGTH_LONG).show();
+                return;
+            }
+        } else if (action == ACTION_STORE) {
             String candidate = tokenInput.getText().toString();
             if (!GitHubInboxCredentialPolicy.isValid(candidate)) {
                 tokenInput.setError("Formato de token inválido.");
@@ -122,6 +185,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
         KeyguardManager keyguard = getSystemService(KeyguardManager.class);
         if (keyguard == null || !keyguard.isDeviceSecure()) {
             pendingToken = null;
+            pendingTarget = null;
             Toast.makeText(this, "Configure um bloqueio de tela seguro no Android.", Toast.LENGTH_LONG).show();
             return;
         }
@@ -129,6 +193,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
                 "Confirmar proprietário", "Autorize esta operação localmente.");
         if (confirmation == null) {
             pendingToken = null;
+            pendingTarget = null;
             Toast.makeText(this, "Autenticação local indisponível. Operação bloqueada.", Toast.LENGTH_LONG).show();
             return;
         }
@@ -144,7 +209,10 @@ public final class GitHubInboxCredentialActivity extends Activity {
                 Toast.makeText(this, "Autenticação não confirmada. Nenhuma alteração realizada.", Toast.LENGTH_LONG).show();
                 return;
             }
-            if (pendingAction == ACTION_STORE && pendingToken != null) {
+            if (pendingAction == ACTION_SAVE_TARGET && pendingTarget != null) {
+                settingsStore.save(pendingTarget[0], pendingTarget[1], pendingTarget[2], pendingTarget[3]);
+                Toast.makeText(this, "Destino do inbox salvo localmente. Nenhuma conexão foi iniciada.", Toast.LENGTH_LONG).show();
+            } else if (pendingAction == ACTION_STORE && pendingToken != null) {
                 credentials.storeBearerToken(pendingToken);
                 tokenInput.setText("");
                 Toast.makeText(this, "Credencial protegida armazenada localmente.", Toast.LENGTH_LONG).show();
@@ -157,6 +225,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
             Toast.makeText(this, "Não foi possível concluir a operação segura.", Toast.LENGTH_LONG).show();
         } finally {
             pendingToken = null;
+            pendingTarget = null;
             pendingAction = 0;
             if (tokenInput != null) tokenInput.setText("");
         }
@@ -164,8 +233,33 @@ public final class GitHubInboxCredentialActivity extends Activity {
 
     private void refreshStatus() {
         status.setText(credentials.hasStoredCredential()
-                ? "Estado: credencial armazenada (integridade será verificada ao utilizá-la)."
-                : "Estado: nenhuma credencial armazenada.");
+                ? "Credencial: armazenada no Android Keystore."
+                : "Credencial: não configurada.");
+        if (targetStatus != null) {
+            targetStatus.setText(settingsStore.hasSettings()
+                    ? "Destino: configuração local válida."
+                    : "Destino: ainda não configurado.");
+        }
+    }
+
+    private EditText createTextField(String hint) {
+        EditText field = new EditText(this);
+        field.setSingleLine(true);
+        field.setTextColor(Color.WHITE);
+        field.setHintTextColor(Color.GRAY);
+        field.setHint(hint);
+        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        field.setSaveEnabled(false);
+        return field;
+    }
+
+    private void loadTargetFields() {
+        GitHubCommandInboxSettingsStore.Settings saved = settingsStore.load();
+        if (saved == null) return;
+        ownerInput.setText(saved.owner);
+        repositoryInput.setText(saved.repository);
+        branchInput.setText(saved.branch);
+        pathInput.setText(saved.path);
     }
 
     private int dp(int value) {
@@ -174,6 +268,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
 
     @Override protected void onDestroy() {
         pendingToken = null;
+        pendingTarget = null;
         if (tokenInput != null) tokenInput.setText("");
         super.onDestroy();
     }
