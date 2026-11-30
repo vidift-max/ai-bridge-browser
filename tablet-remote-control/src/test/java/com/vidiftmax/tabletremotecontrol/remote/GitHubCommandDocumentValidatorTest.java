@@ -60,6 +60,15 @@ public final class GitHubCommandDocumentValidatorTest {
                 .put("commands", new JSONArray()).put("unexpected", true)));
     }
 
+    @Test public void rejectsNonStringStateAndPairingId() throws Exception {
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", 7).put("pairingId", PAIRING)
+                .put("commands", new JSONArray())));
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", 1234567890123456789L)
+                .put("commands", new JSONArray())));
+    }
+
     @Test public void rejectsMissingOrMalformedPairingId() throws Exception {
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
                 .put("state", "ACTIVE").put("commands", new JSONArray())));
