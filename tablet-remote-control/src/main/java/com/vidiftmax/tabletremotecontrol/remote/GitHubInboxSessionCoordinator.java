@@ -26,7 +26,7 @@ public final class GitHubInboxSessionCoordinator {
             long expiresAtEpochSeconds,
             long expiresInSeconds,
             RemoteCommandPoller.Listener listener) throws Exception {
-        if (ownerConfirmation == null || !ownerConfirmation.consumeFor(pairingId)) {
+        if (ownerConfirmation == null) {
             throw new SecurityException("fresh owner approval for exact pairing required");
         }
         if (context == null || listener == null
@@ -42,7 +42,7 @@ public final class GitHubInboxSessionCoordinator {
                             context, pairingId, guard);
             RemoteCommandPoller poller =
                     new RemoteCommandPoller(source, pairingId, guard, listener);
-            if (!poller.start(expiresAtEpochSeconds, expiresInSeconds)) {
+            if (!poller.start(expiresAtEpochSeconds, expiresInSeconds, ownerConfirmation)) {
                 guard.failClosed();
                 return null;
             }
