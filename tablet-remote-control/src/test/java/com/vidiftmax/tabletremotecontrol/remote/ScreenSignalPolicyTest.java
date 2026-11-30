@@ -36,7 +36,7 @@ public class ScreenSignalPolicyTest {
         assertFalse(ScreenSignalPolicy.valid("SCREEN_ICE_CANDIDATE",
                 new JSONObject(candidate.toString()).put("unexpected", "field")));
         assertFalse(ScreenSignalPolicy.valid("SCREEN_ICE_CANDIDATE",
-                new JSONObject(candidate.toString()).put("candidate", candidate.optString("candidate") + "\\r\\nm=audio 9")));
+                new JSONObject(candidate.toString()).put("candidate", candidate.optString("candidate") + "\r\nm=audio 9")));
     }
 
     @Test public void acceptsStopOnlyWithEmptyPayload() throws Exception {
