@@ -32,6 +32,8 @@ jobs:
           node-version: "22"
       - name: Install Worker tooling
         run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check local credential provisioner syntax
+        run: node --check remote-control/scripts/provision-credential.mjs
       - name: Test command validation policy
         run: npm run test:remote-control
       - name: Type-check relay Worker
