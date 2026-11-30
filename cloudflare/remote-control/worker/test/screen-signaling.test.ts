@@ -67,7 +67,7 @@ describe("screen signaling payload policy", () => {
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, sdpMid: "audio" })).toBe(false);
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, sdpMLineIndex: 1 })).toBe(false);
     expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, password: "secret" })).toBe(false);
-    expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, candidate: candidate.candidate + "\\r\\nm=audio 9" })).toBe(false);
+    expect(screenSignalPayloadValid("SCREEN_ICE_CANDIDATE", { ...candidate, candidate: candidate.candidate + "\r\nm=audio 9" })).toBe(false);
   });
 
   it("accepts screen stop only with an empty payload", () => {
