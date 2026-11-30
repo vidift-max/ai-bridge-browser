@@ -19,6 +19,10 @@ This is a separate Android application module, not a feature packaged inside AI 
 - Strict command payload validator and local pairing/lease/sequence guard.
 - Unit tests for URL validation, command payloads, sequence/replay, expiry and STOP/REVOKE state transitions (using the standalone module's real JSON test dependency).
 
+## Operator mode
+
+The standalone APK now contains an operator console that claims a one-time pairing code using a separate AI identity, receives the tablet's video-only WebRTC stream, and can send bounded TAP/SWIPE/BACK/HOME/RECENTS/STOP commands. This source milestone still needs fresh CI and physical two-device end-to-end testing. It is a human-operated UI; it does not prove GPT-6/ChatGPT runtime compatibility.
+
 ## Not yet a working remote-control product
 
 - The relay Worker has not been deployed and D1 migrations have not been applied.
