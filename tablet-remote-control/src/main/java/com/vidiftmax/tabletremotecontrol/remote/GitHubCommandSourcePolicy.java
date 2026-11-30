@@ -12,9 +12,9 @@ public final class GitHubCommandSourcePolicy {
      * and returns only commands newer than the locally accepted sequence.
      */
     public static JSONObject normalize(JSONObject document, String pairingId,
-                                        long afterSequence) {
+                                        String deviceId, long afterSequence) {
         if (afterSequence < 0
-                || !GitHubCommandDocumentValidator.belongsToPairing(document, pairingId)) {
+                || !GitHubCommandDocumentValidator.belongsToPairing(document, pairingId, deviceId)) {
             throw new IllegalArgumentException("GitHub inbox document is invalid for this session");
         }
 
@@ -41,6 +41,8 @@ public final class GitHubCommandSourcePolicy {
         try {
             return new JSONObject()
                     .put("state", document.getString("state"))
+                    .put("pairingId", pairingId)
+                    .put("deviceId", deviceId)
                     .put("commands", fresh);
         } catch (Exception failure) {
             throw new IllegalArgumentException("GitHub inbox response could not be normalized");
