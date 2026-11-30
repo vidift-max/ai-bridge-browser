@@ -22,7 +22,7 @@ public final class GitHubCommandInboxSettingsStore {
         public final String branch;
         public final String path;
 
-        private Settings(String owner, String repository, String branch, String path) {
+        Settings(String owner, String repository, String branch, String path) {
             this.owner = owner;
             this.repository = repository;
             this.branch = branch;
@@ -54,14 +54,15 @@ public final class GitHubCommandInboxSettingsStore {
                 || !preferences.contains(BRANCH) || !preferences.contains(PATH)) {
             return null;
         }
-        String owner = preferences.getString(OWNER, null);
-        String repository = preferences.getString(REPOSITORY, null);
-        String branch = preferences.getString(BRANCH, null);
-        String path = preferences.getString(PATH, null);
         try {
+            String owner = preferences.getString(OWNER, null);
+            String repository = preferences.getString(REPOSITORY, null);
+            String branch = preferences.getString(BRANCH, null);
+            String path = preferences.getString(PATH, null);
             GitHubCommandInboxConfig.validateTarget(owner, repository, branch, path);
             return new Settings(owner, repository, branch, path);
-        } catch (IllegalArgumentException invalid) {
+        } catch (RuntimeException invalid) {
+            // Includes wrong persisted value types and malformed target data.
             clear();
             return null;
         }
