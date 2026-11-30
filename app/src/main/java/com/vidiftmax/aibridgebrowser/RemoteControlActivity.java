@@ -106,7 +106,7 @@ public final class RemoteControlActivity extends Activity {
         LinearLayout notice = card();
         notice.addView(label("LIMITES DE SEGURANÇA", 12, ACCENT, true));
         explanationView = label(
-                "O relay troca apenas metadados de pareamento. Mesmo após aprovação, esta versão ainda não busca nem executa comandos remotos, não captura a tela e não usa WebRTC.",
+                "O relay troca apenas metadados. O áudio WebRTC P2P só começa após aprovação local e toque explícito; depende de um operador compatível. Não há captura de tela nem execução de comandos remotos.",
                 13, TEXT, false);
         notice.addView(explanationView);
         page.addView(notice);
@@ -146,7 +146,7 @@ public final class RemoteControlActivity extends Activity {
         page.addView(back);
 
         page.addView(label(
-                "Ainda não implementado: recebimento/execução de comandos, captura de tela e WebRTC. Não existe acesso remoto operacional nesta versão.",
+                "Ainda não implementado: recebimento/execução de comandos e captura de tela. O motor WebRTC do tablet aguarda um cliente operador compatível; chamadas reais ainda não foram validadas.",
                 12, MUTED, false));
         setContentView(scroll);
         refreshStatus();
@@ -429,7 +429,7 @@ public final class RemoteControlActivity extends Activity {
         relayView.setText(relay == null ? "URL do relay não configurada."
                 : "Relay configurado: " + relay + " · sem implantação/validação de conexão nesta tela.");
         if (state == RemoteSessionState.ACTIVE) {
-            explanationView.setText("Aprovação local e estado ACTIVE confirmados. A execução de comandos, a captura de tela e a transmissão continuam desativadas.");
+            explanationView.setText("Aprovação local e estado ACTIVE confirmados. Comandos e captura de tela continuam desativados. O áudio só inicia após toque explícito e permissão do microfone.");
         }
     }
 
