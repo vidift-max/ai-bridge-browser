@@ -8,7 +8,7 @@ Both routes require an existing AI bearer credential and an exact pairing partic
 - POST /v1/remote/pairings/{pairingId}/audio/signals — enqueue one signal.
 - GET /v1/remote/pairings/{pairingId}/audio/signals?after={signalId} — poll signals sent by the other participant.
 
-Only the exact ACTIVE pairing and unexpired lease are eligible. Each sender has its own contiguous sequence beginning at 1. Polling excludes the caller's own signals and returns `nextSenderSequence` for the authenticated caller, allowing Android to reconcile a lost POST acknowledgement before sending the next signal. Signals expire after 60 seconds; expired rows remain available to preserve the sender sequence while the pairing is active and are cleaned after the pairing ends.
+Only the exact ACTIVE pairing and unexpired lease are eligible. Each sender has its own contiguous sequence beginning at 1. Polling excludes the caller's own signals and returns `nextSenderSequence` for the authenticated caller, allowing Android to reconcile a lost POST acknowledgement before sending the next signal. Signals expire after 60 seconds. Rows remain available while the pairing is active to preserve the sender sequence; all signaling rows for a pairing are purged on the first audio request after STOP, REVOKE, or lease expiry.
 
 ## Signal payload allow-list
 - AUDIO_OFFER / AUDIO_ANSWER: { "sdp": "<bounded SDP>" }, max 12,000 characters; SDP must begin with `v=0` and contain exactly one `m=audio` media section (no video, data, text, or other media sections).
