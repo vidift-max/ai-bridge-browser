@@ -9,13 +9,13 @@ import static org.junit.Assert.*;
 
 public final class RemoteAudioSignalPolicyTest {
     @Test public void acceptsBoundedOfferAndAnswerOnly() throws Exception {
-        JSONObject valid = new JSONObject().put("sdp", "v=0\\r\\no=- 1 1 IN IP4 127.0.0.1\\r\\ns=-\\r\\nt=0 0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111\\r\\n");
+        JSONObject valid = new JSONObject().put("sdp", "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n");
         assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER", valid));
         assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_ANSWER", valid));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER", new JSONObject()
                 .put("sdp", "v=0").put("url", "https://example.invalid")));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER", new JSONObject()
-                .put("sdp", "v=0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111\\r\\nm=video 9 UDP/TLS/RTP/SAVPF 96")));
+                .put("sdp", "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=video 9 UDP/TLS/RTP/SAVPF 96")));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER",
                 new JSONObject().put("sdp", "x".repeat(12001))));
     }
