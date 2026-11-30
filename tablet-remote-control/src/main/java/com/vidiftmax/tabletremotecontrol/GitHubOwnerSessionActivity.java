@@ -14,6 +14,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.vidiftmax.tabletremotecontrol.remote.GitHubInboxSessionCoordinator;
+import com.vidiftmax.tabletremotecontrol.remote.GitHubCommandInboxSettingsStore;
+import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptSettingsStore;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuardRegistry;
@@ -35,6 +37,7 @@ public final class GitHubOwnerSessionActivity extends Activity {
     private final RemoteSessionGuard guard = RemoteSessionGuardRegistry.shared();
     private EditText pairingInput;
     private TextView status;
+    private TextView channelStatus;
     private String pendingPairingId;
     private RemoteCommandPoller poller;
 
@@ -67,6 +70,12 @@ public final class GitHubOwnerSessionActivity extends Activity {
         instructions.setPadding(0, dp(16), 0, dp(16));
         root.addView(instructions);
 
+        channelStatus = new TextView(this);
+        channelStatus.setTextColor(Color.rgb(205, 211, 222));
+        channelStatus.setPadding(0, 0, 0, dp(16));
+        root.addView(channelStatus);
+        refreshChannelConfiguration();
+
         pairingInput = new EditText(this);
         pairingInput.setSingleLine(true);
         pairingInput.setHint("ID de pareamento (UUID)");
@@ -89,6 +98,11 @@ public final class GitHubOwnerSessionActivity extends Activity {
         stop.setText("STOP — encerrar sessão");
         stop.setOnClickListener(v -> stopLocally());
         root.addView(stop);
+
+        Button revoke = new Button(this);
+        revoke.setText("REVOGAR PAREAMENTO");
+        revoke.setOnClickListener(v -> revokePairingLocally());
+        root.addView(revoke);
 
         status = new TextView(this);
         status.setText("SESSÃO INATIVA. Nenhuma leitura será iniciada antes da aprovação.");
@@ -180,6 +194,7 @@ public final class GitHubOwnerSessionActivity extends Activity {
                 return;
             }
             status.setText("SESSÃO ATIVA por até 10 minutos. Pairing ID: " + approvedPairing);
+            refreshChannelConfiguration();
         } catch (Exception failure) {
             LocalRemoteControlSwitch.setEnabled(false);
             guard.failClosed();
@@ -197,6 +212,44 @@ public final class GitHubOwnerSessionActivity extends Activity {
         LocalRemoteControlSwitch.setEnabled(false);
         pendingPairingId = null;
         status.setText("STOP local executado. Sessão desativada.");
+    }
+
+    private void revokePairingLocally() {
+        if (poller != null) {
+            poller.stop();
+            poller = null;
+        }
+        guard.revoke();
+        LocalRemoteControlSwitch.setEnabled(false);
+        pendingPairingId = null;
+        status.setText("PAREAMENTO REVOGADO LOCALMENTE. Uma nova aprovação será necessária.");
+    }
+
+    private void refreshChannelConfiguration() {
+        GitHubCommandInboxSettingsStore.Settings inbox =
+                new GitHubCommandInboxSettingsStore(this).load();
+        GitHubReceiptSettingsStore.Settings receipt =
+                new GitHubReceiptSettingsStore(this).load();
+        StringBuilder summary = new StringBuilder("CONFIGURAÇÃO DOS CANAIS\n");
+        if (inbox == null) {
+            summary.append("Entrada: NÃO CONFIGURADA\n");
+        } else {
+            summary.append("Entrada: ").append(inbox.owner).append("/")
+                    .append(inbox.repository).append(" @ ").append(inbox.branch)
+                    .append(" — somente leitura\n");
+        }
+        if (receipt == null) {
+            summary.append("Respostas: NÃO CONFIGURADAS\n");
+        } else {
+            summary.append("Respostas: ").append(receipt.owner).append("/")
+                    .append(receipt.repository).append(" @ ").append(receipt.branch)
+                    .append("\nID lógico do dispositivo: ").append(receipt.deviceId)
+                    .append(" — escrita independente\n");
+        }
+        summary.append("Estado local: ").append(guard.state().name())
+                .append("\nPareamento: ")
+                .append(pairingInput == null ? "gerado ao abrir a tela" : pairingInput.getText().toString());
+        channelStatus.setText(summary.toString());
     }
 
     @Override protected void onDestroy() {
