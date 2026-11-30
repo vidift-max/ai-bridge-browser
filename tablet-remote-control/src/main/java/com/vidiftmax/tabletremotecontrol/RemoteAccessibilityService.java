@@ -26,8 +26,8 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     }
 
     @Override public void onInterrupt() {
-        // The poller treats interruption as loss of the execution channel.
-        connectedInstance = null;
+        // Accessibility interruption is a hard local fail-closed boundary.
+        failClosed();
     }
 
     public void setRemoteControlEnabled(boolean enabled) {
@@ -76,13 +76,20 @@ public final class RemoteAccessibilityService extends AccessibilityService {
         return performGlobalAction(action);
     }
 
-    @Override public boolean onUnbind(android.content.Intent intent) {
+    private void failClosed() {
+        LocalRemoteControlSwitch.setEnabled(false);
+        stopService(new android.content.Intent(this, ScreenCaptureService.class));
+        stopService(new android.content.Intent(this, ScreenVideoService.class));
         if (connectedInstance == this) connectedInstance = null;
+    }
+
+    @Override public boolean onUnbind(android.content.Intent intent) {
+        failClosed();
         return super.onUnbind(intent);
     }
 
     @Override public void onDestroy() {
-        if (connectedInstance == this) connectedInstance = null;
+        failClosed();
         super.onDestroy();
     }
 }
