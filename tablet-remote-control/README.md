@@ -24,9 +24,9 @@ This is a separate Android application module, not a feature packaged inside AI 
 - The relay Worker has not been deployed and D1 migrations have not been applied.
 - No real relay URL or provisioned device credential exists in this module.
 - No Keystore-backed credential provider is wired.
-- The local UI does not yet configure a relay or complete pairing.
+- The local owner UI can save an HTTPS relay URL, store an existing bearer credential using Android Keystore, create a one-time pairing code, poll for an operator claim, and require an explicit local approval tap. The relay itself is still undeployed, so this cannot yet be used against a live service.
 - Screen frames are currently acquired and immediately closed; no screen video transport or operator viewer exists.
-- The command poller and Accessibility gesture dispatcher are not connected. No network command can currently trigger a tap.
+- The active command poller and Accessibility gesture dispatcher are not connected. No network command can currently trigger a tap.
 - The ChatGPT operator path has not been proven compatible with this relay protocol.
 - No physical tablet installation or end-to-end device test has been performed.
 
