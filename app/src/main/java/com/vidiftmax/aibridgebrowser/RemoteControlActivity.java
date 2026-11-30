@@ -43,6 +43,7 @@ public final class RemoteControlActivity extends Activity {
     private boolean checkingAudioApproval;
     private boolean activityResumed;
     private long audioApprovalRequestGeneration;
+    private long pendingAudioPermissionGeneration;
     private long serverAudioExpiresAtMillis;
 
     private TextView stateView;
@@ -172,6 +173,9 @@ public final class RemoteControlActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_RECORD_AUDIO) {
+            if (pendingAudioPermissionGeneration == 0L
+                    || pendingAudioPermissionGeneration != audioApprovalRequestGeneration) return;
+            pendingAudioPermissionGeneration = 0L;
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 requestAudioPermissionAndStart();
             } else {
@@ -368,6 +372,7 @@ public final class RemoteControlActivity extends Activity {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                         != PackageManager.PERMISSION_GRANTED) {
                     relayView.setText("Sessão confirmada. Aguardando sua autorização explícita para o microfone…");
+                    pendingAudioPermissionGeneration = requestGeneration;
                     requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
                     return;
                 }
@@ -426,6 +431,8 @@ public final class RemoteControlActivity extends Activity {
     }
 
     private void endAudioCall() {
+        audioApprovalRequestGeneration++;
+        pendingAudioPermissionGeneration = 0L;
         serverAudioExpiresAtMillis = 0L;
         checkingAudioApproval = false;
         WebRtcAudioCall call = audioCall;
