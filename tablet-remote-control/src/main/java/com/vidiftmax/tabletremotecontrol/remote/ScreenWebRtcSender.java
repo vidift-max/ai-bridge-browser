@@ -326,6 +326,7 @@ public final class ScreenWebRtcSender implements AutoCloseable {
 
     private void closeWithError(String safeMessage) {
         if (closed.compareAndSet(false, true)) {
+            signaling.send("SCREEN_STOP", new JSONObject(), signalingCallback());
             listener.onError(safeMessage);
             releaseResources();
         }
