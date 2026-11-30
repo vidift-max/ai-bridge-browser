@@ -27,12 +27,21 @@ jobs:
           gradle-version: "9.6.0"
       - name: Run Android unit tests
         run: gradle :app:testDebugUnitTest
-      - name: Build debug APK
+      - name: Build AI Bridge Browser debug APK
         run: gradle :app:assembleDebug
-      - name: Upload debug APK for authorized tablet validation
+      - name: Build standalone Tablet Remote Control debug APK
+        run: gradle :tablet-remote-control:assembleDebug
+      - name: Upload AI Bridge Browser APK
         uses: actions/upload-artifact@v4
         with:
           name: ai-bridge-browser-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload standalone Tablet Remote Control APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tablet-remote-control-debug-apk
+          path: tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk
           if-no-files-found: error
           retention-days: 7
