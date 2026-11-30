@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
+import android.provider.Settings;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -72,6 +73,15 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams captureParams = matchWrap();
         captureParams.topMargin = dp(24);
         root.addView(startCapture, captureParams);
+
+        Button accessibility = new Button(this);
+        accessibility.setText("Configurar permissão de controle");
+        accessibility.setAllCaps(false);
+        accessibility.setOnClickListener(v ->
+                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        LinearLayout.LayoutParams accessibilityParams = matchWrap();
+        accessibilityParams.topMargin = dp(12);
+        root.addView(accessibility, accessibilityParams);
 
         Button stop = new Button(this);
         stop.setText("STOP — encerrar acesso remoto");
