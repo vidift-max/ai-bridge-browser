@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -16,16 +17,24 @@ import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.IBinder;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptPublisher;
+import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptPublisherFactory;
+import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptPolicy;
+import com.vidiftmax.tabletremotecontrol.remote.OwnerApprovedScreenCapture;
+
 /**
- * Consent-gated local screen capture.
- * Frames are acquired only to verify capture and are immediately closed;
- * this class does not persist, upload, or transmit screen contents.
+ * Consent-gated local screen capture. Optional one-shot upload is available
+ * only when explicitly requested by the owner and configured for a private
+ * receipt repository. Frames are never persisted locally.
  */
 public final class ScreenCaptureService extends Service {
     public static final String EXTRA_RESULT_CODE = "capture_result_code";
     public static final String EXTRA_RESULT_DATA = "capture_result_data";
+    public static final String EXTRA_UPLOAD_ONE_FRAME = "upload_one_frame";
     private static final String CHANNEL_ID = "tablet_remote_screen_capture";
     private static final int NOTIFICATION_ID = 7102;
 
@@ -33,6 +42,10 @@ public final class ScreenCaptureService extends Service {
     private VirtualDisplay virtualDisplay;
     private ImageReader imageReader;
     private final AtomicBoolean stopping = new AtomicBoolean(false);
+    private final AtomicBoolean frameHandled = new AtomicBoolean(false);
+    private boolean uploadOneFrame;
+    private OwnerApprovedScreenCapture captureConsent;
+    private GitHubReceiptPublisher receiptPublisher;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -45,6 +58,16 @@ public final class ScreenCaptureService extends Service {
         if (consent == null || resultCode != android.app.Activity.RESULT_OK) {
             stopSelf();
             return START_NOT_STICKY;
+        }
+        uploadOneFrame = intent.getBooleanExtra(EXTRA_UPLOAD_ONE_FRAME, false);
+        if (uploadOneFrame) {
+            try {
+                captureConsent = OwnerApprovedScreenCapture.fromMediaProjectionConsent(resultCode, consent);
+                receiptPublisher = GitHubReceiptPublisherFactory.create(this);
+            } catch (Exception unavailable) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
         }
         createChannel();
         Notification notification = new Notification.Builder(this, CHANNEL_ID)
@@ -81,7 +104,22 @@ public final class ScreenCaptureService extends Service {
                 Image image = null;
                 try {
                     image = reader.acquireLatestImage();
-                    // Deliberately do not inspect, store, or transmit pixels in this milestone.
+                    if (image != null && uploadOneFrame && frameHandled.compareAndSet(false, true)) {
+                        byte[] png = encodeBoundedPng(image);
+                        if (png == null) {
+                            stopCapture();
+                        } else {
+                            receiptPublisher.publishPng(png, captureConsent,
+                                    new GitHubReceiptPublisher.Callback() {
+                                        @Override public void onPublished(String path) {
+                                            stopCapture();
+                                        }
+                                        @Override public void onError(String safeMessage) {
+                                            stopCapture();
+                                        }
+                                    });
+                        }
+                    }
                 } catch (RuntimeException ignored) {
                     stopCapture();
                 } finally {
@@ -106,6 +144,11 @@ public final class ScreenCaptureService extends Service {
             try { projection.stop(); } catch (RuntimeException ignored) { }
             projection = null;
         }
+        if (receiptPublisher != null) {
+            receiptPublisher.shutdown();
+            receiptPublisher = null;
+        }
+        captureConsent = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
@@ -116,6 +159,51 @@ public final class ScreenCaptureService extends Service {
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }
+
+    private byte[] encodeBoundedPng(Image image) {
+        Bitmap padded = null;
+        Bitmap cropped = null;
+        Bitmap scaled = null;
+        try {
+            Image.Plane[] planes = image.getPlanes();
+            if (planes == null || planes.length != 1) return null;
+            Image.Plane plane = planes[0];
+            int pixelStride = plane.getPixelStride();
+            int rowStride = plane.getRowStride();
+            if (pixelStride != 4 || rowStride < image.getWidth() * pixelStride) return null;
+            int paddedWidth = rowStride / pixelStride;
+            ByteBuffer buffer = plane.getBuffer();
+            buffer.rewind();
+            padded = Bitmap.createBitmap(paddedWidth, image.getHeight(), Bitmap.Config.ARGB_8888);
+            padded.copyPixelsFromBuffer(buffer);
+            cropped = Bitmap.createBitmap(padded, 0, 0, image.getWidth(), image.getHeight());
+
+            int width = cropped.getWidth();
+            int height = cropped.getHeight();
+            float scale = Math.min(1f, Math.min(1280f / width, 1280f / height));
+            while (scale >= 0.10f) {
+                int targetWidth = Math.max(1, Math.round(width * scale));
+                int targetHeight = Math.max(1, Math.round(height * scale));
+                if (scaled != null) { scaled.recycle(); scaled = null; }
+                scaled = Bitmap.createScaledBitmap(cropped, targetWidth, targetHeight, true);
+                ByteArrayOutputStream output = new ByteArrayOutputStream();
+                if (!scaled.compress(Bitmap.CompressFormat.PNG, 100, output)) return null;
+                byte[] bytes = output.toByteArray();
+                if (bytes.length <= GitHubReceiptPolicy.MAX_PNG_BYTES) {
+                    GitHubReceiptPolicy.requirePng(bytes);
+                    return bytes;
+                }
+                scale *= 0.80f;
+            }
+            return null;
+        } catch (Exception invalidFrame) {
+            return null;
+        } finally {
+            if (scaled != null && scaled != cropped) scaled.recycle();
+            if (cropped != null && cropped != padded) cropped.recycle();
+            if (padded != null) padded.recycle();
+        }
+    }
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
