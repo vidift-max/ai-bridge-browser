@@ -19,11 +19,9 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     }
 
     public boolean dispatchApprovedTap(float normalizedX, float normalizedY) {
-        if (!Float.isFinite(normalizedX) || !Float.isFinite(normalizedY)
-                || normalizedX < 0f || normalizedX > 1f
-                || normalizedY < 0f || normalizedY > 1f) return false;
-        float x = normalizedized(normalizedX) * getResources().getDisplayMetrics().widthPixels;
-        float y = normalizedized(normalizedY) * getResources().getDisplayMetrics().heightPixels;
+        if (!RemoteGesturePolicy.validNormalizedPoint(normalizedX, normalizedY)) return false;
+        float x = RemoteGesturePolicy.clampNormalized(normalizedX) * getResources().getDisplayMetrics().widthPixels;
+        float y = RemoteGesturePolicy.clampNormalized(normalizedY) * getResources().getDisplayMetrics().heightPixels;
         Path path = new Path();
         path.moveTo(x, y);
         GestureDescription gesture = new GestureDescription.Builder()
@@ -32,5 +30,4 @@ public final class RemoteAccessibilityService extends AccessibilityService {
         return dispatchGesture(gesture, null, null);
     }
 
-    private float normalizedized(float value) { return Math.max(0f, Math.min(1f, value)); }
 }
