@@ -18,6 +18,7 @@ import android.widget.Toast;
 import com.vidiftmax.tabletremotecontrol.remote.AndroidKeystoreGitHubReceiptCredentials;
 import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptPolicy;
 import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptSettingsStore;
+import com.vidiftmax.tabletremotecontrol.remote.GitHubCommandInboxSettingsStore;
 
 /**
  * Owner-authenticated setup for the separate private receipt repository.
@@ -113,6 +114,12 @@ public final class GitHubReceiptSetupActivity extends Activity {
                 String root = rootInput.getText().toString().trim();
                 String device = deviceInput.getText().toString().trim();
                 GitHubReceiptPolicy.validateTarget(owner, repo, branch, root, device);
+                GitHubCommandInboxSettingsStore.Settings inbox =
+                        new GitHubCommandInboxSettingsStore(this).load();
+                if (inbox != null && inbox.owner.equalsIgnoreCase(owner)
+                        && inbox.repository.equalsIgnoreCase(repo)) {
+                    throw new IllegalArgumentException("receipt repository must be separate from command inbox");
+                }
                 pendingTarget = new String[] {owner, repo, branch, root, device};
             } catch (IllegalArgumentException invalid) {
                 Toast.makeText(this, "Destino inválido. Use diretório receipts e ID de dispositivo válido.", Toast.LENGTH_LONG).show();
