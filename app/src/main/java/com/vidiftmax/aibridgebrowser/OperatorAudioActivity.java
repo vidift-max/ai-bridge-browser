@@ -183,9 +183,9 @@ public final class OperatorAudioActivity extends Activity {
         }
         client.getStatus(pairingId, new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
-                checkingApprovalForStart = false;
                 if (requestGeneration != approvalRequestGeneration
                         || !activityResumed || isFinishing() || isDestroyed()) return;
+                checkingApprovalForStart = false;
                 String state = response.optString("state", "UNKNOWN");
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
                 if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
@@ -206,10 +206,10 @@ public final class OperatorAudioActivity extends Activity {
             }
 
             @Override public void onError(String message) {
-                checkingApprovalForStart = false;
-                serverExpiresAtMillis = 0L;
-                if (requestGeneration == approvalRequestGeneration
+                if (requestGeneration != approvalRequestGeneration
                         && activityResumed && !isFinishing() && !isDestroyed()) {
+                    checkingApprovalForStart = false;
+                    serverExpiresAtMillis = 0L;
                     statusView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
                 }
             }
