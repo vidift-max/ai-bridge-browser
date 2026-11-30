@@ -2,6 +2,9 @@ package com.vidiftmax.tabletremotecontrol.remote;
 
 import android.content.Context;
 
+import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
+import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
+
 /**
  * Composes the GitHub inbox source with the existing local lease/poller.
  *
