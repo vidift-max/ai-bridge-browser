@@ -88,8 +88,10 @@ public final class RemoteAudioSignalingClient {
                 body.put("payload", safePayload);
                 body.put("sequence", sequence);
                 JSONObject response = request("POST", endpoint(), body);
-                if (response.optInt("_httpStatus", 0) != 202) {
-                    postError(callback, "O relay não aceitou o sinal de áudio.");
+                int status = response.optInt("_httpStatus", 0);
+                if (status != 202) {
+                    if (RemoteAudioSignalPolicy.isTerminalSessionStatus(status)) postSessionEnded(callback);
+                    else postError(callback, "O relay não aceitou o sinal de áudio.");
                     return;
                 }
                 // Advance only after HTTP 202; transient failures can safely retry the same sequence.
@@ -173,7 +175,13 @@ public final class RemoteAudioSignalingClient {
             int status = connection.getResponseCode();
             InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
             String text = stream == null ? "{}" : readBounded(stream);
-            JSONObject response = new JSONObject(text);
+            JSONObject response;
+            try {
+                response = new JSONObject(text);
+            } catch (JSONException malformed) {
+                response = new JSONObject();
+                response.put("_invalidJson", true);
+            }
             response.put("_httpStatus", status);
             return response;
         } finally {
