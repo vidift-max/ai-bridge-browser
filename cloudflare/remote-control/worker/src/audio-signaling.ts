@@ -61,7 +61,8 @@ export async function handleAudioSignal(
 ): Promise<Response> {
   const now = Math.floor(Date.now() / 1000);
   if (pairing.status !== "ACTIVE" || pairing.expires_at <= now) return error(410, "audio_session_not_active");
-  if (request.method === "POST") {\n    if (!await allowSignalRate(env, principal.aiId, now)) return error(429, "audio_signal_rate_limited");
+  if (request.method === "POST") {
+    if (!await allowSignalRate(env, principal.aiId, now)) return error(429, "audio_signal_rate_limited");
     const input = await readJson(request);
     if (!input || Object.keys(input).sort().join(",") !== "payload,sequence,type" ||
         !Number.isSafeInteger(input.sequence) || (input.sequence as number) <= 0 ||
