@@ -29,15 +29,22 @@ public final class GitHubInboxSessionCoordinator {
             throw new SecurityException("exact pending owner pairing and local prerequisites required");
         }
 
-        OwnerApprovedRemoteCommandSource source =
-                GitHubCommandInboxSourceFactory.createForPendingOwnerApproval(
-                        context, pairingId, guard);
-        RemoteCommandPoller poller =
-                new RemoteCommandPoller(source, pairingId, guard, listener);
-        if (!poller.start(expiresAtEpochSeconds, expiresInSeconds)) {
+        try {
+            OwnerApprovedRemoteCommandSource source =
+                    GitHubCommandInboxSourceFactory.createForPendingOwnerApproval(
+                            context, pairingId, guard);
+            RemoteCommandPoller poller =
+                    new RemoteCommandPoller(source, pairingId, guard, listener);
+            if (!poller.start(expiresAtEpochSeconds, expiresInSeconds)) {
+                guard.failClosed();
+                return null;
+            }
+            return poller;
+        } catch (Exception failure) {
+            // Credential/config/source preparation failures must not leave a
+            // pending pairing available for an accidental retry or stale UI.
             guard.failClosed();
-            return null;
+            throw failure;
         }
-        return poller;
     }
 }
