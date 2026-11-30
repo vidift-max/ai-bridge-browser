@@ -3,6 +3,7 @@ package com.vidiftmax.tabletremotecontrol;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,6 +21,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.vidiftmax.tabletremotecontrol.remote.AndroidKeystoreRelayCredentials;
+import com.vidiftmax.tabletremotecontrol.remote.AudioWebRtcSession;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteControlRelayClient;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
@@ -34,6 +36,7 @@ import org.json.JSONObject;
  */
 public final class MainActivity extends Activity {
     private static final int REQUEST_SCREEN_CAPTURE = 7101;
+    private static final int REQUEST_AUDIO_PERMISSION = 7102;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView status;
     private EditText relayUrlInput;
@@ -43,6 +46,7 @@ public final class MainActivity extends Activity {
     private AndroidKeystoreRelayCredentials credentials;
     private RemoteControlRelayClient relayClient;
     private RemoteCommandPoller commandPoller;
+    private AudioWebRtcSession audioSession;
     private RemoteSessionGuard sessionGuard;
     private String pairingId;
     private long sessionExpiresAt;
@@ -172,7 +176,11 @@ public final class MainActivity extends Activity {
         addButton(root, "Configurar permissão de controle", v ->
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)), 8);
 
-        addSection(root, "4. SEGURANÇA");
+        addSection(root, "4. ÁUDIO BIDIRECIONAL");
+        addButton(root, "Iniciar chamada de áudio (microfone)", v -> startAudioCall(), 8);
+        addButton(root, "Encerrar chamada de áudio", v -> stopAudioCall(), 8);
+
+        addSection(root, "5. SEGURANÇA");
         addButton(root, "STOP — encerrar sessão e captura", v -> stopRemote(), 8);
         addButton(root, "REVOGAR pareamento", v -> revokePairing(), 8);
 
@@ -328,10 +336,55 @@ public final class MainActivity extends Activity {
                 }).show();
     }
 
+    private void startAudioCall() {
+        if (!ensureRelayReady() || pairingId == null
+                || sessionGuard.state() != RemoteSessionGuard.State.ACTIVE) {
+            status.setText("A chamada exige pareamento aprovado e sessão ativa.");
+            return;
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO_PERMISSION);
+            return;
+        }
+        if (audioSession != null) audioSession.close();
+        try {
+            audioSession = new AudioWebRtcSession(this, setupStore.getRelayUrl(), credentials,
+                    pairingId, true, new AudioWebRtcSession.Listener() {
+                @Override public void onState(String state) { status.setText("Áudio: " + state); }
+                @Override public void onError(String message) { status.setText(message); audioSession = null; }
+            });
+            audioSession.start();
+            status.setText("Chamada iniciada. Aguardando o operador atender.");
+        } catch (Exception failure) {
+            audioSession = null;
+            status.setText("Não foi possível iniciar o áudio. Verifique a permissão do microfone.");
+        }
+    }
+
+    private void stopAudioCall() {
+        if (audioSession != null) {
+            audioSession.hangup();
+            audioSession = null;
+        }
+        status.setText("Chamada de áudio encerrada neste tablet.");
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_AUDIO_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startAudioCall();
+            } else {
+                status.setText("Microfone não autorizado. Nenhum áudio foi transmitido.");
+            }
+        }
+    }
+
     private void stopRemote() {
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();
+        stopAudioCall();
         sessionGuard.stop();
         stopService(new Intent(this, ScreenCaptureService.class));
         stopService(new Intent(this, ScreenVideoService.class));
@@ -354,6 +407,7 @@ public final class MainActivity extends Activity {
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();
+        stopAudioCall();
         sessionGuard.revoke();
         stopService(new Intent(this, ScreenCaptureService.class));
         stopService(new Intent(this, ScreenVideoService.class));
@@ -425,6 +479,7 @@ public final class MainActivity extends Activity {
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();
+        if (audioSession != null) { audioSession.close(); audioSession = null; }
         if (sessionGuard.state() == RemoteSessionGuard.State.ACTIVE) {
             sessionGuard.failClosed();
             if (relayClient != null && pairingId != null) {
