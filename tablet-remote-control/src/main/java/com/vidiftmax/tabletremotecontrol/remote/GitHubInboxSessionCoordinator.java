@@ -18,6 +18,24 @@ import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
 public final class GitHubInboxSessionCoordinator {
     private GitHubInboxSessionCoordinator() { }
 
+    public static RemoteCommandPoller startWithPrivateReceiptsAfterOwnerConfirmation(
+            Context context,
+            String pairingId,
+            OwnerCredentialConfirmation ownerConfirmation,
+            RemoteSessionGuard guard,
+            long expiresAtEpochSeconds,
+            long expiresInSeconds,
+            RemoteCommandPoller.Listener ownerListener) throws Exception {
+        GitHubReceiptPublisher publisher = GitHubReceiptPublisherFactory.create(context);
+        RemoteCommandPoller.Listener receiptListener =
+                new GitHubReceiptCommandListener(pairingId, publisher, ownerListener);
+        RemoteCommandPoller poller = startAfterOwnerCredentialConfirmation(
+                context, pairingId, ownerConfirmation, guard, expiresAtEpochSeconds,
+                expiresInSeconds, receiptListener);
+        if (poller == null) publisher.shutdown();
+        return poller;
+    }
+
     public static RemoteCommandPoller startAfterOwnerCredentialConfirmation(
             Context context,
             String pairingId,
