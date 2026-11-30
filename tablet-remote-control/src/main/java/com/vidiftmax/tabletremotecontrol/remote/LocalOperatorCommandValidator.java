@@ -16,7 +16,9 @@ public final class LocalOperatorCommandValidator {
     public static boolean valid(JSONObject envelope, String suppliedToken,
             String expectedToken, long nowEpochSeconds, long lastAcceptedSequence) {
         if (envelope == null || !strongToken(suppliedToken) || !strongToken(expectedToken)
-                || nowEpochSeconds <= 0 || lastAcceptedSequence < 0) return false;
+                || nowEpochSeconds <= 0 || lastAcceptedSequence < 0
+                || lastAcceptedSequence == Long.MAX_VALUE
+                || nowEpochSeconds > Long.MAX_VALUE - MAX_LIFETIME_SECONDS) return false;
         if (!MessageDigest.isEqual(suppliedToken.getBytes(StandardCharsets.UTF_8),
                 expectedToken.getBytes(StandardCharsets.UTF_8))) return false;
         if (!exactKeys(envelope, "commandId", "sessionId", "sequence",
@@ -48,10 +50,9 @@ public final class LocalOperatorCommandValidator {
 
     private static long exactLong(JSONObject object, String key) {
         Object value = object.opt(key);
-        if (!(value instanceof Number)) return Long.MIN_VALUE;
-        double number = ((Number) value).doubleValue();
-        if (!Double.isFinite(number) || number != Math.rint(number)
-                || number < Long.MIN_VALUE || number > Long.MAX_VALUE) return Long.MIN_VALUE;
+        // org.json parses integral JSON numbers as Integer or Long. Reject Double,
+        // including values such as 1.0, to avoid precision loss in security counters.
+        if (!(value instanceof Integer) && !(value instanceof Long)) return Long.MIN_VALUE;
         return ((Number) value).longValue();
     }
 
