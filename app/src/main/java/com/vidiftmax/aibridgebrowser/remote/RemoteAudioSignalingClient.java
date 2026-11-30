@@ -35,11 +35,6 @@ public final class RemoteAudioSignalingClient {
         default void onSessionEnded() { }
     }
 
-    /** HTTP responses that mean the remote pairing can no longer carry media. */
-    public static boolean isTerminalSessionStatus(int status) {
-        return status == 401 || status == 403 || status == 404 || status == 410;
-    }
-
     private final String baseUrl;
     private final String bearerToken;
     private final String pairingId;
@@ -119,7 +114,7 @@ public final class RemoteAudioSignalingClient {
                 JSONObject response = request("GET", endpoint() + "?after=" + after, null);
                 int status = response.optInt("_httpStatus", 0);
                 if (status != 200) {
-                    if (isTerminalSessionStatus(status)) postSessionEnded(callback);
+                    if (RemoteAudioSignalPolicy.isTerminalSessionStatus(status)) postSessionEnded(callback);
                     else postError(callback, "Não foi possível consultar a sinalização do áudio.");
                     return;
                 }
