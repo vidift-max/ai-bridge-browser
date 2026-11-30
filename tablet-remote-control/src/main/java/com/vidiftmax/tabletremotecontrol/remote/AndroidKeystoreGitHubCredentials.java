@@ -34,6 +34,11 @@ public final class AndroidKeystoreGitHubCredentials {
                 .getSharedPreferences(STORE, Context.MODE_PRIVATE);
     }
 
+    /** Returns presence only; never decrypts or exposes the stored token. */
+    public synchronized boolean hasStoredCredential() {
+        return preferences.contains(TOKEN);
+    }
+
     /** Stores only after the caller's owner-consent flow has authenticated locally. */
     public synchronized void storeBearerToken(String token) throws Exception {
         GitHubInboxCredentialPolicy.requireValid(token);
