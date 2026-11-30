@@ -118,7 +118,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json(202, { pairingId: found.pairing_id, state: "WAITING_FOR_LOCAL_APPROVAL", approvalRequiredOnTablet: true });
   }
 
-  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke)|\/audio\/signals)?$/.exec(path);
+  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke)|\/audio\/signals|\/screen\/signals)?$/.exec(path);
   if (!match || !pairingId(match[1])) return fail(404, "not_found");
   const id = match[1];
   const action = match[2] || "status";
@@ -199,6 +199,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       await env.DB.batch([
         env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now),
         env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+        env.DB.prepare("DELETE FROM remote_screen_signals WHERE pairing_id=?").bind(id),
       ]);
       pairing.status = "EXPIRED";
     }
@@ -231,6 +232,7 @@ async function route(request: Request, env: Env): Promise<Response> {
           : "DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'",
       ).bind(id),
       env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+      env.DB.prepare("DELETE FROM remote_screen_signals WHERE pairing_id=?").bind(id),
     ]);
     return json(200, { pairingId: id, state: next });
   }
@@ -240,6 +242,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       await env.DB.batch([
         env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now),
         env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+        env.DB.prepare("DELETE FROM remote_screen_signals WHERE pairing_id=?").bind(id),
       ]);
       pairing.status = "EXPIRED";
     }
