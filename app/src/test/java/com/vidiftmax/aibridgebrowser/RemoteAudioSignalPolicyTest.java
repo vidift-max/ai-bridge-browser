@@ -51,6 +51,17 @@ public final class RemoteAudioSignalPolicyTest {
         assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(null, now + 1L, now));
     }
 
+    @Test public void signalingPollMustMatchPairingAndContainValidCursor() {
+        assertTrue(RemoteAudioSignalPolicy.isValidSignalPollResponse(
+                "pairing-1", "pairing-1", true, 1L));
+        assertFalse(RemoteAudioSignalPolicy.isValidSignalPollResponse(
+                "pairing-2", "pairing-1", true, 1L));
+        assertFalse(RemoteAudioSignalPolicy.isValidSignalPollResponse(
+                "pairing-1", "pairing-1", false, 1L));
+        assertFalse(RemoteAudioSignalPolicy.isValidSignalPollResponse(
+                "pairing-1", "pairing-1", true, 0L));
+    }
+
     @Test public void serverApprovalMustMatchExactPairingIdentity() {
         long now = 1_000_000L;
         assertTrue(RemoteAudioSignalPolicy.isServerApprovalActive(
