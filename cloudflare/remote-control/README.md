@@ -71,3 +71,15 @@ The current WebRTC configuration uses public Google STUN only and no TURN. Direc
 - No ChatGPT Live session integration is implemented. This is a custom Android-to-operator WebRTC path.
 - No paid TURN, hosted voice, OpenAI API, or other paid service is enabled. Do not incur cost without explicit authorization.
 - Successful CI is not evidence of deployed or working live audio.
+
+
+## AI credential provisioning (local operator action)
+
+Migration `0004_remote_ai_credentials.sql` creates an isolated hashed-token registry used by the Worker. After the database ID is set and migrations 0001–0004 have been explicitly applied, provision each identity from the `cloudflare/` directory:
+
+```sh
+node remote-control/scripts/provision-credential.mjs --ai-id AI-01 --apply
+node remote-control/scripts/provision-credential.mjs --ai-id AI-02 --apply
+```
+
+The script requires `--apply`, inserts only the SHA-256 digest, and prints the bearer exactly once after successful insertion. Enter each bearer directly into the corresponding device's local app Keystore screen. Never paste bearer values into GitHub, issue comments, or ChatGPT. The script has not been run; no credentials have been created.
