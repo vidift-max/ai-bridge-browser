@@ -375,7 +375,7 @@ public final class RemoteControlActivity extends Activity {
             }
 
             @Override public void onError(String message) {
-                if (requestGeneration != audioApprovalRequestGeneration
+                if (requestGeneration == audioApprovalRequestGeneration
                         && activityResumed && !isFinishing() && !isDestroyed()) {
                     checkingAudioApproval = false;
                     serverAudioExpiresAtMillis = 0L;
