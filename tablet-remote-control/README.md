@@ -8,16 +8,33 @@ This is a separate Android application module, not a feature packaged inside AI 
 - Minimum Android version: API 29
 - No paid service is required by this module.
 
-## Current implementation boundary
+## Implemented foundations
 
-The standalone launcher shell is in place. It does **not** yet provide a working remote session:
-- no screen capture or screen streaming;
-- no operator viewer or remote command execution;
-- no active relay pairing integration;
-- no MediaProjection consent flow;
-- no AccessibilityService activation or command dispatch.
+- Standalone launcher and package identity.
+- Android MediaProjection system-consent request and foreground capture service.
+- Local STOP for the capture service.
+- User-enabled AccessibilityService declaration with no window-content retrieval.
+- HTTPS-only relay client ported into this module; it accepts a credential provider interface and does not persist credentials itself.
+- Pairing, approval, status, command-polling, STOP and REVOKE relay calls.
+- Strict command payload validator and local pairing/lease/sequence guard.
+- Unit tests for URL validation, command payloads, sequence/replay, expiry and STOP/REVOKE state transitions.
 
-Those capabilities must be implemented and tested in this module before describing the APK as a functioning remote controller. Android screen capture and Accessibility access must remain explicitly approved by the tablet owner. STOP/REVOKE must be effective before remote operation is enabled.
+## Not yet a working remote-control product
+
+- The relay Worker has not been deployed and D1 migrations have not been applied.
+- No real relay URL or provisioned device credential exists in this module.
+- No Keystore-backed credential provider is wired.
+- The local UI does not yet configure a relay or complete pairing.
+- Screen frames are currently acquired and immediately closed; no screen video transport or operator viewer exists.
+- The command poller and Accessibility gesture dispatcher are not connected. No network command can currently trigger a tap.
+- The ChatGPT operator path has not been proven compatible with this relay protocol.
+- No physical tablet installation or end-to-end device test has been performed.
+
+## Security boundaries
+
+Android system consent is required for MediaProjection. Accessibility must be enabled manually by the tablet owner. The relay is only a message broker; local approval, session identity, sequence, command expiry and payload validation must be rechecked on-device. If the relay is unreachable or the lease expires, the device must fail closed. STOP and REVOKE cannot be described as instantaneous while the device is offline.
+
+No Worker deployment, D1 migration, paid service activation, or Cloudflare resource modification is part of this change.
 
 ## Build
 
