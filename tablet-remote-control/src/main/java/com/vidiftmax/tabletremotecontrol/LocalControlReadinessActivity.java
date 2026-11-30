@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -65,6 +66,26 @@ public final class LocalControlReadinessActivity extends Activity {
         explanation.setLineSpacing(dp(5), 1.0f);
         explanation.setGravity(Gravity.CENTER);
         root.addView(explanation);
+
+        Button inboxSetup = new Button(this);
+        inboxSetup.setText("Configurar credencial de leitura do inbox");
+        inboxSetup.setOnClickListener(v ->
+                startActivity(new android.content.Intent(this, GitHubInboxCredentialActivity.class)));
+        root.addView(inboxSetup);
+
+        Button receiptSetup = new Button(this);
+        receiptSetup.setText("Configurar canal privado de respostas");
+        receiptSetup.setOnClickListener(v ->
+                startActivity(new android.content.Intent(this, GitHubReceiptSetupActivity.class)));
+        root.addView(receiptSetup);
+
+        TextView boundary = new TextView(this);
+        boundary.setText("Configurar credenciais não inicia polling, não aprova pareamento e não ativa Acessibilidade ou captura.");
+        boundary.setTextColor(Color.rgb(170, 180, 195));
+        boundary.setTextSize(13);
+        boundary.setGravity(Gravity.CENTER);
+        boundary.setPadding(0, dp(16), 0, 0);
+        root.addView(boundary);
 
         scroll.addView(root, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT,
