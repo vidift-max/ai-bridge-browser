@@ -37,7 +37,7 @@ This is a standalone Android application, separate from AI Bridge Browser.
 | 07 | STOP and owner REVOKE API methods | PASS in source; UI/execution wiring pending |
 | 08 | Strict TAP/SWIPE/system-command payload validation | PASS in source; unit tests present |
 | 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests present |
-| 10 | Run standalone module unit tests and build its APK in CI | CI workflow corrected to run both app and standalone test tasks; fresh run pending |
+| 10 | Run standalone module unit tests and build its APK in CI | PASS — Android Build run `46360494517` completed SUCCESS on corrected source commit `fa55f35222297c00874590d079c714a4778d498c`; `debug-build` job succeeded and uploaded standalone artifact `15350400554`. |
 
 ## FM-05 — CI failure diagnosis and correction
 
@@ -46,7 +46,7 @@ This is a standalone Android application, separate from AI Bridge Browser.
 - Corrected by retrieving the token from the injected `RelayCredentials` provider inside the request worker, validating it, and only then constructing the Authorization header.
 - Correction commit: `fa55f35222297c00874590d079c714a4778d498c`.
 - The documentation-head run `46360298519` also failed because it contained the same broken source revision.
-- A fresh CI run against the corrected source is required; no build PASS is claimed yet.
+- Fresh Android Build run `46360494517` completed SUCCESS on corrected source commit `fa55f35222297c00874590d079c714a4778d498c`; `debug-build` job succeeded. The run uploaded standalone APK artifact `15350400554` (`tablet-remote-control-debug-apk`, 822,378 bytes as ZIP). This confirms compilation and unit-test workflow success, not runtime or end-to-end remote-control readiness.
 
 ## FM-04 — credential storage hardening
 
