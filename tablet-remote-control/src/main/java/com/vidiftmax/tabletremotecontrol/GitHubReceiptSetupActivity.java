@@ -25,9 +25,10 @@ import com.vidiftmax.tabletremotecontrol.remote.GitHubReceiptSettingsStore;
  */
 public final class GitHubReceiptSetupActivity extends Activity {
     private static final int REQUEST_OWNER_AUTH = 8201;
-    private static final int ACTION_SAVE = 1;
-    private static final int ACTION_REVOKE = 2;
-    private static final int ACTION_CLEAR_TARGET = 3;
+    private static final int ACTION_SAVE_TARGET = 1;
+    private static final int ACTION_SAVE_TOKEN = 2;
+    private static final int ACTION_REVOKE = 3;
+    private static final int ACTION_CLEAR_TARGET = 4;
 
     private EditText ownerInput, repositoryInput, branchInput, rootInput, deviceInput, tokenInput;
     private TextView status;
@@ -77,7 +78,7 @@ public final class GitHubReceiptSetupActivity extends Activity {
         root.addView(rootInput); root.addView(deviceInput);
         loadTarget();
 
-        Button saveTarget = button("Salvar destino privado", () -> requestAuth(ACTION_SAVE));
+        Button saveTarget = button("Salvar destino privado", () -> requestAuth(ACTION_SAVE_TARGET));
         root.addView(saveTarget);
         Button clearTarget = button("Remover destino salvo", () -> requestAuth(ACTION_CLEAR_TARGET));
         root.addView(clearTarget);
@@ -88,7 +89,7 @@ public final class GitHubReceiptSetupActivity extends Activity {
         tokenInput.setSaveEnabled(false);
         tokenInput.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         root.addView(tokenInput);
-        root.addView(button("Armazenar / substituir token", () -> requestAuth(ACTION_SAVE)));
+        root.addView(button("Armazenar / substituir token", () -> requestAuth(ACTION_SAVE_TOKEN)));
         root.addView(button("Revogar token local", () -> requestAuth(ACTION_REVOKE)));
 
         TextView warning = new TextView(this);
@@ -104,7 +105,7 @@ public final class GitHubReceiptSetupActivity extends Activity {
     }
 
     private void requestAuth(int action) {
-        if (action == ACTION_SAVE) {
+        if (action == ACTION_SAVE_TARGET || action == ACTION_SAVE_TOKEN) {
             try {
                 String owner = ownerInput.getText().toString().trim();
                 String repo = repositoryInput.getText().toString().trim();
@@ -117,13 +118,15 @@ public final class GitHubReceiptSetupActivity extends Activity {
                 Toast.makeText(this, "Destino inválido. Use diretório receipts e ID de dispositivo válido.", Toast.LENGTH_LONG).show();
                 return;
             }
-            String candidate = tokenInput.getText().toString();
-            if (!GitHubReceiptPolicy.isValidBearerToken(candidate)) {
-                tokenInput.setError("Formato de token inválido.");
-                pendingTarget = null;
-                return;
+            if (action == ACTION_SAVE_TOKEN) {
+                String candidate = tokenInput.getText().toString();
+                if (!GitHubReceiptPolicy.isValidBearerToken(candidate)) {
+                    tokenInput.setError("Formato de token inválido.");
+                    pendingTarget = null;
+                    return;
+                }
+                pendingToken = candidate;
             }
-            pendingToken = candidate;
         }
 
         KeyguardManager keyguard = getSystemService(KeyguardManager.class);
@@ -151,11 +154,13 @@ public final class GitHubReceiptSetupActivity extends Activity {
                 Toast.makeText(this, "Autenticação não confirmada. Sem alterações.", Toast.LENGTH_LONG).show();
                 return;
             }
-            if (pendingAction == ACTION_SAVE && pendingTarget != null && pendingToken != null) {
+            if (pendingAction == ACTION_SAVE_TARGET && pendingTarget != null) {
                 settings.save(pendingTarget[0], pendingTarget[1], pendingTarget[2],
                         pendingTarget[3], pendingTarget[4]);
+                Toast.makeText(this, "Destino privado salvo. Controle remoto continua desativado.", Toast.LENGTH_LONG).show();
+            } else if (pendingAction == ACTION_SAVE_TOKEN && pendingToken != null) {
                 credentials.storeBearerToken(pendingToken);
-                Toast.makeText(this, "Destino e credencial de respostas armazenados separadamente.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Credencial de respostas armazenada no Keystore.", Toast.LENGTH_LONG).show();
             } else if (pendingAction == ACTION_REVOKE) {
                 credentials.clear();
                 Toast.makeText(this, "Credencial de respostas revogada localmente.", Toast.LENGTH_LONG).show();
