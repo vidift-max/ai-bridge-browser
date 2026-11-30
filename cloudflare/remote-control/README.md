@@ -12,7 +12,7 @@ This directory contains the authenticated Cloudflare Worker relay and D1 schema 
 - Enforces command allow-lists, strict payload schemas, monotonic sequence numbers, and request limits.
 - Supports owner-side REVOKE and participant STOP.
 - Provides audio signaling endpoints for bounded WebRTC offer/answer/ICE/hang-up metadata.
-- Android code includes an operator audio screen, a signaling client, and a WebRTC audio engine. The microphone permission is declared in the manifest; the app requests it only after the user explicitly starts audio.
+- Android code includes an operator audio screen, a signaling client, and a WebRTC audio engine. Both devices revalidate the exact ACTIVE server pairing before microphone permission/start. The engine acquires Android voice-communication audio focus, mutes the local track on focus loss, never auto-unmutes on focus regain, and restores the previous audio mode when closed. The microphone permission is requested only after explicit user action.
 - WebRTC media is intended to flow peer-to-peer using DTLS-SRTP. D1 stores signaling metadata only, never audio frames.
 
 ## Audio signaling endpoints
@@ -62,7 +62,8 @@ The current WebRTC configuration uses public Google STUN only and no TURN. Direc
 
 ## Privacy, security, and cost boundaries
 
-- No microphone auto-start; explicit user action and Android permission are required.
+- No microphone auto-start; exact server approval, explicit user action, and Android permission are required.
+- Android audio-focus loss disables the local microphone track; regaining focus never auto-unmutes.
 - No recording, transcription, camera, screen sharing, or background microphone use is part of this implementation.
 - The tablet owner can stop/revoke the remote session; terminal session state must tear down audio.
 - No audio frames are sent to or stored by D1, Worker logs, or the command queue.
