@@ -11,6 +11,9 @@ on:
       - "app/build.gradle.kts"
       - "app/src/main/AndroidManifest.xml"
       - ".github/workflows/remote-control-security.yml"
+      - "cloudflare/**"
+      - "remote-control/protocol-v1.md"
+      - "remote-control/pairing-relay-10-rounds.md"
   workflow_dispatch:
 
 permissions:
@@ -35,3 +38,24 @@ jobs:
         run: gradle :app:testDebugUnitTest
       - name: Assemble debug APK
         run: gradle :app:assembleDebug
+
+  remote-control-relay-validation:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Worker tooling
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Test command validation policy
+        run: npm run test:remote-control
+      - name: Type-check relay Worker
+        run: npx tsc --noEmit -p remote-control/tsconfig.json
+      - name: Bundle relay without deploying
+        run: npx wrangler deploy --dry-run --config remote-control/wrangler.toml

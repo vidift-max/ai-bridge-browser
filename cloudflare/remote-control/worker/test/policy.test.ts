@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { payloadValid } from "../src/index";
+
+describe("remote command payload policy", () => {
+  it("accepts TAP with normalized coordinates and exact keys", () => {
+    expect(payloadValid("TAP", { x: 0, y: 1 })).toBe(true);
+    expect(payloadValid("TAP", { x: 0.5, y: 0.5 })).toBe(true);
+  });
+
+  it("rejects out-of-range, non-finite and extra TAP fields", () => {
+    expect(payloadValid("TAP", { x: -0.01, y: 0.5 })).toBe(false);
+    expect(payloadValid("TAP", { x: Number.NaN, y: 0.5 })).toBe(false);
+    expect(payloadValid("TAP", { x: 0.5, y: 0.5, text: "unexpected" })).toBe(false);
+  });
+
+  it("accepts bounded integer SWIPE duration only", () => {
+    expect(payloadValid("SWIPE", { x1: 0, y1: 0, x2: 1, y2: 1, duration_ms: 50 })).toBe(true);
+    expect(payloadValid("SWIPE", { x1: 0, y1: 0, x2: 1, y2: 1, duration_ms: 10000 })).toBe(true);
+    expect(payloadValid("SWIPE", { x1: 0, y1: 0, x2: 1, y2: 1, duration_ms: 49 })).toBe(false);
+    expect(payloadValid("SWIPE", { x1: 0, y1: 0, x2: 1, y2: 1, duration_ms: 50.5 })).toBe(false);
+  });
+
+  it("requires empty payload for navigation and STOP commands", () => {
+    for (const type of ["BACK", "HOME", "RECENTS", "STOP"]) {
+      expect(payloadValid(type, {})).toBe(true);
+      expect(payloadValid(type, { x: 0.5 })).toBe(false);
+    }
+  });
+
+  it("rejects unknown commands and malformed payloads", () => {
+    expect(payloadValid("EXECUTE_SHELL", {})).toBe(false);
+    expect(payloadValid("TAP", null)).toBe(false);
+    expect(payloadValid("SWIPE", [])).toBe(false);
+  });
+});
