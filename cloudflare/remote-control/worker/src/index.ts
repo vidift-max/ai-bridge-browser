@@ -233,7 +233,10 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "GET" && action === "status") {
     if (pairing.status === "ACTIVE" && pairing.expires_at <= now) {
-      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now).run();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now),
+        env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+      ]);
       pairing.status = "EXPIRED";
     }
     return json(200, { pairingId: id, state: pairing.status, expiresAt: pairing.expires_at || null, lastSequence: pairing.last_sequence });
