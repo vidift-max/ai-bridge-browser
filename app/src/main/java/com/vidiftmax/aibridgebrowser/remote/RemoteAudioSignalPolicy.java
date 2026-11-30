@@ -21,8 +21,7 @@ public final class RemoteAudioSignalPolicy {
             if ("AUDIO_OFFER".equals(type) || "AUDIO_ANSWER".equals(type)) {
                 if (!keys.equals(setOf("sdp"))) return false;
                 String sdp = payload.getString("sdp");
-                return !sdp.isEmpty() && sdp.length() <= MAX_SDP_CHARS
-                        && sdp.contains("v=0") && !hasForbiddenControl(sdp);
+                return isAudioOnlySdp(sdp);
             }
             if ("AUDIO_ICE_CANDIDATE".equals(type)) {
                 Set<String> required = setOf("candidate", "sdpMid", "sdpMLineIndex");
@@ -31,7 +30,8 @@ public final class RemoteAudioSignalPolicy {
                 Object candidateValue = payload.get("candidate");
                 if (!(candidateValue instanceof String)) return false;
                 String candidate = (String) candidateValue;
-                if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_CHARS) return false;
+                if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_CHARS
+                        || !candidate.startsWith("candidate:") || hasForbiddenControl(candidate)) return false;
                 Object mid = payload.get("sdpMid");
                 if (mid != JSONObject.NULL && (!(mid instanceof String) || ((String) mid).length() > 64)) return false;
                 Object lineValue = payload.get("sdpMLineIndex");
@@ -48,6 +48,17 @@ public final class RemoteAudioSignalPolicy {
         } catch (JSONException invalid) {
             return false;
         }
+    }
+
+    /** Enforces the media boundary: exactly an audio SDP section, never video/data. */
+    public static boolean isAudioOnlySdp(String sdp) {
+        if (sdp == null || sdp.isEmpty() || sdp.length() > MAX_SDP_CHARS
+                || !sdp.startsWith("v=0") || hasForbiddenControl(sdp)) return false;
+        boolean hasAudio = sdp.contains("\\nm=audio ");
+        return hasAudio && !sdp.contains("\\nm=video ")
+                && !sdp.contains("\\nm=application ")
+                && !sdp.contains("\\rm=video ")
+                && !sdp.contains("\\rm=application ");
     }
 
     /** Terminal HTTP responses mean the authenticated pairing cannot carry media anymore. */
