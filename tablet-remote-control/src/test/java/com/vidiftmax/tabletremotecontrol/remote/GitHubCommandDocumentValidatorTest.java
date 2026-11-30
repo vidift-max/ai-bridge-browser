@@ -25,6 +25,18 @@ public final class GitHubCommandDocumentValidatorTest {
         assertTrue(GitHubCommandDocumentValidator.valid(document));
     }
 
+    @Test public void enforcesMaximumCommandCount() throws Exception {
+        JSONArray maximum = new JSONArray();
+        for (int i = 1; i <= 256; i++) {
+            maximum.put(new JSONObject().put("sequence", i));
+        }
+        assertTrue(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", maximum)));
+        maximum.put(new JSONObject().put("sequence", 257));
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", maximum)));
+    }
+
     @Test public void rejectsStoppedDocumentContainingCommands() throws Exception {
         JSONObject document = new JSONObject()
                 .put("state", "STOPPED").put("pairingId", PAIRING)
