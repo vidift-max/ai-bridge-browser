@@ -20,6 +20,7 @@
             </intent-filter>
         </activity>
         <service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+        <service android:name=".ScreenVideoService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <service
             android:name=".RemoteAccessibilityService"
             android:exported="false"
