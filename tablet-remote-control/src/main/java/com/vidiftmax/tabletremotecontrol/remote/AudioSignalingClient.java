@@ -118,8 +118,16 @@ public final class AudioSignalingClient {
                     }
                     nextCursor = signal.optLong("signalId");
                 }
-                if (nextCursor > after && !preferences.edit().putLong(cursorKey, nextCursor).commit()) {
-                    postError(callback, "Não foi possível confirmar o cursor de áudio.");
+                long nextSenderSequence = response.optLong("nextSenderSequence", -1L);
+                if (nextSenderSequence <= 0 || nextSenderSequence > Long.MAX_VALUE - 1) {
+                    postError(callback, "Sequência do emissor de áudio inválida.");
+                    return;
+                }
+                SharedPreferences.Editor editor = preferences.edit()
+                        .putLong(sendKey, nextSenderSequence - 1L);
+                if (nextCursor > after) editor.putLong(cursorKey, nextCursor);
+                if (!editor.commit()) {
+                    postError(callback, "Não foi possível confirmar o cursor/sequência de áudio.");
                     return;
                 }
                 postResult(callback, response);
