@@ -83,10 +83,11 @@ public final class GitHubOwnerSessionActivity extends Activity {
         pairingInput.setHintTextColor(Color.GRAY);
         pairingInput.setText(UUID.randomUUID().toString());
         root.addView(pairingInput);
+        refreshChannelConfiguration();
 
         Button generate = new Button(this);
         generate.setText("Gerar novo ID");
-        generate.setOnClickListener(v -> pairingInput.setText(UUID.randomUUID().toString()));
+        generate.setOnClickListener(v -> { pairingInput.setText(UUID.randomUUID().toString()); refreshChannelConfiguration(); });
         root.addView(generate);
 
         Button approve = new Button(this);
