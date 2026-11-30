@@ -8,11 +8,11 @@ Both routes require an existing AI bearer credential and an exact pairing partic
 - POST /v1/remote/pairings/{pairingId}/audio/signals — enqueue one signal.
 - GET /v1/remote/pairings/{pairingId}/audio/signals?after={signalId} — poll signals sent by the other participant.
 
-Only the exact ACTIVE pairing and unexpired lease are eligible. Each sender has its own contiguous sequence beginning at 1. Polling excludes the caller's own signals. Signals expire after 60 seconds and are removed during polling.
+Only the exact ACTIVE pairing and unexpired lease are eligible. Each sender has its own contiguous sequence beginning at 1. Polling excludes the caller's own signals and returns `nextSenderSequence` for the authenticated caller, allowing Android to reconcile a lost POST acknowledgement before sending the next signal. Signals expire after 60 seconds; expired rows remain available to preserve the sender sequence while the pairing is active and are cleaned after the pairing ends.
 
 ## Signal payload allow-list
-- AUDIO_OFFER / AUDIO_ANSWER: { "sdp": "<bounded SDP>" }, max 12,000 characters.
-- AUDIO_ICE_CANDIDATE: bounded candidate, sdpMid, sdpMLineIndex and optional usernameFragment.
+- AUDIO_OFFER / AUDIO_ANSWER: { "sdp": "<bounded SDP>" }, max 12,000 characters; SDP must begin with `v=0` and contain exactly one `m=audio` media section (no video, data, text, or other media sections).
+- AUDIO_ICE_CANDIDATE: bounded `candidate:` syntax without control characters, sdpMid, sdpMLineIndex and optional usernameFragment.
 - AUDIO_HANGUP: {}.
 Unknown keys, oversized payloads, malformed values, replay/gap sequence, inactive sessions, and cross-session access fail closed. No arbitrary URLs or binary/base64 media fields are accepted. D1 stores signaling metadata only; media must use WebRTC DTLS-SRTP P2P.
 
