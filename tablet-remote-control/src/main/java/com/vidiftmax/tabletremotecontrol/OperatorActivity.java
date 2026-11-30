@@ -53,6 +53,7 @@ public final class OperatorActivity extends Activity {
                     if ("ACTIVE".equals(state)) {
                         if (viewer == null) startViewer();
                         if (viewer == null) status.setText("Sessão ativa. Aguardando o tablet iniciar a transmissão.");
+                        handler.postDelayed(statusPoll, 2000);
                     } else if ("WAITING_FOR_LOCAL_APPROVAL".equals(state)
                             || "WAITING_FOR_OPERATOR".equals(state)) {
                         status.setText("Código recebido. Aguardando aprovação explícita no tablet.");
