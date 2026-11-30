@@ -24,7 +24,7 @@ public final class AudioSignalingClient {
         void onError(String safeMessage);
     }
 
-    private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
+    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final int TIMEOUT_MS = 8000;
     private static final int MAX_RESPONSE_BYTES = 16384;
