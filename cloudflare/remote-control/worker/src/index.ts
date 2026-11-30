@@ -128,7 +128,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (request.method === "GET" && action === "request") {
     if (!owner) return fail(403, "owner_only");
     if (["WAITING_FOR_OPERATOR", "WAITING_FOR_LOCAL_APPROVAL"].includes(pairing.status) && pairing.code_expires_at <= now) {
-      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='WAITING_FOR_LOCAL_APPROVAL'").bind(now, id).run();
+      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status IN ('WAITING_FOR_OPERATOR','WAITING_FOR_LOCAL_APPROVAL')").bind(now, id).run();
       return json(410, { state: "EXPIRED" });
     }
     if (pairing.status !== "WAITING_FOR_LOCAL_APPROVAL") return json(200, { state: pairing.status, approvalRequired: false });
@@ -169,16 +169,18 @@ async function route(request: Request, env: Env): Promise<Response> {
     const insert = env.DB.prepare(
       "INSERT INTO remote_commands(command_id,pairing_id,sequence,sender_ai_id,command_type,payload_json,issued_at,expires_at,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM remote_pairings WHERE pairing_id=? AND status='ACTIVE' AND last_sequence=?)",
     ).bind(input.commandId, id, input.sequence, principal.aiId, input.type, JSON.stringify(input.payload), now, commandExpiry, now, id, input.sequence);
-    try {
-      const results = await env.DB.batch([update, insert]);
-      if ((results[0].meta.changes || 0) !== 1 || (results[1].meta.changes || 0) !== 1) return fail(409, "sequence_conflict");
-    } catch { return fail(409, "command_conflict"); }
+    const statements = [update, insert];
     if (input.type === "STOP") {
-      await env.DB.batch([
+      statements.push(
         env.DB.prepare("UPDATE remote_pairings SET status='STOPPED',ended_at=? WHERE pairing_id=? AND status='ACTIVE'").bind(now, id),
         env.DB.prepare("DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'").bind(id),
-      ]);
+      );
     }
+    try {
+      const results = await env.DB.batch(statements);
+      if ((results[0].meta.changes || 0) !== 1 || (results[1].meta.changes || 0) !== 1) return fail(409, "sequence_conflict");
+      if (input.type === "STOP" && (results[2].meta.changes || 0) !== 1) return fail(409, "stop_race");
+    } catch { return fail(409, "command_conflict"); }
     return json(202, { commandId: input.commandId, sequence: input.sequence, state: input.type === "STOP" ? "STOPPED" : "QUEUED", expiresAt: commandExpiry });
   }
 
