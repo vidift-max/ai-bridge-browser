@@ -42,9 +42,22 @@ public final class GitHubReceiptPolicyTest {
         assertInvalid(() -> GitHubReceiptPolicy.requirePng(new byte[] {1,2,3,4,5,6,7,8}));
     }
 
-    @Test public void acceptsPngSignatureWithinLimit() {
-        byte[] png = new byte[] {(byte) 0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a};
+    @Test public void acceptsPngWithBoundedDimensions() {
+        byte[] png = new byte[24];
+        byte[] signature = new byte[] {(byte) 0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a};
+        System.arraycopy(signature, 0, png, 0, signature.length);
+        png[19] = 2; // width = 2
+        png[23] = 2; // height = 2
         GitHubReceiptPolicy.requirePng(png);
+    }
+
+    @Test public void rejectsOversizedPngDimensions() {
+        byte[] png = new byte[24];
+        byte[] signature = new byte[] {(byte) 0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a};
+        System.arraycopy(signature, 0, png, 0, signature.length);
+        png[16] = 0; png[17] = 0; png[18] = 0x05; png[19] = 1; // 1281
+        png[23] = 1;
+        assertInvalid(() -> GitHubReceiptPolicy.requirePng(png));
     }
 
     private static void assertInvalid(Runnable action) {
