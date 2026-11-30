@@ -81,6 +81,12 @@ public final class LocalControlReadinessActivity extends Activity {
                 startActivity(new android.content.Intent(this, GitHubReceiptSetupActivity.class)));
         root.addView(receiptSetup);
 
+        Button githubSession = new Button(this);
+        githubSession.setText("Parear e aprovar canal GPT-6 ↔ GitHub");
+        githubSession.setOnClickListener(v ->
+                startActivity(new Intent(this, GitHubOwnerSessionActivity.class)));
+        root.addView(githubSession);
+
         Button capture = new Button(this);
         capture.setText("Autorizar e enviar uma captura real da tela");
         capture.setOnClickListener(v -> requestOneShotCapture());
