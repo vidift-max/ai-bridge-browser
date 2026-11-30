@@ -2,9 +2,6 @@ package com.vidiftmax.tabletremotecontrol.remote;
 
 import android.content.Context;
 
-import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
-import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
-
 /**
  * Composes the GitHub inbox source with the existing local lease/poller.
  *
@@ -22,13 +19,11 @@ public final class GitHubInboxSessionCoordinator {
             long expiresAtEpochSeconds,
             long expiresInSeconds,
             RemoteCommandPoller.Listener listener) throws Exception {
-        if (context == null || guard == null || listener == null
-                || pairingId == null || !guard.isWaitingFor(pairingId)) {
-            throw new SecurityException("exact pending owner pairing required");
-        }
-        if (!LocalRemoteControlSwitch.isEnabled()
-                || RemoteAccessibilityService.getConnectedInstance() == null) {
-            throw new SecurityException("local master switch and Accessibility are required");
+        if (context == null || listener == null
+                || !OwnerApprovedSessionStartPolicy.canPrepare(
+                        guard, pairingId, LocalRemoteControlSwitch.isEnabled(),
+                        RemoteAccessibilityService.getConnectedInstance() != null)) {
+            throw new SecurityException("exact pending owner pairing and local prerequisites required");
         }
 
         OwnerApprovedRemoteCommandSource source =
