@@ -40,6 +40,7 @@ public final class OperatorAudioActivity extends Activity {
     private boolean muted;
     private boolean checkingApprovalForStart;
     private boolean activityResumed;
+    private long approvalRequestGeneration;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -169,6 +170,7 @@ public final class OperatorAudioActivity extends Activity {
         // Re-query the authenticated relay immediately before showing the permission prompt
         // and again after the user responds to that prompt.
         checkingApprovalForStart = true;
+        final long requestGeneration = ++approvalRequestGeneration;
         serverExpiresAtMillis = 0L;
         statusView.setText("Confirmando novamente no relay se o tablet mantém a aprovação…");
         final RemoteControlRelayClient client;
@@ -182,7 +184,8 @@ public final class OperatorAudioActivity extends Activity {
         client.getStatus(pairingId, new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
                 checkingApprovalForStart = false;
-                if (!activityResumed || isFinishing() || isDestroyed()) return;
+                if (requestGeneration != approvalRequestGeneration
+                        || !activityResumed || isFinishing() || isDestroyed()) return;
                 String state = response.optString("state", "UNKNOWN");
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
                 if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
@@ -205,7 +208,8 @@ public final class OperatorAudioActivity extends Activity {
             @Override public void onError(String message) {
                 checkingApprovalForStart = false;
                 serverExpiresAtMillis = 0L;
-                if (activityResumed && !isFinishing() && !isDestroyed()) {
+                if (requestGeneration == approvalRequestGeneration
+                        && activityResumed && !isFinishing() && !isDestroyed()) {
                     statusView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
                 }
             }
@@ -288,6 +292,7 @@ public final class OperatorAudioActivity extends Activity {
 
     @Override protected void onStop() {
         activityResumed = false;
+        approvalRequestGeneration++;
         checkingApprovalForStart = false;
         serverExpiresAtMillis = 0L;
         endCall();
@@ -300,6 +305,7 @@ public final class OperatorAudioActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        approvalRequestGeneration++;
         endCall();
         super.onDestroy();
     }
