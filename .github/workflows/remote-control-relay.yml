@@ -34,6 +34,17 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Check local credential provisioner syntax
         run: node --check remote-control/scripts/provision-credential.mjs
+      - name: Verify credential provisioner rejects unsupported identities and missing approval flag
+        shell: bash
+        run: |
+          if node remote-control/scripts/provision-credential.mjs --ai-id AI-03 --apply; then
+            echo "Provisioner unexpectedly accepted an unsupported AI identity."
+            exit 1
+          fi
+          if node remote-control/scripts/provision-credential.mjs --ai-id AI-01; then
+            echo "Provisioner unexpectedly accepted a request without --apply."
+            exit 1
+          fi
       - name: Confirm strict preflight blocks the unverified D1 placeholder
         shell: bash
         run: |
