@@ -16,11 +16,8 @@ public final class GitHubReceiptPublisherFactory {
         if (!credentials.hasStoredCredential()) {
             throw new IllegalStateException("receipt credential is not provisioned");
         }
-        String token = credentials.getBearerToken();
-        if (!GitHubReceiptPolicy.isValidBearerToken(token)) {
-            throw new SecurityException("receipt credential is invalid");
-        }
-        // The publisher receives the credential provider, not a plaintext token field.
+        // Decryption is deferred until the bounded upload operation actually runs.
+        // The publisher receives the credential provider, never a plaintext token field.
         return new GitHubReceiptPublisher(settings.owner, settings.repository, settings.branch,
                 settings.rootPath, settings.deviceId, credentials);
     }
