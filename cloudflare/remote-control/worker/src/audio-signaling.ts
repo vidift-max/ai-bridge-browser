@@ -85,6 +85,12 @@ export async function handleAudioSignal(
         typeof input.type !== "string" ||
         !["AUDIO_OFFER", "AUDIO_ANSWER", "AUDIO_ICE_CANDIDATE", "AUDIO_HANGUP"].includes(input.type) ||
         !audioSignalPayloadValid(input.type, input.payload)) return error(400, "invalid_audio_signal");
+    // The tablet owner is the only offerer; the paired operator is the answerer.
+    // ICE candidates and hangup remain valid from either authenticated participant.
+    if ((input.type === "AUDIO_OFFER" && principal.aiId !== pairing.owner_ai_id) ||
+        (input.type === "AUDIO_ANSWER" && principal.aiId !== pairing.operator_ai_id)) {
+      return error(403, "audio_signal_role_forbidden");
+    }
 
     const sequence = input.sequence as number;
     const inserted = await env.DB.prepare(
