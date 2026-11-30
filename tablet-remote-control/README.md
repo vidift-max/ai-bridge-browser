@@ -17,7 +17,7 @@ This is a separate Android application module, not a feature packaged inside AI 
 - HTTPS-only relay client ported into this module; it accepts a credential provider interface and does not persist credentials itself.
 - Pairing, approval, status, command-polling, STOP and REVOKE relay calls.
 - Strict command payload validator and local pairing/lease/sequence guard.
-- Unit tests for URL validation, command payloads, sequence/replay, expiry and STOP/REVOKE state transitions.
+- Unit tests for URL validation, command payloads, sequence/replay, expiry and STOP/REVOKE state transitions (using the standalone module's real JSON test dependency).
 
 ## Not yet a working remote-control product
 
