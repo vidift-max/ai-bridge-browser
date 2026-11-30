@@ -54,6 +54,13 @@ public final class RemoteCommandPoller {
     }
 
     public boolean start(long expiresAtEpochSeconds, long expiresInSeconds) {
+        // Do not create an ACTIVE lease unless the owner has already enabled
+        // the local master switch and Android Accessibility is actually live.
+        if (!LocalRemoteControlSwitch.isEnabled()
+                || RemoteAccessibilityService.getConnectedInstance() == null) {
+            listener.onFailure("Consentimento local ou Acessibilidade indisponível. Sessão não iniciada.");
+            return false;
+        }
         if (expiresInSeconds <= 0 || expiresInSeconds > 600) {
             listener.onFailure("Prazo de sessão inválido. Controle remoto bloqueado.");
             return false;
