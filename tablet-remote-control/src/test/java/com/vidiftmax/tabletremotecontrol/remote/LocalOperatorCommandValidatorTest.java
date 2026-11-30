@@ -43,4 +43,11 @@ public class LocalOperatorCommandValidatorTest {
         JSONObject extra = tap(1, NOW, NOW + 5); extra.put("unexpected", true);
         assertFalse(LocalOperatorCommandValidator.valid(extra, TOKEN, TOKEN, NOW, 0));
     }
+    @Test public void rejectsFloatingPointSequenceAndSequenceOverflow() throws Exception {
+        JSONObject fractional = tap(1, NOW, NOW + 5);
+        fractional.put("sequence", 1.0d);
+        assertFalse(LocalOperatorCommandValidator.valid(fractional, TOKEN, TOKEN, NOW, 0));
+        assertFalse(LocalOperatorCommandValidator.valid(tap(1, NOW, NOW + 5), TOKEN,
+                TOKEN, NOW, Long.MAX_VALUE));
+    }
 }
