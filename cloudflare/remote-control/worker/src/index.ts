@@ -13,6 +13,9 @@ const CODE_TTL = 120;
 const SESSION_TTL = 600;
 const COMMAND_TTL = 30;
 const MAX_BODY = 2048;
+export const REMOTE_COMMAND_TYPES = [
+  "TAP", "SWIPE", "BACK", "HOME", "RECENTS", "STOP", "ENABLE_CONTROL", "DISABLE_CONTROL",
+] as const;
 
 function json(status: number, value: unknown): Response {
   return new Response(JSON.stringify(value), { status, headers: {
@@ -163,7 +166,7 @@ async function route(request: Request, env: Env): Promise<Response> {
     }
     if (pairing.status !== "ACTIVE") return fail(410, "session_not_active");
     const input = await body(request);
-    const allowed = ["TAP", "SWIPE", "BACK", "HOME", "RECENTS", "STOP"];
+    const allowed: readonly string[] = REMOTE_COMMAND_TYPES;
     if (!input || Object.keys(input).sort().join(",") !== "commandId,payload,sequence,type" ||
         typeof input.commandId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.commandId) ||
         !Number.isSafeInteger(input.sequence) || (input.sequence as number) !== pairing.last_sequence + 1 ||
