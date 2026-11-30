@@ -51,18 +51,21 @@ public final class RemoteCommandPoller {
         this.listener = listener;
     }
 
-    public boolean start(long expiresAtEpochSeconds) {
-        long now = System.currentTimeMillis() / 1000L;
-        if (expiresAtEpochSeconds <= now || expiresAtEpochSeconds - now > 600
-                || !guard.approve(pairingId, expiresAtEpochSeconds, now)) {
+    public boolean start(long expiresAtEpochSeconds, long expiresInSeconds) {
+        if (expiresInSeconds <= 0 || expiresInSeconds > 600) {
+            listener.onFailure("Prazo de sessão inválido. Controle remoto bloqueado.");
+            return false;
+        }
+        long serverNow = expiresAtEpochSeconds - expiresInSeconds;
+        if (expiresAtEpochSeconds <= serverNow
+                || !guard.approve(pairingId, expiresAtEpochSeconds, serverNow)) {
             listener.onFailure("Aprovação ou prazo da sessão inválido. Controle remoto bloqueado.");
             return false;
         }
-        serverTimeAnchorEpochSeconds = now;
+        serverTimeAnchorEpochSeconds = serverNow;
         elapsedAnchorMillis = SystemClock.elapsedRealtime();
         leaseExpiresAtEpochSeconds = expiresAtEpochSeconds;
-        leaseDeadlineElapsedMillis = elapsedAnchorMillis
-                + (expiresAtEpochSeconds - now) * 1000L;
+        leaseDeadlineElapsedMillis = elapsedAnchorMillis + expiresInSeconds * 1000L;
         running = true;
         handler.removeCallbacks(pollTask);
         pollTask.run();
@@ -201,6 +204,10 @@ public final class RemoteCommandPoller {
         running = false;
         handler.removeCallbacks(pollTask);
         guard.failClosed();
+        relay.stop(pairingId, new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject ignored) { }
+            @Override public void onError(String ignored) { }
+        });
         listener.onFailure(safeMessage);
     }
 }
