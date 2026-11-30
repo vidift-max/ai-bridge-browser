@@ -21,14 +21,24 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
   const p = payload as Record<string, unknown>;
   const keys = Object.keys(p).sort().join(",");
   if (type === "AUDIO_OFFER" || type === "AUDIO_ANSWER") {
-    return keys === "sdp" && typeof p.sdp === "string" &&
-      p.sdp.length > 0 && p.sdp.length <= MAX_SDP_LENGTH &&
-      p.sdp.includes("v=0") && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(p.sdp);
+    if (keys !== "sdp" || typeof p.sdp !== "string" ||
+        p.sdp.length === 0 || p.sdp.length > MAX_SDP_LENGTH ||
+        !p.sdp.startsWith("v=0") || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(p.sdp)) return false;
+    let mediaSections = 0;
+    let hasAudio = false;
+    for (const line of p.sdp.split(/\\r?\\n/)) {
+      if (!line.startsWith("m=")) continue;
+      mediaSections++;
+      if (line.startsWith("m=audio ")) hasAudio = true;
+      else return false;
+    }
+    return hasAudio && mediaSections === 1;
   }
   if (type === "AUDIO_ICE_CANDIDATE") {
     const allowed = ["candidate,sdpMLineIndex,sdpMid", "candidate,sdpMLineIndex,sdpMid,usernameFragment"];
     return allowed.includes(keys) &&
       typeof p.candidate === "string" && p.candidate.length > 0 && p.candidate.length <= MAX_CANDIDATE_LENGTH &&
+      p.candidate.startsWith("candidate:") && !/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(p.candidate) &&
       (p.sdpMid === null || typeof p.sdpMid === "string" && p.sdpMid.length <= 64) &&
       Number.isInteger(p.sdpMLineIndex) && (p.sdpMLineIndex as number) >= 0 && (p.sdpMLineIndex as number) <= 32 &&
       (p.usernameFragment === undefined || typeof p.usernameFragment === "string" && p.usernameFragment.length <= 256);
@@ -90,7 +100,12 @@ export async function handleAudioSignal(
       "SELECT signal_id AS signalId,sender_ai_id AS senderAiId,sender_sequence AS sequence,signal_type AS type,payload_json AS payloadJson,created_at AS createdAt,expires_at AS expiresAt " +
       "FROM remote_audio_signals WHERE pairing_id=? AND signal_id>? AND sender_ai_id<>? AND expires_at>? ORDER BY signal_id LIMIT 50",
     ).bind(pairing.pairing_id, after, principal.aiId, now).all<Record<string, unknown>>();
-    return response(200, { pairingId: pairing.pairing_id, signals: rows.results.map(row => ({
+    const senderSequence = await env.DB.prepare(
+      "SELECT COALESCE(MAX(sender_sequence),0)+1 AS next FROM remote_audio_signals WHERE pairing_id=? AND sender_ai_id=?",
+    ).bind(pairing.pairing_id, principal.aiId).first<{ next: number }>();
+    return response(200, { pairingId: pairing.pairing_id,
+      nextSenderSequence: senderSequence?.next || 1,
+      signals: rows.results.map(row => ({
       signalId: row.signalId, senderAiId: row.senderAiId, sequence: row.sequence, type: row.type,
       payload: JSON.parse(String(row.payloadJson)), createdAt: row.createdAt, expiresAt: row.expiresAt,
     })) });
