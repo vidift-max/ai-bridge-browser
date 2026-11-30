@@ -1,0 +1,9 @@
+name = "ai-bridge-remote-control-relay"
+main = "worker/src/index.ts"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-phone-messenger-db"
+database_id = "REPLACE_WITH_THE_D1_DATABASE_ID"
