@@ -35,7 +35,7 @@ async function auth(request: Request, env: Env): Promise<Principal | null> {
   const value = token(request);
   if (!value) return null;
   const row = await env.DB.prepare(
-    "SELECT ai_id FROM ai_credentials WHERE token_sha256=? AND status='ACTIVE'",
+    "SELECT ai_id FROM remote_ai_credentials WHERE token_sha256=? AND status='ACTIVE'",
   ).bind(await digest(value)).first<{ ai_id: string }>();
   return row ? { aiId: row.ai_id } : null;
 }
