@@ -16,6 +16,8 @@ import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
@@ -42,6 +44,7 @@ public final class ScreenCaptureService extends Service {
     private VirtualDisplay virtualDisplay;
     private ImageReader imageReader;
     private final AtomicBoolean stopping = new AtomicBoolean(false);
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AtomicBoolean frameHandled = new AtomicBoolean(false);
     private boolean uploadOneFrame;
     private OwnerApprovedScreenCapture captureConsent;
@@ -112,10 +115,10 @@ public final class ScreenCaptureService extends Service {
                             receiptPublisher.publishPng(png, captureConsent,
                                     new GitHubReceiptPublisher.Callback() {
                                         @Override public void onPublished(String path) {
-                                            stopCapture();
+                                            mainHandler.post(ScreenCaptureService.this::stopCapture);
                                         }
                                         @Override public void onError(String safeMessage) {
-                                            stopCapture();
+                                            mainHandler.post(ScreenCaptureService.this::stopCapture);
                                         }
                                     });
                         }
