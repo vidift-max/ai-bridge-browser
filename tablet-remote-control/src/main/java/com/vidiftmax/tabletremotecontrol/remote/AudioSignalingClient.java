@@ -27,7 +27,8 @@ public final class AudioSignalingClient {
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final int TIMEOUT_MS = 8000;
-    private static final int MAX_RESPONSE_BYTES = 16384;
+    // Covers 50 bounded 16 KiB relay signals plus JSON envelope overhead.
+    private static final int MAX_RESPONSE_BYTES = 1_000_000;
 
     private final String endpoint;
     private final String pairingId;
