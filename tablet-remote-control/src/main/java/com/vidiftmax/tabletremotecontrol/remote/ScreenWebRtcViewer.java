@@ -285,12 +285,14 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
     }
 
     private void emit(String state) {
-        if (!closed.get()) listener.onState(state);
+        if (!closed.get()) main.post(() -> {
+            if (!closed.get()) listener.onState(state);
+        });
     }
 
     private void fail(String safeMessage) {
         if (closed.compareAndSet(false, true)) {
-            listener.onError(safeMessage);
+            main.post(() -> listener.onError(safeMessage));
             releaseResources();
         }
     }
