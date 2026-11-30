@@ -80,9 +80,12 @@ public final class GitHubReceiptPublisher {
         }
     }
 
-    /** Publishes a consent-gated PNG frame; caller owns MediaProjection consent and STOP. */
-    public void publishPng(byte[] png, Callback callback) {
-        if (callback == null) throw new IllegalArgumentException("callback required");
+    /** Publishes one PNG frame only with a fresh, one-use Android consent capability. */
+    public void publishPng(byte[] png, OwnerApprovedScreenCapture consent, Callback callback) {
+        if (callback == null || consent == null) {
+            throw new IllegalArgumentException("screen capture consent and callback required");
+        }
+        if (!consent.consume()) throw new SecurityException("screen capture consent already consumed");
         GitHubReceiptPolicy.requirePng(png);
         publish("png", png, callback);
     }
