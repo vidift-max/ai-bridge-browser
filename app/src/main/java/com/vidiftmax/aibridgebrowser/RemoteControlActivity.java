@@ -152,6 +152,11 @@ public final class RemoteControlActivity extends Activity {
         refreshStatus();
     }
 
+    @Override protected void onStop() {
+        endAudioCall();
+        super.onStop();
+    }
+
     @Override protected void onDestroy() {
         endAudioCall();
         super.onDestroy();
