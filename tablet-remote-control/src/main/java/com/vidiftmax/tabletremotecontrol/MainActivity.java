@@ -53,6 +53,7 @@ public final class MainActivity extends Activity {
     private boolean polling;
     private boolean approvalPromptShown;
     private boolean floatingControlRequested;
+    private String pendingOwnerApprovalPairingId;
 
     private final Runnable approvalPoll = new Runnable() {
         @Override public void run() {
@@ -309,9 +310,18 @@ public final class MainActivity extends Activity {
             approvalPromptShown = false;
             return;
         }
+        if (pairingId == null) {
+            status.setText("Aprovação bloqueada: pareamento não identificado.");
+            approvalPromptShown = false;
+            return;
+        }
+        pendingOwnerApprovalPairingId = pairingId;
         Intent confirmation = keyguard.createConfirmDeviceCredentialIntent(
-                "Aprovar sessão remota", "Confirme sua identidade para autorizar este operador.");
+                "Aprovar sessão remota",
+                "Confirme sua identidade para o pareamento terminado em "
+                        + pairingId.substring(Math.max(0, pairingId.length() - 6)) + ".");
         if (confirmation == null) {
+            pendingOwnerApprovalPairingId = null;
             status.setText("Aprovação bloqueada: autenticação local indisponível.");
             approvalPromptShown = false;
             return;
@@ -321,8 +331,11 @@ public final class MainActivity extends Activity {
 
     /** Called only after successful Android device-credential confirmation. */
     private void approveCurrentPairing() {
-        if (relayClient == null || pairingId == null) {
-            status.setText("Aprovação cancelada: pareamento indisponível.");
+        if (relayClient == null || pairingId == null
+                || pendingOwnerApprovalPairingId == null
+                || !pendingOwnerApprovalPairingId.equals(pairingId)) {
+            pendingOwnerApprovalPairingId = null;
+            status.setText("Aprovação cancelada: o pareamento mudou ou não está disponível.");
             return;
         }
         if (!LocalRemoteControlSwitch.isEnabled()
@@ -331,7 +344,9 @@ public final class MainActivity extends Activity {
             approvalPromptShown = false;
             return;
         }
-        relayClient.approveAfterLocalConfirmation(pairingId,
+        final String approvedPairingId = pendingOwnerApprovalPairingId;
+        pendingOwnerApprovalPairingId = null;
+        relayClient.approveAfterLocalConfirmation(approvedPairingId,
                 new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
                 polling = false;
@@ -445,6 +460,7 @@ public final class MainActivity extends Activity {
             if (resultCode == RESULT_OK) {
                 approveCurrentPairing();
             } else {
+                pendingOwnerApprovalPairingId = null;
                 approvalPromptShown = false;
                 status.setText("Aprovação cancelada ou não confirmada. Nenhuma sessão foi autorizada.");
             }
@@ -467,6 +483,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        pendingOwnerApprovalPairingId = null;
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();
