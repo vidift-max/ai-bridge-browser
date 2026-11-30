@@ -49,7 +49,11 @@ public final class OwnerApprovedRemoteCommandSource implements RemoteCommandSour
     @Override
     public void stop(String requestedPairingId, Callback callback) {
         // Local STOP/revoke takes effect before any best-effort transport cleanup.
-        if (pairingId.equals(requestedPairingId)) guard.stop();
+        if (!pairingId.equals(requestedPairingId)) {
+            if (callback != null) callback.onError("Pairing does not match this command source.");
+            return;
+        }
+        guard.stop();
         delegate.stop(pairingId, callback);
     }
 }
