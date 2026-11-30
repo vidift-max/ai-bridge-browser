@@ -64,7 +64,7 @@ public final class OperatorActivity extends Activity {
                         handler.postDelayed(statusPoll, 2000);
                     } else {
                         stopViewer();
-                        if (audioSession != null) { audioSession.close(); audioSession = null; }
+                        if (audioSession != null) { audioSession.hangup(); audioSession = null; }
                         status.setText("Sessão encerrada: " + state + ".");
                     }
                 }
@@ -320,7 +320,7 @@ public final class OperatorActivity extends Activity {
     }
 
     private void beginAudioAnswerer() {
-        if (audioSession != null) audioSession.close();
+        if (audioSession != null) audioSession.hangup();
         try {
             audioSession = new AudioWebRtcSession(this, setupStore.getRelayUrl(), credentials,
                     pairingId, false, new AudioWebRtcSession.Listener() {
@@ -374,7 +374,7 @@ public final class OperatorActivity extends Activity {
 
     private void stopViewer() {
         handler.removeCallbacks(statusPoll);
-        if (audioSession != null) { audioSession.close(); audioSession = null; }
+        if (audioSession != null) { audioSession.hangup(); audioSession = null; }
         if (viewer != null) {
             viewer.close();
             viewer = null;
