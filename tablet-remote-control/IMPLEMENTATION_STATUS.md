@@ -126,10 +126,10 @@ This is a standalone Android application, separate from AI Bridge Browser.
 
 1. The relay Worker is not deployed; D1 migration is not applied; no real relay URL is configured.
 2. No Android Keystore-backed credential provider or secure in-app provisioning flow is wired.
-3. Owner configuration, pairing creation and local approval UI are now implemented in source; a live command polling loop and physical approval verification remain pending.
+3. Owner configuration, pairing creation, operator fingerprint display, explicit local approval UI, and command polling are implemented in source; live relay and physical approval verification remain pending.
 4. The command poller and allow-listed TAP/SWIPE/BACK/HOME/RECENTS dispatcher are implemented in source with local lease/sequence/expiry checks; CI passes, but physical-device verification is pending.
-5. STOP/REVOKE server APIs exist in the relay client, but there is no complete connected device-side termination path.
-6. A consent-gated WebRTC screen-video sender and separate signaling contract now exist in source and pass CI. An authenticated operator viewer/answerer, proven media connectivity, and physical stream test are still missing.
+5. STOP/REVOKE UI, relay calls, local guard transitions and service teardown are wired in source; their physical two-device end-to-end behavior is not yet verified.
+6. A consent-gated WebRTC screen-video sender, separate signaling contract, and authenticated operator viewer/answerer now exist in source and pass CI. Proven media connectivity and a physical stream test are still missing.
 7. Existing audio WebRTC is not screen video and is not a ChatGPT operator interface.
 8. No proof exists that the actual ChatGPT runtime can view the tablet stream and issue approved commands.
 9. No physical APK installation, Android permission exercise, real pairing, screen-stream test, or end-to-end device test has been performed.
