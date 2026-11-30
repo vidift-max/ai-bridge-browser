@@ -319,7 +319,9 @@ public final class RemoteControlActivity extends Activity {
         // Do not even request Android microphone permission until the exact pairing
         // is locally approved and its lease is still active.
         String id = getRelayPreferences().getString(PAIRING_ID, null);
-        if (id == null || !manager.isActiveForSession(id, System.currentTimeMillis())) {
+        boolean active = id != null && manager.isActiveForSession(id, System.currentTimeMillis());
+        if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
+                .isMicrophonePermissionEligible(id, active)) {
             Toast.makeText(this, "Aprove primeiro a sessão exata de pareamento.", Toast.LENGTH_LONG).show();
             return;
         }
