@@ -39,8 +39,8 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
     return allowed.includes(keys) &&
       typeof p.candidate === "string" && p.candidate.length > 0 && p.candidate.length <= MAX_CANDIDATE_LENGTH &&
       p.candidate.startsWith("candidate:") && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(p.candidate) &&
-      (p.sdpMid === null || typeof p.sdpMid === "string" && p.sdpMid.length <= 64) &&
-      Number.isInteger(p.sdpMLineIndex) && (p.sdpMLineIndex as number) >= 0 && (p.sdpMLineIndex as number) <= 32 &&
+      (p.sdpMid === null || p.sdpMid === "audio" || p.sdpMid === "0") &&
+      Number.isInteger(p.sdpMLineIndex) && p.sdpMLineIndex === 0 &&
       (p.usernameFragment === undefined || typeof p.usernameFragment === "string" && p.usernameFragment.length <= 256);
   }
   return type === "AUDIO_HANGUP" && keys === "";
