@@ -25,6 +25,8 @@ public final class GitHubReceiptPolicyTest {
                 "SUCCESS", null, 1_800_000_000L);
         GitHubReceiptPolicy.validateReceiptFields(PAIRING, 2, "command_0002",
                 "FAILED", "ACCESSIBILITY_UNAVAILABLE", 1_800_000_001L);
+        GitHubReceiptPolicy.validateReceiptFields("pairing_device_00002", 3, "command_0003",
+                "SUCCESS", null, 1_800_000_002L);
     }
 
     @Test public void rejectsFreeFormOrSensitiveReceiptFields() {
