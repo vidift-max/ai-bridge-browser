@@ -58,8 +58,12 @@ public final class MainActivity extends Activity {
     private final Runnable approvalPoll = new Runnable() {
         @Override public void run() {
             if (!polling || relayClient == null || pairingId == null) return;
-            relayClient.pollApproval(pairingId, new RemoteControlRelayClient.Callback() {
+            final String requestedPairingId = pairingId;
+            relayClient.pollApproval(requestedPairingId, new RemoteControlRelayClient.Callback() {
                 @Override public void onResult(JSONObject response) {
+                    // Ignore late responses from an older pairing after local state changes.
+                    if (!requestedPairingId.equals(pairingId)
+                            || sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL) return;
                     String state = response.optString("state", "UNKNOWN");
                     if ("WAITING_FOR_LOCAL_APPROVAL".equals(state)) {
                         String fingerprint = response.optString("operatorFingerprint", "indisponível");
@@ -90,6 +94,8 @@ public final class MainActivity extends Activity {
                     }
                 }
                 @Override public void onError(String safeMessage) {
+                    if (!requestedPairingId.equals(pairingId)
+                            || sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL) return;
                     status.setText(safeMessage + " A sessão permanece bloqueada.");
                     if (polling) handler.postDelayed(approvalPoll, 5000);
                 }
