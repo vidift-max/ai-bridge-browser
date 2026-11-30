@@ -82,6 +82,13 @@ public final class RemoteAudioSignalPolicy {
                 && isServerApprovalActive(state, expiresAtMillis, nowMillis);
     }
 
+    /** Rejects a successful HTTP poll unless its body is bound to this pairing and cursor. */
+    public static boolean isValidSignalPollResponse(String responsePairingId, String expectedPairingId,
+                                                    boolean hasSignalsArray, long nextSenderSequence) {
+        return responsePairingId != null && responsePairingId.equals(expectedPairingId)
+                && hasSignalsArray && nextSenderSequence > 0L;
+    }
+
     /** A lost relay heartbeat must fail closed so peer-to-peer media cannot outlive control. */
     public static boolean isSignalHeartbeatExpired(long lastSuccessMillis, long nowMillis,
                                                    long timeoutMillis) {
