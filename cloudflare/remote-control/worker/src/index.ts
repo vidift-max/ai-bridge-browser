@@ -1,3 +1,5 @@
+import { handleAudioSignal } from "./audio-signaling";
+
 export interface Env {
   DB: D1Database;
 }
@@ -115,15 +117,17 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json(202, { pairingId: found.pairing_id, state: "WAITING_FOR_LOCAL_APPROVAL", approvalRequiredOnTablet: true });
   }
 
-  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke))?$/.exec(path);
+  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke)|\/audio\/signals)?$/.exec(path);
   if (!match || !pairingId(match[1])) return fail(404, "not_found");
   const id = match[1];
   const action = match[2] || "status";
+  const audioPath = path.endsWith("/audio/signals");
   const pairing = await getPairing(env, id);
   if (!pairing) return fail(404, "pairing_not_found");
   const owner = pairing.owner_ai_id === principal.aiId;
   const operator = pairing.operator_ai_id === principal.aiId;
   if (!owner && !operator) return fail(403, "forbidden");
+  if (audioPath) return handleAudioSignal(request, env, principal, pairing);
 
   if (request.method === "GET" && action === "request") {
     if (!owner) return fail(403, "owner_only");

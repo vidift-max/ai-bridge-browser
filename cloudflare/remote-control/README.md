@@ -28,7 +28,7 @@ All endpoints except `GET /healthz` require `Authorization: Bearer <existing AI 
 | POST | `/v1/remote/pairings/{id}/commands` | Operator queues one command |
 | GET | `/v1/remote/pairings/{id}/commands?after=N` | Tablet polls commands |
 | POST | `/v1/remote/pairings/{id}/stop` | Either participant stops |
-| POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |
+| POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |\n| POST | `/v1/remote/pairings/{id}/audio/signals` | Active participant sends short-lived WebRTC signaling metadata |\n| GET | `/v1/remote/pairings/{id}/audio/signals?after=N` | Active participant polls the other participant’s signaling metadata |
 
 Pairing creation and claim bodies are JSON. Creation requires `{}`; claim requires `{"pairingCode":"..."}`. Approval/stop/revoke require `{}`. Command bodies contain `commandId` (UUID), `sequence` (next integer), `type`, and `payload`.
 
@@ -47,7 +47,7 @@ Do not create a second database. The ID remains a placeholder in this PR, and no
 - This Worker is not deployed. No public relay URL exists from this PR.
 - The Android app is not yet wired to these endpoints.
 - The local approval UI must be implemented and tested before pairing can become ACTIVE.
-- The relay does not capture or stream the tablet screen; MediaProjection and WebRTC remain separate future work.
+- The relay does not capture or stream the tablet screen or audio media. WebRTC signaling routes store only bounded offer/answer/ICE/hang-up metadata for 60 seconds; audio frames must remain DTLS-SRTP peer-to-peer.
 - A relay-side approval is not a substitute for Android-side validation. The Android agent must independently verify active local approval, expiry, session identity, sequence, and command payload before executing anything.
 - The relay currently stores a bounded command queue in D1; this is control metadata, not a screen transport.
 - STOP/REVOKE invalidate server state, but a disconnected tablet cannot receive revocation instantly. The Android client must fail closed on short polling/lease expiry and never execute stale queued commands.
