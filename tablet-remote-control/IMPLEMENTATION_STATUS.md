@@ -39,6 +39,15 @@ This is a standalone Android application, separate from AI Bridge Browser.
 | 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests present |
 | 10 | Run standalone module unit tests and build its APK in CI | CI workflow corrected to run both app and standalone test tasks; fresh run pending |
 
+## FM-05 — CI failure diagnosis and correction
+
+- Exact-head Android Build run `46360285742` failed during Java compilation.
+- Root cause: the bearer-policy integration edit in `RemoteControlRelayClient` removed the credential retrieval declaration and introduced an extra closing brace.
+- Corrected by retrieving the token from the injected `RelayCredentials` provider inside the request worker, validating it, and only then constructing the Authorization header.
+- Correction commit: `fa55f35222297c00874590d079c714a4778d498c`.
+- The documentation-head run `46360298519` also failed because it contained the same broken source revision.
+- A fresh CI run against the corrected source is required; no build PASS is claimed yet.
+
 ## FM-04 — credential storage hardening
 
 | Round | Scope | Result |
