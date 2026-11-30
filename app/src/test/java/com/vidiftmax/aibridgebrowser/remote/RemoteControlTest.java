@@ -24,6 +24,23 @@ public class RemoteControlTest {
         return manager;
     }
 
+    @Test public void relayUrlRequiresHttpsAndRejectsEmbeddedCredentials() {
+        assertEquals("https://relay.example",
+                RemoteControlRelayConfig.normalizeHttpsBaseUrl("https://relay.example/"));
+        try {
+            RemoteControlRelayClient.normalizeHttpsBaseUrl("http://relay.example");
+            fail("cleartext HTTP must be rejected");
+        } catch (IllegalArgumentException expected) { }
+        try {
+            RemoteControlRelayClient.normalizeHttpsBaseUrl("https://user:pass@relay.example");
+            fail("embedded credentials must be rejected");
+        } catch (IllegalArgumentException expected) { }
+        try {
+            RemoteControlRelayClient.normalizeHttpsBaseUrl("https://relay.example?token=secret");
+            fail("query parameters must be rejected");
+        } catch (IllegalArgumentException expected) { }
+    }
+
     @Test public void approvalRequired() {
         RemoteSessionManager manager = new RemoteSessionManager();
         manager.beginPairing();
