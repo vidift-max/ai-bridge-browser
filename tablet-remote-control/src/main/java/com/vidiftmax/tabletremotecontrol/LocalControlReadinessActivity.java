@@ -15,10 +15,9 @@ import android.widget.TextView;
 /**
  * Honest launcher screen for the Cloudflare-independent control milestone.
  *
- * A read-only GitHub inbox adapter and protocol validation exist in source,
- * but credential provisioning, owner-selected activation, screen return and
- * a complete supported ChatGPT connector workflow are not wired or tested.
- * This screen intentionally exposes no remote-control start action.
+ * The GitHub inbox and receipt setup screens and the owner-approved session
+ * activation screen are wired. A configured private repository pair and a
+ * physical tablet round trip are still required before end-to-end readiness.
  */
 public final class LocalControlReadinessActivity extends Activity {
     private static final int REQUEST_ONE_SHOT_CAPTURE = 8301;
@@ -57,9 +56,9 @@ public final class LocalControlReadinessActivity extends Activity {
                 + "Agora existem telas locais separadas para configurar o inbox somente leitura "
                 + "e o repositório privado de respostas, além de um fluxo de captura PNG única "
                 + "com consentimento explícito do Android.\n\n"
-                + "O polling GitHub ainda não foi conectado a uma aprovação de sessão nesta tela, "
-                + "e o retorno automático de resultados/imagens ao GPT-6 ainda depende da "
-                + "configuração e autorização dos repositórios privados.\n\n"
+                + "O pareamento GitHub agora possui uma tela própria com aprovação local pelo bloqueio "
+                + "de tela do Android. O polling só começa após essa aprovação e a configuração "
+                + "dos dois repositórios privados. O primeiro comando permitido é GET_DEVICE_STATUS.\n\n"
                 + "Nenhuma sessão remota está ativa. Não informe tokens fora das telas locais "
                 + "de configuração. A Cloudflare não é utilizada como transporte."
         );
@@ -101,7 +100,7 @@ public final class LocalControlReadinessActivity extends Activity {
         root.addView(stopCapture);
 
         TextView boundary = new TextView(this);
-        boundary.setText("Configurar credenciais não inicia polling, não aprova pareamento e não ativa Acessibilidade ou captura.");
+        boundary.setText("Salvar credenciais não inicia polling. A sessão exige aprovação local explícita; STOP e revogação ficam disponíveis na tela de pareamento. A comunicação real ainda depende dos repositórios privados e do teste no tablet.");
         boundary.setTextColor(Color.rgb(170, 180, 195));
         boundary.setTextSize(13);
         boundary.setGravity(Gravity.CENTER);
