@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.os.SystemClock;
+import android.os.Handler;
+import android.os.Looper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -47,6 +49,7 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private static volatile boolean factoryInitialized;
 
     private final Context appContext;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final AudioSignalingClient signaling;
     private final Listener listener;
     private final boolean offerer;
@@ -311,13 +314,15 @@ public final class AudioWebRtcSession implements AutoCloseable {
     }
 
     private void emit(String state) {
-        if (!closed.get()) listener.onState(state);
+        if (!closed.get()) mainHandler.post(() -> {
+            if (!closed.get()) listener.onState(state);
+        });
     }
 
     private void closeWithError(String safeMessage) {
         if (closed.compareAndSet(false, true)) {
             signaling.send("AUDIO_HANGUP", new JSONObject(), signalingCallback());
-            listener.onError(safeMessage);
+            mainHandler.post(() -> listener.onError(safeMessage));
             releaseResources();
         }
     }
