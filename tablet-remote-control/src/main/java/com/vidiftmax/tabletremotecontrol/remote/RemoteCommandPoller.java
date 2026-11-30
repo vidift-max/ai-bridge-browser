@@ -69,9 +69,8 @@ public final class RemoteCommandPoller {
         }
         // Do not create an ACTIVE lease unless the owner has already enabled
         // the local master switch and Android Accessibility is actually live.
-        if (!LocalRemoteControlSwitch.isEnabled()
-                || RemoteAccessibilityService.getConnectedInstance() == null) {
-            listener.onFailure("Consentimento local ou Acessibilidade indisponível. Sessão não iniciada.");
+        if (!LocalRemoteControlSwitch.isEnabled()) {
+            listener.onFailure("O controle local não foi habilitado pelo proprietário. Sessão não iniciada.");
             return false;
         }
         if (expiresInSeconds <= 0 || expiresInSeconds > 600) {
@@ -111,10 +110,6 @@ public final class RemoteCommandPoller {
             }
             if (SystemClock.elapsedRealtime() >= leaseDeadlineElapsedMillis) {
                 fail("Prazo da sessão expirou. Execução remota encerrada.");
-                return;
-            }
-            if (RemoteAccessibilityService.getConnectedInstance() == null) {
-                fail("Permissão/serviço de acessibilidade indisponível. Sessão encerrada por segurança.");
                 return;
             }
             final long requestSession = sessionGeneration;
@@ -201,6 +196,17 @@ public final class RemoteCommandPoller {
             guard.stop();
             stopLocal("STOP recebido do operador.");
             return false;
+        }
+
+        if ("GET_DEVICE_STATUS".equals(type)) {
+            // Read-only handshake: no screen contents, personal data, or secrets.
+            // Accessibility is intentionally not required for this command.
+            listener.onCommandResult(command.optString("commandId"), sequence, "SUCCESS", null);
+            listener.onStatus("GET_DEVICE_STATUS executado: pareamento ativo, lease válida, "
+                    + "controle local habilitado; Accessibility "
+                    + (RemoteAccessibilityService.getConnectedInstance() != null
+                    ? "conectado." : "desconectado."));
+            return true;
         }
 
         RemoteAccessibilityService service = RemoteAccessibilityService.getConnectedInstance();
