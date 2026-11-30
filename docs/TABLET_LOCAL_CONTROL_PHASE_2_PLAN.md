@@ -86,3 +86,17 @@ Commit containing the launcher change: `213fc66b46e0aa3a4910fcd8d5d85be08ee60c6c
 Android Build run `46385619863` was observed in progress after checkout/JDK setup; Gradle setup was still running and unit tests had not started at that observation. Do not call the new code build-passing until the run completes successfully.
 
 Decision remains NO-GO for install-for-operation, network exposure, or GPT-6 control. No device installation, permissions, Cloudflare operation, paid service, or merge was performed.
+
+
+## Implementation checkpoint — rounds 41–50 (2026-11-30)
+
+- `LocalControlReadinessActivity` now places its content in a fill-viewport `ScrollView` to avoid clipping the safety explanation on compact displays or with larger text.
+- Added `AndroidManifestSafetyTest`, a JUnit regression test that parses the tablet module manifest and asserts the readiness activity is the sole MAIN/LAUNCHER activity while legacy `MainActivity` remains non-exported and non-launcher. JUnit was already a declared test dependency.
+- Existing Android Build run `46385619863` was rechecked: its `debug-build` job completed successfully. That run predates the round 41–50 test commit, so it does not verify the new regression test.
+- No workflow run was returned for commit `6f159e5ca4e316fc600718d43262d724cf4b26c4` at this checkpoint. The new test is added but not yet CI-verified.
+- Legacy relay UI, services, relay-backed WebRTC, and network permissions remain. No local transport, frame delivery to ChatGPT, connector, or physical tablet test was added.
+
+Round log: `docs/TABLET_LOCAL_CONTROL_ROUNDS_41_50.md`.
+Round commits: `bfbb652e53486f6ac4e9d6edfd31f5e11ea44395`, `6f159e5ca4e316fc600718d43262d724cf4b26c4`, and report commit `087c775605bec334954ae0bcd4afed8a29dbee5b`.
+
+Decision remains NO-GO for installation as a GPT-6 control solution or network exposure. No merge, deployment, paid service, or device operation occurred.
