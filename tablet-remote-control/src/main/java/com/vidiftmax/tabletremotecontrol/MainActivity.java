@@ -316,6 +316,7 @@ public final class MainActivity extends Activity {
                                     new RemoteCommandPoller.Listener() {
                                 @Override public void onStatus(String message) { status.setText(message); }
                                 @Override public void onStopped(String reason) {
+                                    if (audioSession != null) { audioSession.close(); audioSession = null; }
                                     stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
                                     stopService(new Intent(MainActivity.this, ScreenVideoService.class));
                                     status.setText(reason + " Captura/transmissão encerrada.");
