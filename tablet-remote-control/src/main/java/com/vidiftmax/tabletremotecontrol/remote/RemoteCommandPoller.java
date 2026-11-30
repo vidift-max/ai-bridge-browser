@@ -1,0 +1,195 @@
+package com.vidiftmax.tabletremotecontrol.remote;
+
+import android.accessibilityservice.AccessibilityService;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
+import com.vidiftmax.tabletremotecontrol.ScreenCaptureService;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.regex.Pattern;
+
+/**
+ * Short-interval, fail-closed command poller. It executes only allow-listed
+ * commands after the owner-approved lease and local Accessibility service are
+ * both present. Any malformed, expired, replayed or unverifiable command ends
+ * the local session.
+ */
+public final class RemoteCommandPoller {
+    public interface Listener {
+        void onStatus(String message);
+        void onStopped(String reason);
+        void onFailure(String safeMessage);
+    }
+
+    private static final long POLL_INTERVAL_MS = 1500;
+    private static final Pattern UUID = Pattern.compile(
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
+
+    private final RemoteControlRelayClient relay;
+    private final String pairingId;
+    private final RemoteSessionGuard guard;
+    private final Listener listener;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private long leaseExpiresAt;
+    private boolean running;
+
+    public RemoteCommandPoller(RemoteControlRelayClient relay, String pairingId,
+                               RemoteSessionGuard guard, Listener listener) {
+        if (relay == null || pairingId == null || guard == null || listener == null) {
+            throw new IllegalArgumentException("poller_dependencies_required");
+        }
+        this.relay = relay;
+        this.pairingId = pairingId;
+        this.guard = guard;
+        this.listener = listener;
+    }
+
+    public boolean start(long expiresAtEpochSeconds) {
+        long now = System.currentTimeMillis() / 1000L;
+        if (expiresAtEpochSeconds <= now || expiresAtEpochSeconds - now > 600
+                || !guard.approve(pairingId, expiresAtEpochSeconds, now)) {
+            listener.onFailure("Aprovação ou prazo da sessão inválido. Controle remoto bloqueado.");
+            return false;
+        }
+        leaseExpiresAt = expiresAtEpochSeconds;
+        running = true;
+        handler.removeCallbacks(pollTask);
+        pollTask.run();
+        return true;
+    }
+
+    public void stop() {
+        running = false;
+        handler.removeCallbacks(pollTask);
+    }
+
+    private final Runnable pollTask = new Runnable() {
+        @Override public void run() {
+            if (!running) return;
+            long now = System.currentTimeMillis() / 1000L;
+            if (now >= leaseExpiresAt) {
+                fail("Prazo da sessão expirou. Execução remota encerrada.");
+                return;
+            }
+            if (RemoteAccessibilityService.getConnectedInstance() == null) {
+                fail("Permissão/serviço de acessibilidade indisponível. Sessão encerrada por segurança.");
+                return;
+            }
+            relay.getCommands(pairingId, guard.lastSequence(), new RemoteControlRelayClient.Callback() {
+                @Override public void onResult(JSONObject response) {
+                    if (!running) return;
+                    String state = response.optString("state", "UNKNOWN");
+                    if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
+                        fail("Relay informou estado " + state + ". Sessão local encerrada.");
+                        return;
+                    }
+                    JSONArray commands = response.optJSONArray("commands");
+                    if (commands == null) {
+                        fail("Resposta do relay inválida. Sessão encerrada.");
+                        return;
+                    }
+                    for (int i = 0; i < commands.length(); i++) {
+                        JSONObject command = commands.optJSONObject(i);
+                        if (command == null || !execute(command)) return;
+                        if (!running) return;
+                    }
+                    if ("STOPPED".equals(state)) {
+                        stopLocal("STOP recebido do relay.");
+                        return;
+                    }
+                    if (running) handler.postDelayed(pollTask, POLL_INTERVAL_MS);
+                }
+
+                @Override public void onError(String safeMessage) {
+                    if (running) fail("Falha de comunicação com o relay. " + safeMessage
+                            + " Sessão encerrada por segurança.");
+                }
+            });
+        }
+    };
+
+    private boolean execute(JSONObject command) {
+        String commandId = command.optString("commandId", "");
+        String type = command.optString("type", "");
+        long sequence = command.optLong("sequence", -1);
+        long issuedAt = command.optLong("issuedAt", -1);
+        long expiresAt = command.optLong("expiresAt", -1);
+        long now = System.currentTimeMillis() / 1000L;
+        JSONObject payload = command.optJSONObject("payload");
+
+        if (!UUID.matcher(commandId).matches() || command.optBoolean("expired", true)
+                || issuedAt < 0 || issuedAt > now + 5 || expiresAt <= issuedAt
+                || expiresAt - issuedAt > 30 || expiresAt > leaseExpiresAt
+                || !RemoteCommandEnvelopeValidator.valid(type, payload)
+                || !guard.accept(pairingId, sequence, expiresAt, now)) {
+            fail("Comando expirado, inválido ou repetido. Sessão encerrada.");
+            return false;
+        }
+
+        if ("STOP".equals(type)) {
+            guard.stop();
+            stopLocal("STOP recebido do operador.");
+            return false;
+        }
+
+        RemoteAccessibilityService service = RemoteAccessibilityService.getConnectedInstance();
+        if (service == null) {
+            fail("Serviço de acessibilidade desconectado. Sessão encerrada.");
+            return false;
+        }
+
+        boolean accepted;
+        switch (type) {
+            case "TAP":
+                accepted = service.dispatchApprovedTap(
+                        (float) payload.optDouble("x", -1),
+                        (float) payload.optDouble("y", -1));
+                break;
+            case "SWIPE":
+                accepted = service.dispatchApprovedSwipe(
+                        (float) payload.optDouble("x1", -1),
+                        (float) payload.optDouble("y1", -1),
+                        (float) payload.optDouble("x2", -1),
+                        (float) payload.optDouble("y2", -1),
+                        payload.optInt("duration_ms", -1));
+                break;
+            case "BACK":
+                accepted = service.performApprovedGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
+                break;
+            case "HOME":
+                accepted = service.performApprovedGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME);
+                break;
+            case "RECENTS":
+                accepted = service.performApprovedGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS);
+                break;
+            default:
+                accepted = false;
+        }
+        if (!accepted) {
+            fail("Android recusou a ação. Sessão encerrada por segurança.");
+            return false;
+        }
+        listener.onStatus("Comando " + type + " validado e enviado ao Android (sequência " + sequence + ").");
+        return true;
+    }
+
+    private void stopLocal(String reason) {
+        if (!running) return;
+        running = false;
+        handler.removeCallbacks(pollTask);
+        guard.stop();
+        listener.onStopped(reason);
+    }
+
+    private void fail(String safeMessage) {
+        if (!running) return;
+        running = false;
+        handler.removeCallbacks(pollTask);
+        guard.failClosed();
+        listener.onFailure(safeMessage);
+    }
+}
