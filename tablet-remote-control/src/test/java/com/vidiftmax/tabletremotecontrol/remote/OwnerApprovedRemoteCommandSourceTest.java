@@ -12,7 +12,7 @@ public class OwnerApprovedRemoteCommandSourceTest {
         int stops;
         @Override public void getCommands(String pairingId, long afterSequence, Callback callback) {
             reads++;
-            callback.onResult(new JSONObject());
+            if (callback != null) callback.onResult(new JSONObject());
         }
         @Override public void stop(String pairingId, Callback callback) {
             stops++;
