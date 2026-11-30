@@ -316,13 +316,13 @@ public final class MainActivity extends Activity {
                                     new RemoteCommandPoller.Listener() {
                                 @Override public void onStatus(String message) { status.setText(message); }
                                 @Override public void onStopped(String reason) {
-                                    if (audioSession != null) { audioSession.close(); audioSession = null; }
+                                    if (audioSession != null) { audioSession.hangup(); audioSession = null; }
                                     stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
                                     stopService(new Intent(MainActivity.this, ScreenVideoService.class));
                                     status.setText(reason + " Captura/transmissão encerrada.");
                                 }
                                 @Override public void onFailure(String safeMessage) {
-                                    if (audioSession != null) { audioSession.close(); audioSession = null; }
+                                    if (audioSession != null) { audioSession.hangup(); audioSession = null; }
                                     stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
                                     stopService(new Intent(MainActivity.this, ScreenVideoService.class));
                                     status.setText(safeMessage + " Captura/transmissão encerrada.");
@@ -348,7 +348,7 @@ public final class MainActivity extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO_PERMISSION);
             return;
         }
-        if (audioSession != null) audioSession.close();
+        if (audioSession != null) audioSession.hangup();
         try {
             audioSession = new AudioWebRtcSession(this, setupStore.getRelayUrl(), credentials,
                     pairingId, true, new AudioWebRtcSession.Listener() {
@@ -481,7 +481,7 @@ public final class MainActivity extends Activity {
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();
-        if (audioSession != null) { audioSession.close(); audioSession = null; }
+        if (audioSession != null) { audioSession.hangup(); audioSession = null; }
         if (sessionGuard.state() == RemoteSessionGuard.State.ACTIVE) {
             sessionGuard.failClosed();
             if (relayClient != null && pairingId != null) {
