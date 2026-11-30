@@ -34,11 +34,12 @@ public final class AudioSignalPolicy {
             if (!baseKeys && !extendedKeys) return false;
             String candidate = payload.optString("candidate", "");
             Object mid = payload.opt("sdpMid");
-            int line = payload.optInt("sdpMLineIndex", -1);
+            Object line = payload.opt("sdpMLineIndex");
             if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_LENGTH
                     || !candidate.startsWith("candidate:") || hasControlCharacters(candidate)
                     || !(mid == JSONObject.NULL || "audio".equals(mid) || "0".equals(mid))
-                    || line != 0) return false;
+                    || !(line instanceof Number) || !Double.isFinite(((Number) line).doubleValue())
+                    || ((Number) line).doubleValue() != 0d) return false;
             if (extendedKeys) {
                 Object usernameFragment = payload.opt("usernameFragment");
                 return usernameFragment instanceof String && ((String) usernameFragment).length() <= 256;
