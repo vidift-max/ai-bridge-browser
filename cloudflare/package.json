@@ -10,7 +10,7 @@
     "test:remote-control": "vitest run remote-control/worker/test"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20261129.0",
+    "@cloudflare/workers-types": "5.20261129.1",
     "typescript": "^5.9.3",
     "wrangler": "^4.50.0",
     "vitest": "^3.2.4"
