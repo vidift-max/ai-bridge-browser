@@ -13,7 +13,7 @@ This implementation connects the Android app to a compatible remote operator cli
 1. **Control plane:** authenticated Cloudflare Worker routes carry short-lived WebRTC offer/answer/ICE/hang-up signaling metadata.
 2. **Media plane:** WebRTC audio is intended to travel peer-to-peer with DTLS-SRTP. D1 stores signaling metadata only, never audio frames.
 3. **NAT traversal:** the Android engine currently uses public Google STUN only. This is best-effort; restrictive NAT/firewalls may prevent a direct connection. No TURN relay is configured.
-4. **Android audio:** `RECORD_AUDIO` is declared in the manifest and is requested by the operator screen only after the user explicitly taps the start-call action.
+4. **Android audio:** `RECORD_AUDIO` is declared in the manifest and is requested only after explicit start and live server approval. The WebRTC engine acquires Android voice-communication audio focus, enters `MODE_IN_COMMUNICATION`, mutes the local track when focus is lost, never auto-unmutes on focus regain, and restores the previous audio mode/speakerphone state when the call closes.
 5. **Identity/session:** the Worker authenticates the bearer credential and binds signaling to the active pairing. The operator UI checks that the server session is ACTIVE before starting its local WebRTC client.
 6. **Lifecycle:** audio is intended to end on STOP, REVOKE, lease expiry, app interruption, permission loss, or explicit hang-up. Physical validation of every lifecycle edge remains outstanding.
 7. **Privacy:** no recording, transcription, cloud audio storage, camera, or background microphone service is implemented.
@@ -31,7 +31,8 @@ The Worker accepts only `AUDIO_OFFER`, `AUDIO_ANSWER`, `AUDIO_ICE_CANDIDATE`, an
 - WebRTC DTLS-SRTP media encryption is required by the WebRTC transport.
 - No automatic microphone activation or remote bypass of Android permission.
 - Mute must disable the local audio track; device-level capture behavior still requires physical confirmation.
-- End-call must close the peer connection and release microphone resources; physical confirmation remains outstanding.
+- End-call must close the peer connection, abandon Android audio focus, and restore the previous audio mode/speakerphone state; physical confirmation remains outstanding.
+- Loss of Android audio focus immediately disables the local microphone track. Focus regain must not automatically re-enable microphone capture; the user must explicitly unmute.
 - Audio-only: no camera, screen share, recording, or transcription.
 - STOP/REVOKE and session expiry must tear down the call; test this on two devices before release.
 - No D1 audio frames, no audio payload in command queues, and no logging of SDP/ICE payloads beyond the short-lived signaling storage.
@@ -42,7 +43,7 @@ Use the open-source WebRTC stack and direct P2P where possible. No paid TURN pro
 
 ## Implementation and verification status
 
-**Implemented in source:** Android WebRTC dependency and audio engine; operator audio activity; microphone permission declaration; explicit start/mute/end controls; authenticated Worker signaling routes; D1 migration `0002_remote_audio_signaling.sql`; bounded audio signaling validation and tests.
+**Implemented in source:** Android WebRTC dependency and audio engine; operator audio activity; live exact-pairing approval checks on both devices; microphone permission declaration; Android audio-focus acquisition/release and fail-muted focus-loss handling; explicit start/mute/end controls; authenticated Worker signaling routes; D1 migration `0002_remote_audio_signaling.sql`; bounded audio signaling validation and tests.
 
 **CI evidence:** the consolidated feature-branch tree passed Remote Control Relay Validation and Cloudflare Worker Typecheck before the latest Android permission-gate patch. A unit test now covers the eligibility policy; Android CI for the latest source commit remains unverified.
 
