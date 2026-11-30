@@ -45,13 +45,11 @@ Confirmed the launcher remains the readiness-only screen. The GitHub Keystore st
 
 ## Round 149 — CI for rounds 141–150
 
-At report preparation time, Android Build #2402–#2406 were still **IN PROGRESS** for commits `d2fd91b`, `8b30a99` and `18d8f76`. Do not treat the new policy/tests as CI-verified until these runs complete successfully.
+Android Build #2402–#2406 completed **SUCCESS** for commits `d2fd91b`, `8b30a99` and `18d8f76`. Android Build #2407 and #2408 also completed **SUCCESS** for report commit `e80eaf60aac9204487c9da3becdcfd2978f00bae`.
 
 ## Round 150 — Final decision
 
-**PASS (previous baseline):** Android Build #2394–#2401 all SUCCESS.
-
-**IMPLEMENTED (new code, CI pending):** extracted and integrated GitHub source normalization policy; added seven regression tests.
+**PASS (CI):** Android Build #2394–#2408 all SUCCESS, including the new source policy, seven regression tests and the rounds 141–150 report commit.
 
 **BLOCKED / NO-GO (operational tablet control):**
 - Owner-authenticated local UI to provision, rotate and revoke GitHub inbox credentials.
@@ -59,6 +57,6 @@ At report preparation time, Android Build #2402–#2406 were still **IN PROGRESS
 - Connector-side publication/acknowledgement proof using a separate private control repository.
 - Safe tablet-to-GPT screen/status return.
 - Physical tests for Keystore, Accessibility actions, STOP/revoke, expiry, replay, restart and offline behavior.
-- Final CI success for #2402–#2406 and review/mergeability recheck.
+- Review and mergeability recheck before any merge decision.
 
 No token was requested or provisioned. No APK installation, Accessibility grant, merge, deployment, public listener, arbitrary shell/code execution, broad write token, paid infrastructure, reset, force-push or Cloudflare change occurred. GitHub remains transport only; Cloudflare remains destination only.
