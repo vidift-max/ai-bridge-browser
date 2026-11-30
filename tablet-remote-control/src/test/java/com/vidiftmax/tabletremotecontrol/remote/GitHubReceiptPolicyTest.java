@@ -16,6 +16,8 @@ public final class GitHubReceiptPolicyTest {
                 "owner", "repo", "main", "inbox", "tablet-02"));
         assertInvalid(() -> GitHubReceiptPolicy.validateTarget(
                 "owner", "repo", "main", "receipts", "../tablet"));
+        assertInvalid(() -> GitHubReceiptPolicy.validateTarget(
+                "vidift-max", "ai-bridge-browser", "main", "receipts", "tablet-02"));
     }
 
     @Test public void acceptsOnlyKnownReceiptStatesAndSafeIdentifiers() {
