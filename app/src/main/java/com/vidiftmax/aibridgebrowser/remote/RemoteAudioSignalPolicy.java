@@ -70,15 +70,12 @@ public final class RemoteAudioSignalPolicy {
         return status == 401 || status == 403 || status == 404 || status == 410;
     }
 
-    /** Sequence-conflict resolution: retry if the server still expects this or an earlier sequence,
-     * treat attempted+1 as an accepted request with a lost acknowledgement, and never replay when
-     * the server has advanced beyond that point.
+    /** Retry the current signal at the server's expected sequence when it is at most one
+     * step ahead; a larger gap is ambiguous and must not be replayed automatically.
      */
     public static int resolveSequenceConflict(long attemptedSequence, long serverNextSequence) {
         if (attemptedSequence <= 0 || serverNextSequence <= 0) return 0;
-        if (serverNextSequence == attemptedSequence + 1L) return 2;
-        if (serverNextSequence <= attemptedSequence) return 1;
-        return 0;
+        return serverNextSequence <= attemptedSequence + 1L ? 1 : 0;
     }
 
     private static Set<String> keys(JSONObject object) {
