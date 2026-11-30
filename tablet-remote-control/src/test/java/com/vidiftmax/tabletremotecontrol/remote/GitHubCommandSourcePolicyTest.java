@@ -75,10 +75,11 @@ public final class GitHubCommandSourcePolicyTest {
         JSONObject stopped = new JSONObject()
                 .put("state", "STOPPED")
                 .put("pairingId", PAIRING)
+                .put("deviceId", DEVICE)
                 .put("commands", new JSONArray().put(new JSONObject().put("sequence", 1)));
         assertFalse(GitHubCommandDocumentValidator.valid(stopped));
         assertThrows(IllegalArgumentException.class, () ->
-                GitHubCommandSourcePolicy.normalize(stopped, PAIRING, 0));
+                GitHubCommandSourcePolicy.normalize(stopped, PAIRING, DEVICE, 0));
     }
 
     private static JSONObject active(JSONArray commands) throws Exception {
