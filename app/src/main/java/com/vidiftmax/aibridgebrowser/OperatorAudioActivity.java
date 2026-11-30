@@ -41,6 +41,7 @@ public final class OperatorAudioActivity extends Activity {
     private boolean checkingApprovalForStart;
     private boolean activityResumed;
     private long approvalRequestGeneration;
+    private long pendingPermissionGeneration;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -199,6 +200,7 @@ public final class OperatorAudioActivity extends Activity {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                         != PackageManager.PERMISSION_GRANTED) {
                     statusView.setText("Sessão confirmada. Aguardando sua autorização explícita para o microfone…");
+                    pendingPermissionGeneration = requestGeneration;
                     requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
                     return;
                 }
@@ -253,6 +255,9 @@ public final class OperatorAudioActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_RECORD_AUDIO) {
+            if (pendingPermissionGeneration == 0L
+                    || pendingPermissionGeneration != approvalRequestGeneration) return;
+            pendingPermissionGeneration = 0L;
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 // Permission can take time; revalidate server approval after the prompt.
                 requestPermissionAndStart();
@@ -269,6 +274,10 @@ public final class OperatorAudioActivity extends Activity {
     }
 
     private void endCall() {
+        approvalRequestGeneration++;
+        pendingPermissionGeneration = 0L;
+        checkingApprovalForStart = false;
+        serverExpiresAtMillis = 0L;
         WebRtcAudioCall active = call;
         call = null;
         muted = false;
