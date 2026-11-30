@@ -9,8 +9,8 @@ function arg(name) {
 }
 const aiId = arg("--ai-id");
 const apply = process.argv.includes("--apply");
-if (!aiId || !/^[A-Za-z0-9_-]{1,64}$/.test(aiId)) {
-  console.error("Usage: node remote-control/scripts/provision-credential.mjs --ai-id AI-01 --apply");
+if (!["AI-01", "AI-02"].includes(aiId)) {
+  console.error("Usage: node remote-control/scripts/provision-credential.mjs --ai-id AI-01|AI-02 --apply");
   process.exit(2);
 }
 if (!apply) {
@@ -18,9 +18,15 @@ if (!apply) {
   process.exit(2);
 }
 const config = readFileSync("remote-control/wrangler.toml", "utf8");
-const idMatch = /database_id\s*=\s*"([^"]+)"/.exec(config);
-if (!idMatch || idMatch[1] === "REPLACE_WITH_THE_D1_DATABASE_ID" || !/^[0-9a-f-]{36}$/i.test(idMatch[1])) {
-  console.error("Set the real D1 database_id in remote-control/wrangler.toml before provisioning.");
+const idMatch = /^\s*database_id\s*=\s*"([^"]+)"\s*$/m.exec(config);
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!idMatch || idMatch[1] === "REPLACE_WITH_THE_D1_DATABASE_ID" || !uuid.test(idMatch[1])) {
+  console.error("Set the verified existing D1 database UUID in remote-control/wrangler.toml before provisioning.");
+  process.exit(2);
+}
+const databaseName = /^\s*database_name\s*=\s*"([^"]+)"\s*$/m.exec(config)?.[1];
+if (databaseName !== "ai-phone-messenger-db") {
+  console.error("Refusing provisioning: configured D1 database name is not ai-phone-messenger-db.");
   process.exit(2);
 }
 
