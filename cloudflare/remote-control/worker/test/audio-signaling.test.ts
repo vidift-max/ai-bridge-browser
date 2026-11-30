@@ -27,7 +27,9 @@ describe("audio signaling payload policy", () => {
     };
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", candidate)).toBe(true);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, password: "x" })).toBe(false);
+    expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, sdpMLineIndex: 1 })).toBe(false);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, sdpMLineIndex: 99 })).toBe(false);
+    expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, sdpMid: "video" })).toBe(false);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, candidate: "not-a-candidate" })).toBe(false);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, candidate: "candidate:1" + String.fromCharCode(0) + "bad" })).toBe(false);
   });
