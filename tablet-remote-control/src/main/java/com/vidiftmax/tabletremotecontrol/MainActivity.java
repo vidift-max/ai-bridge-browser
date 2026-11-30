@@ -23,6 +23,7 @@ import com.vidiftmax.tabletremotecontrol.remote.AndroidKeystoreRelayCredentials;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteControlRelayClient;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
+import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuardRegistry;
 import com.vidiftmax.tabletremotecontrol.remote.RelaySetupStore;
 
 import org.json.JSONObject;
@@ -42,8 +43,10 @@ public final class MainActivity extends Activity {
     private AndroidKeystoreRelayCredentials credentials;
     private RemoteControlRelayClient relayClient;
     private RemoteCommandPoller commandPoller;
-    private final RemoteSessionGuard sessionGuard = new RemoteSessionGuard();
+    private RemoteSessionGuard sessionGuard;
     private String pairingId;
+    private long sessionExpiresAt;
+    private long sessionExpiresIn;
     private boolean polling;
     private boolean approvalPromptShown;
 
@@ -94,6 +97,7 @@ public final class MainActivity extends Activity {
         projectionManager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         setupStore = new RelaySetupStore(this);
         credentials = new AndroidKeystoreRelayCredentials(this);
+        sessionGuard = RemoteSessionGuardRegistry.shared();
         pairingId = setupStore.getPairingId();
         render();
     }
@@ -156,7 +160,7 @@ public final class MainActivity extends Activity {
         addButton(root, "Retomar verificação de aprovação", v -> startApprovalPolling(), 8);
 
         addSection(root, "3. PERMISSÕES DO ANDROID");
-        addButton(root, "Autorizar captura de tela", v -> requestScreenCapture(), 8);
+        addButton(root, "Autorizar transmissão de tela", v -> requestScreenCapture(), 8);
         addButton(root, "Configurar permissão de controle", v ->
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)), 8);
 
@@ -271,16 +275,20 @@ public final class MainActivity extends Activity {
                             polling = false;
                             long expiresAt = response.optLong("expiresAt", 0);
                             long expiresInSeconds = response.optLong("expiresInSeconds", 0);
+                            sessionExpiresAt = expiresAt;
+                            sessionExpiresIn = expiresInSeconds;
                             commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
                                     new RemoteCommandPoller.Listener() {
                                 @Override public void onStatus(String message) { status.setText(message); }
                                 @Override public void onStopped(String reason) {
                                     stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
-                                    status.setText(reason + " Captura local encerrada.");
+                                    stopService(new Intent(MainActivity.this, ScreenVideoService.class));
+                                    status.setText(reason + " Captura/transmissão encerrada.");
                                 }
                                 @Override public void onFailure(String safeMessage) {
                                     stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
-                                    status.setText(safeMessage + " Captura local encerrada.");
+                                    stopService(new Intent(MainActivity.this, ScreenVideoService.class));
+                                    status.setText(safeMessage + " Captura/transmissão encerrada.");
                                 }
                             });
                             if (commandPoller.start(expiresAt, expiresInSeconds)) {
@@ -299,6 +307,7 @@ public final class MainActivity extends Activity {
         if (commandPoller != null) commandPoller.stop();
         sessionGuard.stop();
         stopService(new Intent(this, ScreenCaptureService.class));
+        stopService(new Intent(this, ScreenVideoService.class));
         if (relayClient != null && pairingId != null) {
             relayClient.stop(pairingId, new RemoteControlRelayClient.Callback() {
                 @Override public void onResult(JSONObject response) {
@@ -320,6 +329,7 @@ public final class MainActivity extends Activity {
         if (commandPoller != null) commandPoller.stop();
         sessionGuard.revoke();
         stopService(new Intent(this, ScreenCaptureService.class));
+        stopService(new Intent(this, ScreenVideoService.class));
         if (relayClient == null || pairingId == null) {
             status.setText("Sem sessão configurada para revogar. STOP local continua disponível.");
             return;
@@ -353,6 +363,11 @@ public final class MainActivity extends Activity {
     }
 
     private void requestScreenCapture() {
+        if (sessionGuard == null || sessionGuard.state() != RemoteSessionGuard.State.ACTIVE
+                || pairingId == null || sessionExpiresAt <= 0 || sessionExpiresIn <= 0) {
+            status.setText("A transmissão de tela exige um pareamento aprovado e uma sessão ativa.");
+            return;
+        }
         if (projectionManager == null) {
             status.setText("MediaProjection indisponível neste dispositivo.");
             return;
@@ -368,20 +383,32 @@ public final class MainActivity extends Activity {
             status.setText("Captura não autorizada. Nenhuma tela foi capturada.");
             return;
         }
-        Intent service = new Intent(this, ScreenCaptureService.class);
-        service.putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode);
-        service.putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data);
+        Intent service = new Intent(this, ScreenVideoService.class);
+        service.putExtra(ScreenVideoService.EXTRA_CONSENT, data);
+        service.putExtra(ScreenVideoService.EXTRA_RELAY_URL, setupStore.getRelayUrl());
+        service.putExtra(ScreenVideoService.EXTRA_PAIRING_ID, pairingId);
+        service.putExtra(ScreenVideoService.EXTRA_EXPIRES_AT, sessionExpiresAt);
+        service.putExtra(ScreenVideoService.EXTRA_EXPIRES_IN, sessionExpiresIn);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
         else startService(service);
-        status.setText("Consentimento recebido. Captura local ativa; ainda não há transmissão de vídeo.");
+        status.setText("Consentimento do Android recebido. Inicializando transmissão WebRTC de tela.");
     }
 
     @Override protected void onDestroy() {
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();
-        if (sessionGuard.state() == RemoteSessionGuard.State.ACTIVE) sessionGuard.failClosed();
+        if (sessionGuard.state() == RemoteSessionGuard.State.ACTIVE) {
+            sessionGuard.failClosed();
+            if (relayClient != null && pairingId != null) {
+                relayClient.stop(pairingId, new RemoteControlRelayClient.Callback() {
+                    @Override public void onResult(JSONObject ignored) { }
+                    @Override public void onError(String ignored) { }
+                });
+            }
+        }
         stopService(new Intent(this, ScreenCaptureService.class));
+        stopService(new Intent(this, ScreenVideoService.class));
         super.onDestroy();
     }
 
