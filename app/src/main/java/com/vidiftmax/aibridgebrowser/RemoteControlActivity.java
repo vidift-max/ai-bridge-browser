@@ -6,20 +6,23 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.vidiftmax.aibridgebrowser.remote.RemoteAccessibilityService;
+import com.vidiftmax.aibridgebrowser.remote.RemoteControlRelayClient;
 import com.vidiftmax.aibridgebrowser.remote.RemoteSessionManager;
 import com.vidiftmax.aibridgebrowser.remote.RemoteSessionState;
 
+import org.json.JSONObject;
+
 /**
- * Local safety console. It deliberately does not create a network pairing or remote-control link.
+ * Local safety console. Network pairing is metadata-only; remote commands are not executed.
  */
 public final class RemoteControlActivity extends Activity {
     private static final int BG = 0xFF101827;
@@ -27,16 +30,19 @@ public final class RemoteControlActivity extends Activity {
     private static final int ACCENT = 0xFFD4B470;
     private static final int TEXT = 0xFFF4F7FB;
     private static final int MUTED = 0xFFB5C2D1;
+    private static final String RELAY_PREFS = "remote_control_relay_v1";
+    private static final String RELAY_URL = "base_url";
+    private static final String PAIRING_ID = "pairing_id";
 
     private TextView stateView;
     private TextView serviceView;
     private TextView explanationView;
+    private TextView relayView;
     private RemoteSessionManager manager;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         manager = RemoteAccessibilityService.sessionManager();
-
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
 
@@ -62,20 +68,38 @@ public final class RemoteControlActivity extends Activity {
         status.addView(serviceView);
         page.addView(status);
 
+        LinearLayout relayCard = card();
+        relayCard.addView(label("RELAY DE PAREAMENTO", 11, ACCENT, true));
+        relayView = label("", 13, TEXT, false);
+        relayCard.addView(relayView);
+        page.addView(relayCard);
+
+        Button configure = button("Configurar endereço HTTPS do relay");
+        configure.setOnClickListener(v -> configureRelay());
+        page.addView(configure);
+
+        Button create = button("Criar código de pareamento");
+        create.setOnClickListener(v -> createPairing());
+        page.addView(create);
+
+        Button check = button("Verificar solicitação e pedir aprovação");
+        check.setOnClickListener(v -> checkApproval());
+        page.addView(check);
+
         LinearLayout notice = card();
-        notice.addView(label("IMPORTANTE", 12, ACCENT, true));
+        notice.addView(label("LIMITES DE SEGURANÇA", 12, ACCENT, true));
         explanationView = label(
-                "Esta tela ainda não conecta o tablet pela internet. O servidor de pareamento, a entrega de comandos e a transmissão de tela ainda não foram implementados. Preparar pareamento aqui só altera o estado local; não cria um código remoto nem concede acesso.",
+                "O relay troca apenas metadados de pareamento. Mesmo após aprovação, esta versão ainda não busca nem executa comandos remotos, não captura a tela e não usa WebRTC.",
                 13, TEXT, false);
         notice.addView(explanationView);
         page.addView(notice);
 
-        Button prepare = button("Preparar pareamento local");
+        Button prepare = button("Preparar pareamento apenas local");
         prepare.setOnClickListener(v -> {
             try {
                 manager.beginPairing();
                 refreshStatus();
-                Toast.makeText(this, "Preparação local iniciada. Nenhum acesso remoto foi concedido.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Estado local preparado. Nenhum código foi criado.", Toast.LENGTH_LONG).show();
             } catch (IllegalStateException error) {
                 Toast.makeText(this, "Não foi possível preparar: " + error.getMessage(), Toast.LENGTH_SHORT).show();
             }
@@ -83,31 +107,21 @@ public final class RemoteControlActivity extends Activity {
         page.addView(prepare);
 
         Button stop = button("PARAR AGORA · interromper sessão");
-        stop.setOnClickListener(v -> {
-            manager.stop();
-            refreshStatus();
-            Toast.makeText(this, "Sessão local interrompida.", Toast.LENGTH_SHORT).show();
-        });
+        stop.setOnClickListener(v -> stopPairing());
         page.addView(stop);
 
-        Button revoke = button("Revogar autorização local");
-        revoke.setOnClickListener(v -> {
-            manager.revoke();
-            refreshStatus();
-            Toast.makeText(this, "Autorização local revogada.", Toast.LENGTH_SHORT).show();
-        });
+        Button revoke = button("Revogar autorização");
+        revoke.setOnClickListener(v -> revokePairing());
         page.addView(revoke);
 
         Button accessibility = button("Abrir configurações de acessibilidade");
-        accessibility.setOnClickListener(v -> {
-            new android.app.AlertDialog.Builder(this)
-                    .setTitle("Permissão do Android")
-                    .setMessage("O serviço de acessibilidade não será ativado automaticamente. Se você decidir habilitá-lo, o Android mostrará a tela oficial de configurações. A ativação concede poderes sensíveis ao serviço; faça isso somente quando entender e confiar no código.")
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Abrir configurações", (dialog, which) ->
-                            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
-                    .show();
-        });
+        accessibility.setOnClickListener(v -> new android.app.AlertDialog.Builder(this)
+                .setTitle("Permissão do Android")
+                .setMessage("O serviço não será ativado automaticamente. A ativação concede poderes sensíveis. Só prossiga depois de revisar e confiar no código.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Abrir configurações", (dialog, which) ->
+                        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
+                .show());
         page.addView(accessibility);
 
         Button back = button("Voltar");
@@ -115,7 +129,7 @@ public final class RemoteControlActivity extends Activity {
         page.addView(back);
 
         page.addView(label(
-                "Ainda bloqueado: pareamento remoto, aprovação recebida de outro dispositivo, comandos pela rede, captura de tela e WebRTC.",
+                "Ainda não implementado: recebimento/execução de comandos, captura de tela e WebRTC. Não existe acesso remoto operacional nesta versão.",
                 12, MUTED, false));
         setContentView(scroll);
         refreshStatus();
@@ -126,17 +140,210 @@ public final class RemoteControlActivity extends Activity {
         refreshStatus();
     }
 
+    private void configureRelay() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT |
+                android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        input.setHint("https://seu-worker.workers.dev");
+        input.setText(getRelayPreferences().getString(RELAY_URL, ""));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Endereço do relay")
+                .setMessage("Informe a URL HTTPS do Worker de controle remoto. Não cole tokens aqui.")
+                .setView(input)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Salvar", (dialog, which) -> {
+                    try {
+                        String normalized = validateRelayUrl(input.getText().toString());
+                        getRelayPreferences().edit().putString(RELAY_URL, normalized).apply();
+                        refreshStatus();
+                    } catch (IllegalArgumentException invalid) {
+                        Toast.makeText(this, invalid.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+
+    private void createPairing() {
+        final RemoteControlRelayClient client;
+        try {
+            if (manager.state() != RemoteSessionState.PAIRING) manager.beginPairing();
+            client = relayClient();
+        } catch (Exception error) {
+            Toast.makeText(this, safeMessage(error), Toast.LENGTH_LONG).show();
+            refreshStatus();
+            return;
+        }
+        relayView.setText("Criando código de uso único…");
+        client.createPairing(new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                String id = response.optString("pairingId", "");
+                String code = response.optString("pairingCode", "");
+                if (id.isEmpty() || code.isEmpty()) {
+                    relayView.setText("Resposta incompleta. Nenhum pareamento foi considerado válido.");
+                    return;
+                }
+                getRelayPreferences().edit().putString(PAIRING_ID, id).apply();
+                relayView.setText("Código criado · expira em 120 segundos · aguardando outro participante.");
+                new android.app.AlertDialog.Builder(RemoteControlActivity.this)
+                        .setTitle("Código de pareamento · uso único")
+                        .setMessage(code + "\n\nCompartilhe este código somente com o operador autorizado. Ele expira em 2 minutos. O código não concede controle: ainda será necessária sua aprovação neste tablet.")
+                        .setPositiveButton("Entendi", null).show();
+                refreshStatus();
+            }
+            @Override public void onError(String message) {
+                relayView.setText(message);
+                manager.stop();
+                refreshStatus();
+            }
+        });
+    }
+
+    private void checkApproval() {
+        String id = getRelayPreferences().getString(PAIRING_ID, null);
+        if (id == null) {
+            Toast.makeText(this, "Crie primeiro um código de pareamento.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final RemoteControlRelayClient client;
+        try { client = relayClient(); }
+        catch (Exception error) {
+            Toast.makeText(this, safeMessage(error), Toast.LENGTH_LONG).show();
+            return;
+        }
+        relayView.setText("Verificando solicitação autenticada…");
+        client.pollApproval(id, new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                if (!response.optBoolean("approvalRequired", false)
+                        || !"WAITING_FOR_LOCAL_APPROVAL".equals(response.optString("state"))) {
+                    relayView.setText("Estado do relay: " + response.optString("state", "desconhecido"));
+                    return;
+                }
+                try {
+                    if (manager.state() == RemoteSessionState.PAIRING) {
+                        manager.requestLocalApproval(id, System.currentTimeMillis() + 600_000L);
+                    } else if (manager.state() != RemoteSessionState.WAITING_FOR_LOCAL_APPROVAL) {
+                        throw new IllegalStateException("Reinicie o pareamento local antes de aprovar.");
+                    }
+                } catch (Exception invalidState) {
+                    relayView.setText("Aprovação bloqueada: " + safeMessage(invalidState));
+                    return;
+                }
+                String fingerprint = response.optString("operatorFingerprint", "indisponível");
+                new android.app.AlertDialog.Builder(RemoteControlActivity.this)
+                        .setTitle("Aprovar operador neste tablet?")
+                        .setMessage("Identificador parcial do operador: " + fingerprint
+                                + "\n\nAprovar libera somente a sessão de 10 minutos no relay. Esta versão ainda não executa comandos nem transmite a tela.")
+                        .setNegativeButton("Recusar", (dialog, which) -> {
+                            manager.stop();
+                            client.stop(id, ignoredCallback());
+                            relayView.setText("Solicitação recusada e sessão local parada.");
+                            refreshStatus();
+                        })
+                        .setPositiveButton("Aprovar neste tablet", (dialog, which) ->
+                                approveAfterLocalTap(client, id))
+                        .show();
+            }
+            @Override public void onError(String message) { relayView.setText(message); }
+        });
+    }
+
+    private void approveAfterLocalTap(RemoteControlRelayClient client, String id) {
+        relayView.setText("Enviando aprovação explícita…");
+        client.approveLocallyAfterConfirmation(id, new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                try {
+                    if (!"ACTIVE".equals(response.optString("state"))) {
+                        throw new IllegalStateException("O relay não confirmou a sessão.");
+                    }
+                    manager.approveLocally();
+                    relayView.setText("Aprovado localmente · sessão de 10 minutos · execução de comandos ainda bloqueada.");
+                    refreshStatus();
+                } catch (Exception failure) {
+                    manager.stop();
+                    client.stop(id, ignoredCallback());
+                    relayView.setText("Falha na confirmação local. Sessão parada por segurança.");
+                    refreshStatus();
+                }
+            }
+            @Override public void onError(String message) {
+                manager.stop();
+                relayView.setText(message);
+                refreshStatus();
+            }
+        });
+    }
+
+    private void stopPairing() {
+        manager.stop();
+        String id = getRelayPreferences().getString(PAIRING_ID, null);
+        try {
+            if (id != null) relayClient().stop(id, ignoredCallback());
+        } catch (Exception ignored) { /* Local STOP remains effective if the network is unavailable. */ }
+        relayView.setText("STOP local aplicado. A confirmação no servidor depende da conexão.");
+        refreshStatus();
+    }
+
+    private void revokePairing() {
+        manager.revoke();
+        String id = getRelayPreferences().getString(PAIRING_ID, null);
+        try {
+            if (id != null) relayClient().revoke(id, ignoredCallback());
+        } catch (Exception ignored) { /* Local revoke remains effective if the network is unavailable. */ }
+        relayView.setText("Revogação local aplicada. A confirmação no servidor depende da conexão.");
+        refreshStatus();
+    }
+
+    private RemoteControlRelayClient relayClient() throws Exception {
+        String base = getRelayPreferences().getString(RELAY_URL, null);
+        if (base == null) throw new IllegalArgumentException("Configure primeiro o endereço HTTPS do relay.");
+        String token = new AiPhoneCredentialVault().load(this);
+        if (token == null || token.isEmpty()) {
+            throw new IllegalArgumentException("Credencial AI-PHONE ausente. Configure a conexão autenticada primeiro.");
+        }
+        return new RemoteControlRelayClient(base, token);
+    }
+
+    private RemoteControlRelayClient.Callback ignoredCallback() {
+        return new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) { }
+            @Override public void onError(String message) { }
+        };
+    }
+
+    private android.content.SharedPreferences getRelayPreferences() {
+        return getSharedPreferences(RELAY_PREFS, MODE_PRIVATE);
+    }
+
+    private String validateRelayUrl(String value) {
+        if (value == null || value.trim().isEmpty()) throw new IllegalArgumentException("URL do relay obrigatória.");
+        String candidate = value.trim();
+        final java.net.URI uri;
+        try { uri = new java.net.URI(candidate); }
+        catch (Exception invalid) { throw new IllegalArgumentException("URL inválida."); }
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+                || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) {
+            throw new IllegalArgumentException("Use uma URL HTTPS válida, sem credenciais ou parâmetros.");
+        }
+        while (candidate.endsWith("/")) candidate = candidate.substring(0, candidate.length() - 1);
+        return candidate;
+    }
+
+    private String safeMessage(Exception error) {
+        return error.getMessage() == null ? "Configuração indisponível." : error.getMessage();
+    }
+
     private void refreshStatus() {
         if (stateView == null || manager == null) return;
         RemoteSessionState state = manager.state();
         stateView.setText(state.name());
         serviceView.setText(isAccessibilityEnabled()
-                ? "Acessibilidade: habilitada nas configurações do Android · transporte remoto ainda ausente"
-                : "Acessibilidade: desabilitada · nenhuma permissão foi solicitada automaticamente");
+                ? "Acessibilidade habilitada · comandos remotos continuam bloqueados nesta versão"
+                : "Acessibilidade desabilitada · nenhuma permissão foi solicitada");
+        String relay = getRelayPreferences().getString(RELAY_URL, null);
+        relayView.setText(relay == null ? "URL do relay não configurada."
+                : "Relay configurado: " + relay + " · sem implantação/validação de conexão nesta tela.");
         if (state == RemoteSessionState.ACTIVE) {
-            explanationView.setText("Existe uma sessão marcada como ativa no estado local. A tela de rede ainda não está conectada; use PARAR ou REVOGAR para encerrar.");
-        } else {
-            explanationView.setText("Esta tela ainda não conecta o tablet pela internet. O servidor de pareamento, a entrega de comandos e a transmissão de tela ainda não foram implementados. Preparar pareamento aqui só altera o estado local; não cria um código remoto nem concede acesso.");
+            explanationView.setText("Aprovação local e estado ACTIVE confirmados. A execução de comandos, a captura de tela e a transmissão continuam desativadas.");
         }
     }
 
@@ -146,9 +353,7 @@ public final class RemoteControlActivity extends Activity {
         if (enabled == null) return false;
         String expected = new android.content.ComponentName(this,
                 RemoteAccessibilityService.class).flattenToString();
-        for (String component : enabled.split(":")) {
-            if (expected.equalsIgnoreCase(component)) return true;
-        }
+        for (String component : enabled.split(":")) if (expected.equalsIgnoreCase(component)) return true;
         return false;
     }
 
