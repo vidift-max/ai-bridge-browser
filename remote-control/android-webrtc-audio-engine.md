@@ -2,7 +2,7 @@
 
 The tablet-side engine is audio-only and uses WebRTC DTLS-SRTP for media. The Worker carries signaling metadata only. The Android app requests RECORD_AUDIO only after the user taps **Iniciar áudio** in the local safety console.
 
-The tablet is currently the answerer. It waits for an authenticated AUDIO_OFFER, applies the remote SDP, creates an AUDIO_ANSWER, exchanges ICE candidates, and closes on remote hang-up, local hang-up, session invalidation, or Activity destruction.
+The tablet-side `RemoteControlActivity` is the answerer. The new `OperatorAudioActivity` is the offerer: it claims the one-time pairing code using its own AI-PHONE credential, checks tablet approval, then requests microphone permission only after the operator taps Start. The tablet separately requires local approval and its own explicit Start action. Both exchange SDP/ICE metadata through the authenticated Worker signaling route.
 
 ## Network and privacy
 - Uses the public Google STUN endpoint `stun:stun.l.google.com:19302` for direct candidate discovery.
@@ -12,4 +12,4 @@ The tablet is currently the answerer. It waits for an authenticated AUDIO_OFFER,
 - No background audio service. Leaving/destroying the console closes the call.
 
 ## Still required
-A compatible authorized operator-side offerer client is not included. Until it exists and is tested against this Worker protocol, a real two-way call is not available. No physical tablet test, Worker deployment, or D1 migration is claimed.
+The code paths are present, but a real two-way call is not yet proven. The Worker must be deployed and D1 migration `0002_remote_audio_signals.sql` must be applied only after explicit authorization; then both Android devices need a physical end-to-end test. No physical tablet test, Worker deployment, or D1 migration is claimed.
