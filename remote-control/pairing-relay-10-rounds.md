@@ -21,7 +21,11 @@ Starting commit: `76b00ef202f67a59cc8f8fc64d671fc5b5b167cc`
 
 - PR #257 CI: run `46337013220`, job `141579567760`, SUCCESS.
 - Relay branch HEAD is tracked by PR #258; latest code includes atomic STOP persistence and expiry handling.
-- Relay CI: pending; do not mark PASS until GitHub Actions completes.
+- Relay code head `ac61cded34b592968f4f8e9a87cd9b7f6df4b515`: **PASS**.
+- PR Relay Validation run `46337729889`, job `141581844328`: **SUCCESS**; 5 policy tests passed, TypeScript check passed, and Wrangler dry-run bundled the Worker (14.43 KiB upload estimate; no deployment).
+- Existing Cloudflare Worker Typecheck run `46337729844`, job `141581844100`: **SUCCESS**.
+- Combined push workflow run `46337726015`: both relay validation job `141581832320` and Android unit-test/debug-APK job `141581832643` **SUCCESS**.
+- Initial CI attempts failed at dependency installation because `@cloudflare/workers-types@^4.20261129.0` was not published. Pinned the published `5.20261129.1`; all reruns above passed.
 - D1 database ID: still unknown to this workflow and intentionally left as `REPLACE_WITH_THE_D1_DATABASE_ID`.
 - Existing Cloudflare D1 database is reused by name; no second database was created.
 - No deployment, migration, credential creation, plan upgrade, permission activation, or device access occurred.
