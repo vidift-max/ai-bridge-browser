@@ -22,4 +22,13 @@ public final class RemoteAudioSignalingStatusTest {
         assertFalse(RemoteAudioSignalPolicy.isTerminalSessionStatus(500));
         assertFalse(RemoteAudioSignalPolicy.isTerminalSessionStatus(503));
     }
+
+    @Test public void sequenceConflictRetriesOnlyWhenServerStillExpectsTheSignal() {
+        assertEquals(1, RemoteAudioSignalPolicy.resolveSequenceConflict(5, 5));
+        assertEquals(1, RemoteAudioSignalPolicy.resolveSequenceConflict(5, 3));
+        assertEquals(2, RemoteAudioSignalPolicy.resolveSequenceConflict(5, 6));
+        assertEquals(0, RemoteAudioSignalPolicy.resolveSequenceConflict(5, 7));
+        assertEquals(0, RemoteAudioSignalPolicy.resolveSequenceConflict(0, 1));
+        assertEquals(0, RemoteAudioSignalPolicy.resolveSequenceConflict(5, 0));
+    }
 }
