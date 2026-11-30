@@ -322,6 +322,7 @@ public final class MainActivity extends Activity {
                                     status.setText(reason + " Captura/transmissão encerrada.");
                                 }
                                 @Override public void onFailure(String safeMessage) {
+                                    if (audioSession != null) { audioSession.close(); audioSession = null; }
                                     stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
                                     stopService(new Intent(MainActivity.this, ScreenVideoService.class));
                                     status.setText(safeMessage + " Captura/transmissão encerrada.");
