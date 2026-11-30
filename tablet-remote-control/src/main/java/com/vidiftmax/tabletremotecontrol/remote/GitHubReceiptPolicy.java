@@ -20,6 +20,30 @@ public final class GitHubReceiptPolicy {
         }
     }
 
+    public static void validateReceiptFields(String pairingId, long sequence, String commandId,
+                                             String result, String errorCode, long createdAtEpochSeconds) {
+        requireReceiptId(pairingId);
+        if (sequence <= 0 || createdAtEpochSeconds <= 0) {
+            throw new IllegalArgumentException("receipt sequence or timestamp invalid");
+        }
+        if (commandId == null || !commandId.matches("[A-Za-z0-9_-]{8,64}")) {
+            throw new IllegalArgumentException("receipt command id invalid");
+        }
+        if (!("SUCCESS".equals(result) || "REJECTED".equals(result)
+                || "FAILED".equals(result) || "STOPPED".equals(result))) {
+            throw new IllegalArgumentException("receipt result invalid");
+        }
+        if (errorCode != null && !errorCode.matches("[A-Z0-9_]{1,48}")) {
+            throw new IllegalArgumentException("receipt error code invalid");
+        }
+        if ("SUCCESS".equals(result) && errorCode != null) {
+            throw new IllegalArgumentException("successful receipt cannot contain error code");
+        }
+        if (!"SUCCESS".equals(result) && errorCode == null) {
+            throw new IllegalArgumentException("failed receipt requires a safe error code");
+        }
+    }
+
     public static void requireReceiptJson(byte[] bytes) {
         if (bytes == null || bytes.length == 0 || bytes.length > MAX_RECEIPT_JSON_BYTES) {
             throw new IllegalArgumentException("receipt JSON size invalid");
