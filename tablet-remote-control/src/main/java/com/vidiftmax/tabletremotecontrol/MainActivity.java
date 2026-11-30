@@ -326,7 +326,13 @@ public final class MainActivity extends Activity {
             approvalPromptShown = false;
             return;
         }
-        startActivityForResult(confirmation, REQUEST_OWNER_APPROVAL_AUTH);
+        try {
+            startActivityForResult(confirmation, REQUEST_OWNER_APPROVAL_AUTH);
+        } catch (RuntimeException unavailable) {
+            pendingOwnerApprovalPairingId = null;
+            approvalPromptShown = false;
+            status.setText("Aprovação bloqueada: não foi possível abrir a confirmação segura do Android.");
+        }
     }
 
     /** Called only after successful Android device-credential confirmation. */
@@ -340,6 +346,7 @@ public final class MainActivity extends Activity {
         }
         if (!LocalRemoteControlSwitch.isEnabled()
                 || RemoteAccessibilityService.getConnectedInstance() == null) {
+            pendingOwnerApprovalPairingId = null;
             status.setText("Aprovação bloqueada: ative o controle local e confirme a disponibilidade do serviço de Acessibilidade antes de aprovar.");
             approvalPromptShown = false;
             return;
@@ -370,6 +377,15 @@ public final class MainActivity extends Activity {
                 });
                 if (commandPoller.start(expiresAt, expiresInSeconds)) {
                     status.setText("Sessão aprovada após autenticação local. Monitoramento limitado ativo. O vídeo ainda não é transmitido.");
+                } else {
+                    // The relay may have approved just before a local prerequisite
+                    // changed. Immediately request remote STOP and keep local guard closed.
+                    sessionGuard.failClosed();
+                    relayClient.stop(approvedPairingId, new RemoteControlRelayClient.Callback() {
+                        @Override public void onResult(JSONObject ignored) { }
+                        @Override public void onError(String ignored) { }
+                    });
+                    status.setText("Pré-condição local mudou durante a aprovação. STOP solicitado; sessão não iniciada.");
                 }
             }
             @Override public void onError(String safeMessage) {
