@@ -74,6 +74,21 @@ public class OwnerApprovedRemoteCommandSourceTest {
         assertEquals(1, delegate.reads);
     }
 
+    @Test public void mismatchedStopCannotTerminateOrCleanUpAnotherPairing() {
+        RemoteSessionGuard guard = activeGuard();
+        FakeSource delegate = new FakeSource();
+        OwnerApprovedRemoteCommandSource source = new OwnerApprovedRemoteCommandSource(
+                delegate, guard, PAIRING, () -> 1001L);
+        final boolean[] rejected = {false};
+        source.stop("different_pairing_identifier_123", new RemoteCommandSource.Callback() {
+            @Override public void onResult(JSONObject response) { fail("mismatched STOP must not delegate"); }
+            @Override public void onError(String message) { rejected[0] = true; }
+        });
+        assertTrue(rejected[0]);
+        assertEquals(RemoteSessionGuard.State.ACTIVE, guard.state());
+        assertEquals(0, delegate.stops);
+    }
+
     @Test public void rejectsReadsAfterLeaseExpiry() {
         RemoteSessionGuard guard = activeGuard();
         FakeSource delegate = new FakeSource();
