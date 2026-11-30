@@ -36,6 +36,8 @@ public final class RemoteCommandPoller {
     private long elapsedAnchorMillis;
     private long leaseDeadlineElapsedMillis;
     private boolean running;
+    private final RemoteCommandPollGate pollGate = new RemoteCommandPollGate();
+    private long sessionGeneration;
 
     public RemoteCommandPoller(RemoteControlRelayClient relay, String pairingId,
                                RemoteSessionGuard guard, Listener listener) {
@@ -76,6 +78,7 @@ public final class RemoteCommandPoller {
         leaseExpiresAtEpochSeconds = expiresAtEpochSeconds;
         leaseDeadlineElapsedMillis = elapsedAnchorMillis + expiresInSeconds * 1000L;
         running = true;
+        sessionGeneration = pollGate.beginSession();
         handler.removeCallbacks(pollTask);
         pollTask.run();
         return true;
@@ -83,6 +86,7 @@ public final class RemoteCommandPoller {
 
     public void stop() {
         running = false;
+        pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
     }
 
@@ -101,20 +105,28 @@ public final class RemoteCommandPoller {
                 fail("Permissão/serviço de acessibilidade indisponível. Sessão encerrada por segurança.");
                 return;
             }
+            final long requestSession = sessionGeneration;
+            final long requestId = pollGate.beginRequest(requestSession);
+            if (requestId < 0) return; // A previous bounded read is still in flight.
             try {
                 source.getCommands(pairingId, guard.lastSequence(), new RemoteCommandSource.Callback() {
                     @Override public void onResult(JSONObject response) {
-                        handler.post(() -> handleResponse(response));
+                        handler.post(() -> {
+                            if (!pollGate.complete(requestSession, requestId) || !running) return;
+                            handleResponse(response);
+                        });
                     }
 
                     @Override public void onError(String safeMessage) {
                         handler.post(() -> {
-                            if (running) fail("Falha na fonte de comandos. "
+                            if (!pollGate.complete(requestSession, requestId) || !running) return;
+                            fail("Falha na fonte de comandos. "
                                     + safeMessage + " Sessão encerrada por segurança.");
                         });
                     }
                 });
             } catch (RuntimeException transportFailure) {
+                pollGate.complete(requestSession, requestId);
                 fail("A fonte de comandos não pôde iniciar a leitura. Sessão encerrada por segurança.");
             }
         }
@@ -226,6 +238,7 @@ public final class RemoteCommandPoller {
     private void stopLocal(String reason) {
         if (!running) return;
         running = false;
+        pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
         guard.stop();
         listener.onStopped(reason);
@@ -234,6 +247,7 @@ public final class RemoteCommandPoller {
     private void fail(String safeMessage) {
         if (!running) return;
         running = false;
+        pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
         guard.failClosed();
         try {
