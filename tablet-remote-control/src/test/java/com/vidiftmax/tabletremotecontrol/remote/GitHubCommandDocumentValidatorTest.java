@@ -12,8 +12,7 @@ public final class GitHubCommandDocumentValidatorTest {
 
     @Test public void acceptsActiveDocument() throws Exception {
         JSONObject document = new JSONObject()
-                .put("state", "ACTIVE")
-                .put("pairingId", PAIRING)
+                .put("state", "ACTIVE").put("pairingId", PAIRING)
                 .put("commands", new JSONArray().put(new JSONObject().put("sequence", 1)));
         assertTrue(GitHubCommandDocumentValidator.valid(document));
         assertTrue(GitHubCommandDocumentValidator.belongsToPairing(document, PAIRING));
@@ -21,10 +20,16 @@ public final class GitHubCommandDocumentValidatorTest {
 
     @Test public void acceptsStoppedDocumentWithNoCommands() throws Exception {
         JSONObject document = new JSONObject()
-                .put("state", "STOPPED")
-                .put("pairingId", PAIRING)
+                .put("state", "STOPPED").put("pairingId", PAIRING)
                 .put("commands", new JSONArray());
         assertTrue(GitHubCommandDocumentValidator.valid(document));
+    }
+
+    @Test public void rejectsStoppedDocumentContainingCommands() throws Exception {
+        JSONObject document = new JSONObject()
+                .put("state", "STOPPED").put("pairingId", PAIRING)
+                .put("commands", new JSONArray().put(new JSONObject().put("sequence", 1)));
+        assertFalse(GitHubCommandDocumentValidator.valid(document));
     }
 
     @Test public void rejectsUnknownState() throws Exception {
@@ -36,6 +41,14 @@ public final class GitHubCommandDocumentValidatorTest {
     @Test public void rejectsDuplicateSequence() throws Exception {
         JSONArray commands = new JSONArray()
                 .put(new JSONObject().put("sequence", 1))
+                .put(new JSONObject().put("sequence", 1));
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", commands)));
+    }
+
+    @Test public void rejectsOutOfOrderSequence() throws Exception {
+        JSONArray commands = new JSONArray()
+                .put(new JSONObject().put("sequence", 2))
                 .put(new JSONObject().put("sequence", 1));
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
                 .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", commands)));
