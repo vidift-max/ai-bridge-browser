@@ -73,6 +73,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
     private int previousAudioMode = AudioManager.MODE_NORMAL;
     private boolean previousSpeakerphoneState;
     private boolean audioFocusHeld;
+    private volatile boolean audioFocusGranted;
 
     public WebRtcAudioCall(Context context, RemoteSessionManager sessions, String pairingId,
                            RemoteAudioSignalingClient signaling, Listener listener) {
@@ -142,10 +143,14 @@ public final class WebRtcAudioCall implements AutoCloseable {
         previousSpeakerphoneState = audioManager.isSpeakerphoneOn();
         audioFocusChangeListener = change -> main.post(() -> {
             if (closed) return;
-            if (change == AudioManager.AUDIOFOCUS_LOSS
+            if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                // Focus restoration never unmutes the microphone automatically.
+                audioFocusGranted = true;
+                emit("AUDIO_FOCUS_RESTORED_MIC_STAYS_MUTED");
+            } else if (change == AudioManager.AUDIOFOCUS_LOSS
                     || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
                     || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-                // Never resume microphone capture automatically after focus is lost.
+                audioFocusGranted = false;
                 if (localAudio != null) localAudio.setEnabled(false);
                 emit("AUDIO_FOCUS_LOST_MIC_MUTED");
             }
@@ -172,6 +177,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
             throw new IllegalStateException("O Android não concedeu foco para a chamada de áudio.");
         }
         audioFocusHeld = true;
+        audioFocusGranted = true;
     }
 
     private void restoreAudioFocus() {
@@ -187,6 +193,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
             }
         } catch (RuntimeException ignored) { }
         audioFocusHeld = false;
+        audioFocusGranted = false;
         audioFocusRequest = null;
         audioFocusChangeListener = null;
         try { manager.setSpeakerphoneOn(previousSpeakerphoneState); } catch (RuntimeException ignored) { }
@@ -390,7 +397,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
 
     public synchronized void setMuted(boolean muted) {
         if (!isUsable() || localAudio == null) return;
-        localAudio.setEnabled(!muted);
+        localAudio.setEnabled(!muted && audioFocusGranted);
         emit(muted ? "MUTED" : "CONNECTED");
     }
 
