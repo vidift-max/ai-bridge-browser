@@ -75,6 +75,13 @@ public final class RemoteAudioSignalPolicy {
         return "ACTIVE".equals(state) && expiresAtMillis > nowMillis;
     }
 
+    /** Bind the server approval response to the exact pairing requested by this device. */
+    public static boolean isServerApprovalActive(String responsePairingId, String expectedPairingId,
+                                                 String state, long expiresAtMillis, long nowMillis) {
+        return responsePairingId != null && responsePairingId.equals(expectedPairingId)
+                && isServerApprovalActive(state, expiresAtMillis, nowMillis);
+    }
+
     /** A lost relay heartbeat must fail closed so peer-to-peer media cannot outlive control. */
     public static boolean isSignalHeartbeatExpired(long lastSuccessMillis, long nowMillis,
                                                    long timeoutMillis) {
