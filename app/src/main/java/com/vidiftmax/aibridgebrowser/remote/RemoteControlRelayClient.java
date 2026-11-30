@@ -152,7 +152,7 @@ public final class RemoteControlRelayClient {
         }
     }
 
-    private static String normalizeHttpsBaseUrl(String value) {
+    public static String normalizeHttpsBaseUrl(String value) {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException("Endereço HTTPS do relay obrigatório.");
         }
