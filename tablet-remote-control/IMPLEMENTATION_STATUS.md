@@ -1,60 +1,67 @@
-# FM-02 — Standalone Tablet Remote Control: 10-round execution log
+# Tablet Remote Control — implementation and verification status
 
-This application is a separate Android package and Gradle module. It is not part of AI Bridge Browser.
+This is a standalone Android application, separate from AI Bridge Browser.
 
 - Gradle module: `:tablet-remote-control`
 - Application ID: `com.vidiftmax.tabletremotecontrol`
-- Minimum SDK: 29
-- Target SDK: 35
+- Minimum SDK: 29; target SDK: 35
 - Build task: `gradle :tablet-remote-control:assembleDebug`
-- Artifact name in CI: `tablet-remote-control-debug-apk`
+- Unit-test task: `gradle :tablet-remote-control:testDebugUnitTest`
+- CI artifact: `tablet-remote-control-debug-apk`
 
-## Round-by-round evidence
+## FM-02 — standalone app and local consent foundations
 
 | Round | Scope | Result |
 |---|---|---|
 | 01 | Independent Gradle module, namespace, application ID and launcher | PASS in source |
-| 02 | Android MediaProjection system-consent request | PASS in source; device test pending |
-| 03 | Foreground capture service, VirtualDisplay and ImageReader lifecycle | PASS in source; frame capture not physically verified |
-| 04 | Explicit local STOP for capture service | PASS in source; device test pending |
+| 02 | Android MediaProjection system-consent request | PASS in source; physical-device test pending |
+| 03 | Foreground capture service, VirtualDisplay and ImageReader lifecycle | PASS in source; capture frames are drained and closed, not streamed |
+| 04 | Local STOP for capture service | PASS in source; physical-device test pending |
 | 05 | Accessibility permission remains user-controlled; settings opened only after tap | PASS in source |
-| 06 | Gesture executor foundation and normalized coordinate validation | PARTIAL; no authenticated remote dispatcher |
-| 07 | Unit tests for coordinate validation | Added; CI result pending for latest head |
-| 08 | Pairing relay integration in this independent app | BLOCKED; existing relay client still belongs to Browser module and must be ported with credential provisioning |
-| 09 | Screen transport and operator viewer | BLOCKED; local capture is not screen streaming; audio WebRTC is not a video channel |
-| 10 | End-to-end remote operation, STOP/REVOKE, Cloudflare workflow and physical validation | BLOCKED pending rounds 08–09, deployment authorization, installation and real-device testing |
+| 06 | Gesture executor foundation and normalized coordinate validation | PARTIAL; no network command dispatcher |
+| 07 | Coordinate validation unit tests | Source tests present; latest CI now runs this module's test task |
+| 08 | Relay integration in this independent app | PASS as client/policy foundations only; no UI, live polling or credential provider |
+| 09 | Screen transport and operator viewer | BLOCKED; no video transport or viewer |
+| 10 | End-to-end remote operation and physical validation | BLOCKED |
 
-## Security boundaries
-
-- MediaProjection is requested through Android's system consent dialog. No silent capture or consent bypass.
-- Capture runs as a foreground service with an ongoing notification.
-- Current capture milestone drains and closes ImageReader frames; it does not inspect, save, or transmit pixels.
-- Accessibility is not enabled automatically. The user must explicitly enable the service in Android Settings.
-- Accessibility configuration does not request window-content retrieval.
-- The current gesture method is not connected to a network command queue.
-- STOP terminates the local capture service. A complete remote STOP/REVOKE protocol is not yet implemented in this module.
-- No Cloudflare resources were created or modified. No D1 migration or Worker deployment was performed.
-- No paid TURN, hosted relay, or paid API was enabled.
-
-## Release gate
-
-Do not describe this APK as a working remote-control solution until the standalone app can pair securely, stream screen frames to an authenticated operator, receive bounded commands, execute them only while the local session is approved, and demonstrate immediate STOP/REVOKE on a physical device. The operator side must be proven compatible with the actual ChatGPT runtime before claiming GPT can directly operate the tablet.
-
-
-## FM-03 — Relay integration foundations (next 10 implementation rounds)
+## FM-03 — relay integration foundations
 
 | Round | Scope | Result |
 |---|---|---|
-| 01 | Port relay HTTPS client into the standalone package | PASS in source |
-| 02 | Credential-provider boundary; no hardcoded or logged bearer token | PASS in source; secure provider not wired |
-| 03 | HTTPS-only origin validation and redirect rejection | PASS in source; unit tests added |
-| 04 | Create one-time pairing and claim code client calls | PASS in source |
-| 05 | Local-confirmation-only approval API method | PASS in source; no UI wired |
-| 06 | Poll approval, status and command queue APIs | PASS in source |
-| 07 | STOP and owner REVOKE client calls | PASS in source |
-| 08 | Strict TAP/SWIPE/system-command payload validation | PASS in source; unit tests added |
-| 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests added |
-| 10 | Automated validation suite and fresh APK build | CI pending for latest head |
+| 01 | Port HTTPS relay client into standalone package | PASS in source |
+| 02 | Credential-provider boundary; no hardcoded/logged bearer token | PASS in source; Keystore implementation not wired |
+| 03 | HTTPS-only origin validation and redirect rejection | PASS in source; unit tests present |
+| 04 | Create one-time pairing and claim code API calls | PASS in source |
+| 05 | Local-confirmation-only approval API method | PASS in source; confirmation UI not wired |
+| 06 | Poll approval, status and command queue API methods | PASS in source; no polling loop |
+| 07 | STOP and owner REVOKE API methods | PASS in source; UI/execution wiring pending |
+| 08 | Strict TAP/SWIPE/system-command payload validation | PASS in source; unit tests present |
+| 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests present |
+| 10 | Run standalone module unit tests and build its APK in CI | CI workflow corrected to run both app and standalone test tasks; fresh run pending |
 
-### Explicitly not complete
-The Worker is still undeployed, the D1 migration remains unapplied, and no device credential has been provisioned. The new client is not yet wired to the app UI or a polling loop. The AccessibilityService does not receive or execute network commands. Screen frames are not streamed. No ChatGPT operator viewer or compatible tool path has been validated. The newly added tests must pass CI before this milestone can be called verified.
+## Remaining release blockers — do not represent as complete
+
+1. The relay Worker is not deployed; D1 migration is not applied; no real relay URL is configured.
+2. No Android Keystore-backed credential provider or secure in-app provisioning flow is wired.
+3. No pairing/configuration/approval UI or live polling loop is connected.
+4. The command queue is not connected to AccessibilityService. The current service has only a local tap primitive; remote TAP/SWIPE/BACK/HOME/RECENTS execution is not implemented.
+5. STOP/REVOKE server APIs exist in the relay client, but there is no complete connected device-side termination path.
+6. MediaProjection frames are immediately closed. No frame encoding, WebRTC screen-video track, signaling contract, or operator viewer exists in this standalone app.
+7. Existing audio WebRTC is not screen video and is not a ChatGPT operator interface.
+8. No proof exists that the actual ChatGPT runtime can view the tablet stream and issue approved commands.
+9. No physical APK installation, Android permission exercise, real pairing, screen-stream test, or end-to-end device test has been performed.
+
+## Security and cost boundaries
+
+- MediaProjection requires Android's own consent dialog. No silent capture or consent bypass.
+- Accessibility must be enabled manually by the device owner. No window-content retrieval is requested.
+- Capture runs as a foreground service with an ongoing notification.
+- The relay client fails closed on missing credentials and uses HTTPS only.
+- The relay Worker stores control metadata only; it does not transport screen pixels.
+- A disconnected tablet cannot receive STOP/REVOKE instantly; the future device agent must enforce short polling, lease expiry, and fail-closed behavior.
+- No Cloudflare resource was created or modified, no D1 migration was applied, no Worker was deployed, and no paid TURN/API/service was enabled.
+- Do not merge, deploy, migrate, provision credentials, enable permissions, or activate paid infrastructure without explicit authorization.
+
+## Release gate
+
+Call this a working remote-control product only after the standalone APK is installed on the physical tablet, pairing is authenticated and locally approved, the tablet streams screen video to a compatible authenticated operator, bounded commands are executed only during the approved lease, and STOP/REVOKE are demonstrated end-to-end. GPT-6/ChatGPT operator compatibility must be separately demonstrated; a browser viewer alone is not proof of ChatGPT control.
