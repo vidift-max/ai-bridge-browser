@@ -35,7 +35,7 @@ for (const file of [
 ]) {
   if (!existsSync(resolve("remote-control", file))) errors.push("Missing migration: " + file);
 }
-if (/^\\s*(account_id|route|routes|custom_domain|custom_domains)\\s*=/m.test(config)) {
+if (/^\s*(account_id|route|routes|custom_domain|custom_domains)\s*=/m.test(config)) {
   errors.push("Unexpected account, route, or custom-domain configuration requires separate review.");
 }
 if (errors.length) {
