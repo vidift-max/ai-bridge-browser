@@ -49,6 +49,11 @@ describe("screen signaling payload policy", () => {
     expect((await post("AI-OPERATOR", "SCREEN_OFFER")).status).toBe(403);
     expect((await post("AI-TABLET", "SCREEN_ANSWER")).status).toBe(403);
     expect(signalInsertCount).toBe(0);
+    const ownerOffer = await post("AI-TABLET", "SCREEN_OFFER");
+    const operatorAnswer = await post("AI-OPERATOR", "SCREEN_ANSWER");
+    expect(ownerOffer.status).toBe(202);
+    expect(operatorAnswer.status).toBe(202);
+    expect(signalInsertCount).toBe(2);
   });
 
   it("accepts only bounded video ICE candidates", () => {
