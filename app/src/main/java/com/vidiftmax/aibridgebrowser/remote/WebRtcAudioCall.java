@@ -198,6 +198,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
                 @Override public void onSessionEnded() {
                     pollInFlight.set(false);
                     if (!closed) {
+                        sessions.stop();
                         emit("REMOTE_SESSION_ENDED");
                         close();
                     }
