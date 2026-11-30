@@ -89,7 +89,7 @@ public final class OperatorAudioActivity extends Activity {
         muteButton.setOnClickListener(v -> toggleMute());
         page.addView(muteButton);
 
-        Button end = button("Encerrar chamada");
+        Button end = button("Encerrar chamada e sessão");
         end.setOnClickListener(v -> endCall());
         page.addView(end);
 
@@ -139,8 +139,10 @@ public final class OperatorAudioActivity extends Activity {
         client.getStatus(pairingId, new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
                 String state = response.optString("state", "UNKNOWN");
-                serverExpiresAtMillis = response.optLong("expiresAt", 0L) * 1000L;
-                if ("ACTIVE".equals(state) && serverExpiresAtMillis > System.currentTimeMillis()) {
+                long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
+                serverExpiresAtMillis = "ACTIVE".equals(state)
+                        && expiresAt > System.currentTimeMillis() ? expiresAt : 0L;
+                if (serverExpiresAtMillis > 0L) {
                     statusView.setText("Tablet aprovou. Toque em Iniciar chamada para solicitar o microfone.");
                 } else {
                     statusView.setText("Sessão ainda não ativa: " + state);
@@ -221,7 +223,20 @@ public final class OperatorAudioActivity extends Activity {
         WebRtcAudioCall active = call;
         call = null;
         muted = false;
-        if (active != null) active.close();
+        if (active != null) {
+            active.close();
+            // The local session is stopped immediately below, so also stop the server lease
+            // independently; this guarantees the tablet closes even if AUDIO_HANGUP races.
+            serverExpiresAtMillis = 0L;
+            if (pairingId != null && relayInput != null) {
+                try {
+                    relayClient().stop(pairingId, new RemoteControlRelayClient.Callback() {
+                        @Override public void onResult(JSONObject response) { }
+                        @Override public void onError(String message) { }
+                    });
+                } catch (Exception ignored) { /* Local media is already closed. */ }
+            }
+        }
         if (localSession != null) localSession.stop();
         localSession = null;
     }
