@@ -75,6 +75,15 @@ public final class RemoteAudioSignalPolicy {
         return "ACTIVE".equals(state) && expiresAtMillis > nowMillis;
     }
 
+    /** A lost relay heartbeat must fail closed so peer-to-peer media cannot outlive control. */
+    public static boolean isSignalHeartbeatExpired(long lastSuccessMillis, long nowMillis,
+                                                   long timeoutMillis) {
+        if (lastSuccessMillis <= 0L || nowMillis < lastSuccessMillis || timeoutMillis <= 0L) {
+            return false;
+        }
+        return nowMillis - lastSuccessMillis >= timeoutMillis;
+    }
+
     /** Terminal HTTP responses mean the authenticated pairing cannot carry media anymore. */
     public static boolean isTerminalSessionStatus(int status) {
         return status == 401 || status == 403 || status == 404 || status == 410;
