@@ -30,6 +30,8 @@ jobs:
           node-version: "22"
       - name: Install Worker tooling
         run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Test command validation policy
+        run: npm run test:remote-control
       - name: Type-check relay Worker
         run: npx tsc --noEmit -p remote-control/tsconfig.json
       - name: Bundle without deploying
