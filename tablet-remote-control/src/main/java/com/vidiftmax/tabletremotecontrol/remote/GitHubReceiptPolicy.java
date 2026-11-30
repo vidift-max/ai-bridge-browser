@@ -12,6 +12,9 @@ public final class GitHubReceiptPolicy {
     public static void validateTarget(String owner, String repository, String branch,
                                       String rootPath, String deviceId) {
         GitHubCommandInboxConfig.validateTarget(owner, repository, branch, rootPath);
+        if ("vidift-max".equalsIgnoreCase(owner) && "ai-bridge-browser".equalsIgnoreCase(repository)) {
+            throw new IllegalArgumentException("receipt repository must be separate from the source repository");
+        }
         if (!"receipts".equals(rootPath) && !rootPath.startsWith("receipts/")) {
             throw new IllegalArgumentException("receipt root must be under receipts/");
         }
