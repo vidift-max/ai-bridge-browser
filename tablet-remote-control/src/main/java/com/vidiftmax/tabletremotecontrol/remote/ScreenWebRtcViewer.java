@@ -2,6 +2,8 @@ package com.vidiftmax.tabletremotecontrol.remote;
 
 import android.content.Context;
 import android.os.SystemClock;
+import android.os.Handler;
+import android.os.Looper;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,6 +20,8 @@ import org.webrtc.SdpObserver;
 import org.webrtc.SessionDescription;
 import org.webrtc.SurfaceViewRenderer;
 import org.webrtc.VideoTrack;
+import org.webrtc.VideoFrame;
+import org.webrtc.VideoSink;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +36,7 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
     public interface Listener {
         void onState(String state);
         void onError(String safeMessage);
+        default void onVideoSizeChanged(int width, int height) { }
     }
 
     private static final String STUN_URI = "stun:stun.l.google.com:19302";
@@ -49,6 +54,14 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
     private final AtomicBoolean pollInFlight = new AtomicBoolean(false);
     private final AtomicBoolean closed = new AtomicBoolean(false);
     private final AtomicBoolean videoSinkAttached = new AtomicBoolean(false);
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private VideoTrack remoteVideoTrack;
+    private final VideoSink screenSink = frame -> {
+        int width = frame.getRotatedWidth();
+        int height = frame.getRotatedHeight();
+        main.post(() -> listener.onVideoSizeChanged(width, height));
+        renderer.onFrame(frame);
+    };
     private final List<IceCandidate> pendingCandidates = new ArrayList<>();
 
     private EglBase eglBase;
@@ -142,7 +155,8 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
 
     private void attachVideo(VideoTrack track) {
         if (closed.get() || !videoSinkAttached.compareAndSet(false, true)) return;
-        track.addSink(renderer);
+        remoteVideoTrack = track;
+        track.addSink(screenSink);
         emit("SCREEN_VIDEO_TRACK_RECEIVED");
     }
 
@@ -287,6 +301,7 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
 
     private synchronized void releaseResources() {
         poller.shutdownNow();
+        if (remoteVideoTrack != null) { remoteVideoTrack.removeSink(screenSink); remoteVideoTrack = null; }
         if (peer != null) { peer.close(); peer.dispose(); peer = null; }
         if (factory != null) { factory.dispose(); factory = null; }
         if (renderer != null) {
