@@ -42,6 +42,7 @@ public final class RemoteControlActivity extends Activity {
     private boolean audioMuted;
     private boolean checkingAudioApproval;
     private boolean activityResumed;
+    private long audioApprovalRequestGeneration;
     private long serverAudioExpiresAtMillis;
 
     private TextView stateView;
@@ -157,11 +158,13 @@ public final class RemoteControlActivity extends Activity {
 
     @Override protected void onStop() {
         activityResumed = false;
+        audioApprovalRequestGeneration++;
         endAudioCall();
         super.onStop();
     }
 
     @Override protected void onDestroy() {
+        audioApprovalRequestGeneration++;
         endAudioCall();
         super.onDestroy();
     }
@@ -341,12 +344,14 @@ public final class RemoteControlActivity extends Activity {
         // Local approval is necessary but not sufficient: confirm the live server lease
         // before showing the microphone prompt and again after Android returns its result.
         checkingAudioApproval = true;
+        final long requestGeneration = ++audioApprovalRequestGeneration;
         serverAudioExpiresAtMillis = 0L;
         relayView.setText("Confirmando no relay a aprovação atual do tablet…");
         client.getStatus(id, new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
                 checkingAudioApproval = false;
-                if (!activityResumed || isFinishing() || isDestroyed()) return;
+                if (requestGeneration != audioApprovalRequestGeneration
+                        || !activityResumed || isFinishing() || isDestroyed()) return;
                 String state = response.optString("state", "UNKNOWN");
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
                 long now = System.currentTimeMillis();
@@ -372,7 +377,8 @@ public final class RemoteControlActivity extends Activity {
             @Override public void onError(String message) {
                 checkingAudioApproval = false;
                 serverAudioExpiresAtMillis = 0L;
-                if (activityResumed && !isFinishing() && !isDestroyed()) {
+                if (requestGeneration == audioApprovalRequestGeneration
+                        && activityResumed && !isFinishing() && !isDestroyed()) {
                     relayView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
                 }
             }
