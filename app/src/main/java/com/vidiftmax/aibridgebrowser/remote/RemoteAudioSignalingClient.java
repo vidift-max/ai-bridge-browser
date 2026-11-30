@@ -106,7 +106,15 @@ public final class RemoteAudioSignalingClient {
                         if (signal != null) nextCursor = Math.max(nextCursor, signal.optLong("signalId", after));
                     }
                 }
-                if (nextCursor > after) preferences.edit().putLong(receiveCursorKey, nextCursor).apply();
+                SharedPreferences.Editor editor = preferences.edit();
+                if (nextCursor > after) editor.putLong(receiveCursorKey, nextCursor);
+                long serverNextSequence = response.optLong("nextSenderSequence", 1L);
+                if (serverNextSequence > 0) {
+                    long serverLastAccepted = serverNextSequence - 1L;
+                    long localLastAccepted = preferences.getLong(sendSequenceKey, 0L);
+                    if (serverLastAccepted > localLastAccepted) editor.putLong(sendSequenceKey, serverLastAccepted);
+                }
+                editor.apply();
                 postResult(callback, response);
             } catch (Exception failure) {
                 postError(callback, "Sinalização indisponível. A sessão de áudio permanece inativa.");
