@@ -195,6 +195,13 @@ public final class WebRtcAudioCall implements AutoCloseable {
                     pollInFlight.set(false);
                     if (isUsable()) emit("SIGNALING_RETRY");
                 }
+                @Override public void onSessionEnded() {
+                    pollInFlight.set(false);
+                    if (!closed) {
+                        emit("REMOTE_SESSION_ENDED");
+                        close();
+                    }
+                }
             });
         }, 0, POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
     }
@@ -289,7 +296,10 @@ public final class WebRtcAudioCall implements AutoCloseable {
     }
 
     private boolean isUsable() {
-        return !closed && sessions.isActiveForSession(pairingId, System.currentTimeMillis());
+        return !closed
+                && appContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        == PackageManager.PERMISSION_GRANTED
+                && sessions.isActiveForSession(pairingId, System.currentTimeMillis());
     }
 
     private void fail(String safeMessage) {
