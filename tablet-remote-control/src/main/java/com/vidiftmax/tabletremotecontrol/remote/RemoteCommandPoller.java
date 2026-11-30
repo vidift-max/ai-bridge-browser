@@ -11,8 +11,6 @@ import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.util.regex.Pattern;
-
 /**
  * Short-interval, fail-closed command poller. It executes only allow-listed
  * commands after the owner-approved lease and local Accessibility service are
@@ -27,8 +25,6 @@ public final class RemoteCommandPoller {
     }
 
     private static final long POLL_INTERVAL_MS = 1500;
-    private static final Pattern UUID = Pattern.compile(
-            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
 
     private final RemoteCommandSource source;
     private final String pairingId;
@@ -147,6 +143,10 @@ public final class RemoteCommandPoller {
     }
 
     private boolean execute(JSONObject command) {
+        if (!RemoteCommandEnvelopeValidator.validEnvelope(command)) {
+            fail("Envelope de comando inválido. Sessão encerrada.");
+            return false;
+        }
         String commandId = command.optString("commandId", "");
         String type = command.optString("type", "");
         long sequence = command.optLong("sequence", -1);
@@ -155,10 +155,7 @@ public final class RemoteCommandPoller {
         long now = estimatedServerTimeSeconds();
         JSONObject payload = command.optJSONObject("payload");
 
-        if (!UUID.matcher(commandId).matches() || command.optBoolean("expired", true)
-                || issuedAt < 0 || issuedAt > now + 5 || expiresAt <= issuedAt
-                || expiresAt - issuedAt > 30 || expiresAt > leaseExpiresAtEpochSeconds
-                || !RemoteCommandEnvelopeValidator.valid(type, payload)
+        if (issuedAt > now + 5 || expiresAt > leaseExpiresAtEpochSeconds
                 || !guard.accept(pairingId, sequence, expiresAt, now)) {
             fail("Comando expirado, inválido ou repetido. Sessão encerrada.");
             return false;
