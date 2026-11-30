@@ -52,6 +52,15 @@ public final class RemoteSessionGuard {
         if (state == State.ACTIVE || state == State.WAITING_APPROVAL) state = State.STOPPED;
     }
 
+    public synchronized boolean isActiveFor(String id, long now) {
+        if (state != State.ACTIVE || !samePairing(id)) return false;
+        if (expiresAtEpochSeconds <= now) {
+            state = State.EXPIRED;
+            return false;
+        }
+        return true;
+    }
+
     public synchronized State state() { return state; }
     public synchronized long lastSequence() { return lastSequence; }
 
