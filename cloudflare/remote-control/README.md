@@ -11,6 +11,7 @@ This directory contains the authenticated Cloudflare Worker relay and D1 schema 
 - Limits approved sessions to 10 minutes and commands to a maximum 30-second lifetime.
 - Enforces command allow-lists, strict payload schemas, monotonic sequence numbers, and request limits.
 - Supports owner-side REVOKE and participant STOP.
+- Supports explicit `ENABLE_CONTROL` and `DISABLE_CONTROL` operator commands with empty payloads. Migration 0005 updates the persisted D1 CHECK constraint to match the Worker allow-list while preserving existing command rows.
 - Provides separate audio and screen signaling endpoints. Audio SDP is restricted to a single audio media section; screen SDP is restricted to a single video media section. The two policies remain isolated.
 - Android standalone APK source includes owner configuration/pairing/approval UI, a fail-closed command poller/dispatcher, a MediaProjection-consented WebRTC screen sender, and an operator claim/viewer/command console.
 - WebRTC media is intended to flow peer-to-peer using DTLS-SRTP. D1 stores signaling metadata only, never audio frames or screen pixels.
@@ -57,12 +58,13 @@ Apply migrations only after explicit deployment/migration authorization. Apply i
 2. `0002_remote_audio_signaling.sql` — audio signaling metadata.
 3. `0003_remote_screen_signaling.sql` — screen signaling metadata.
 4. `0004_remote_ai_credentials.sql` — isolated hashed bearer credential registry.
+5. `0005_remote_control_toggle_commands.sql` — expands the persisted command CHECK constraint for `ENABLE_CONTROL` and `DISABLE_CONTROL`, copying existing command rows into the replacement table.
 
-No migration is applied by CI or by this source change.
+Migration 0005 is a schema change and must be applied to an existing D1 database before deploying code that persists the toggle commands. No migration is applied by CI or by this source change.
 
 ## AI credential provisioning
 
-After the D1 database ID is configured and migrations 0001–0004 have been explicitly applied, provision two distinct identities from the `cloudflare/` directory:
+After the D1 database ID is configured and migrations 0001–0005 have been explicitly applied, provision two distinct identities from the `cloudflare/` directory:
 
 ```sh
 node remote-control/scripts/provision-credential.mjs --ai-id AI-01 --apply
@@ -73,9 +75,7 @@ The script requires the explicit `--apply` flag, generates a random 256-bit base
 
 ## Validation status and release gates
 
-- Android Build run `46363564088` SUCCESS: unit tests, Browser APK build, standalone Tablet Remote Control APK build and artifact uploads. Standalone artifact `15350684427`.
-- Worker Typecheck run `46363564120` SUCCESS.
-- Remote Control Relay Validation run `46363564213` SUCCESS, including policy tests, typecheck, and Wrangler dry-run bundle.
+- The previous Android, Worker TypeScript, and Relay policy CI checks passed on the earlier baseline. A new CI run is required for this migration and test change.
 - These are source/CI checks only. They do not prove a deployed Worker, applied D1 schema, provisioned credentials, physical installation, or live two-device connection.
 
 ## Privacy, security, and cost boundaries
