@@ -1,0 +1,56 @@
+package com.vidiftmax.tabletremotecontrol.remote;
+
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class RemoteSessionGuardTest {
+    private static final String ID = "c6f4d9e1-8b22-4f11-9c21-1e5b4c8d7a90";
+
+    @Test public void requiresLocalApprovalAndExactPairing() {
+        RemoteSessionGuard guard = new RemoteSessionGuard();
+        guard.beginPairing(ID);
+        assertFalse(guard.accept(ID, 1, 120, 100));
+        assertFalse(guard.approve("different", 200, 100));
+        assertTrue(guard.approve(ID, 200, 100));
+        assertTrue(guard.accept(ID, 1, 120, 100));
+    }
+
+    @Test public void rejectsReplayAndOutOfOrderCommands() {
+        RemoteSessionGuard guard = active();
+        assertTrue(guard.accept(ID, 1, 120, 100));
+        assertFalse(guard.accept(ID, 1, 120, 100));
+        assertFalse(guard.accept(ID, 3, 120, 100));
+        assertEquals(1, guard.lastSequence());
+    }
+
+    @Test public void rejectsExpiredAndOverlongCommandLease() {
+        RemoteSessionGuard guard = active();
+        assertFalse(guard.accept(ID, 1, 99, 100));
+        assertFalse(guard.accept(ID, 1, 131, 100));
+    }
+
+    @Test public void expiresSessionAndFailsClosed() {
+        RemoteSessionGuard guard = active();
+        assertFalse(guard.accept(ID, 1, 201, 200));
+        assertEquals(RemoteSessionGuard.State.EXPIRED, guard.state());
+        RemoteSessionGuard second = active();
+        second.failClosed();
+        assertEquals(RemoteSessionGuard.State.STOPPED, second.state());
+    }
+
+    @Test public void stopAndRevokeAreTerminalForCurrentSession() {
+        RemoteSessionGuard guard = active();
+        guard.stop();
+        assertFalse(guard.accept(ID, 1, 120, 100));
+        RemoteSessionGuard revoked = active();
+        revoked.revoke();
+        assertEquals(RemoteSessionGuard.State.REVOKED, revoked.state());
+    }
+
+    private static RemoteSessionGuard active() {
+        RemoteSessionGuard guard = new RemoteSessionGuard();
+        guard.beginPairing(ID);
+        assertTrue(guard.approve(ID, 200, 100));
+        return guard;
+    }
+}
