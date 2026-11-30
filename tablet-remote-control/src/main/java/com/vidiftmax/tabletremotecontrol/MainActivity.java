@@ -76,8 +76,10 @@ public final class MainActivity extends Activity {
         Button stop = new Button(this);
         stop.setText("STOP — encerrar acesso remoto");
         stop.setAllCaps(false);
-        stop.setOnClickListener(v -> status.setText(
-                "STOP solicitado. Nenhuma sessão remota está ativa neste build inicial."));
+        stop.setOnClickListener(v -> {
+            stopService(new Intent(this, ScreenCaptureService.class));
+            status.setText("STOP local enviado. A captura de tela foi encerrada.");
+        });
         LinearLayout.LayoutParams stopParams = matchWrap();
         stopParams.topMargin = dp(28);
         root.addView(stop, stopParams);
