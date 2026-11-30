@@ -64,6 +64,7 @@ public final class OperatorActivity extends Activity {
                         handler.postDelayed(statusPoll, 2000);
                     } else {
                         stopViewer();
+                        if (audioSession != null) { audioSession.close(); audioSession = null; }
                         status.setText("Sessão encerrada: " + state + ".");
                     }
                 }
