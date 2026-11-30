@@ -26,6 +26,10 @@ public final class RemoteAudioSignalPolicyTest {
                 new JSONObject(candidate.toString()).put("media", "base64")));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
                 new JSONObject(candidate.toString()).put("sdpMLineIndex", 99)));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("sdpMLineIndex", "0")));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("candidate", 123)));
     }
 
     @Test public void hangupHasNoPayloadAndNoMediaCanPass() throws Exception {
