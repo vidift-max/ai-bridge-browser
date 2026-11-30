@@ -23,10 +23,10 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
   if (type === "AUDIO_OFFER" || type === "AUDIO_ANSWER") {
     if (keys !== "sdp" || typeof p.sdp !== "string" ||
         p.sdp.length === 0 || p.sdp.length > MAX_SDP_LENGTH ||
-        !p.sdp.startsWith("v=0") || /[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(p.sdp)) return false;
+        !p.sdp.startsWith("v=0") || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(p.sdp)) return false;
     let mediaSections = 0;
     let hasAudio = false;
-    for (const line of p.sdp.split(/\\r?\\n/)) {
+    for (const line of p.sdp.split(/\r?\n/)) {
       if (!line.startsWith("m=")) continue;
       mediaSections++;
       if (line.startsWith("m=audio ")) hasAudio = true;
@@ -38,7 +38,7 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
     const allowed = ["candidate,sdpMLineIndex,sdpMid", "candidate,sdpMLineIndex,sdpMid,usernameFragment"];
     return allowed.includes(keys) &&
       typeof p.candidate === "string" && p.candidate.length > 0 && p.candidate.length <= MAX_CANDIDATE_LENGTH &&
-      p.candidate.startsWith("candidate:") && !/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(p.candidate) &&
+      p.candidate.startsWith("candidate:") && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(p.candidate) &&
       (p.sdpMid === null || typeof p.sdpMid === "string" && p.sdpMid.length <= 64) &&
       Number.isInteger(p.sdpMLineIndex) && (p.sdpMLineIndex as number) >= 0 && (p.sdpMLineIndex as number) <= 32 &&
       (p.usernameFragment === undefined || typeof p.usernameFragment === "string" && p.usernameFragment.length <= 256);
