@@ -18,6 +18,39 @@ describe("screen signaling payload policy", () => {
     expect(screenSignalPayloadValid("SCREEN_OFFER", { sdp: prefix + "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\n" })).toBe(false);
   });
 
+  it("enforces owner-offerer and operator-answerer roles", async () => {
+    let signalInsertCount = 0;
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._values: unknown[]) => ({
+          run: async () => {
+            if (sql.startsWith("INSERT INTO remote_screen_signals")) signalInsertCount++;
+            return { meta: { changes: 1 } };
+          },
+          first: async () => sql.includes("remote_rate_limits") ? { attempts: 1 } : null,
+        }),
+      }),
+    };
+    const pairing = {
+      pairing_id: "00000000-0000-4000-8000-000000000001",
+      owner_ai_id: "AI-TABLET", operator_ai_id: "AI-OPERATOR",
+      status: "ACTIVE", expires_at: Math.floor(Date.now() / 1000) + 300,
+    };
+    const post = async (aiId: string, type: string) => {
+      const { handleScreenSignal } = await import("../src/screen-signaling");
+      return handleScreenSignal(
+        new Request("https://worker.invalid/v1/remote/pairings/00000000-0000-4000-8000-000000000001/screen/signals", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ type, payload: { sdp: videoSdp }, sequence: 1 }),
+        }),
+        { DB: db as never }, { aiId }, pairing,
+      );
+    };
+    expect((await post("AI-OPERATOR", "SCREEN_OFFER")).status).toBe(403);
+    expect((await post("AI-TABLET", "SCREEN_ANSWER")).status).toBe(403);
+    expect(signalInsertCount).toBe(0);
+  });
+
   it("accepts only bounded video ICE candidates", () => {
     const candidate = {
       candidate: "candidate:1 1 UDP 2122260223 192.0.2.1 50000 typ host",
