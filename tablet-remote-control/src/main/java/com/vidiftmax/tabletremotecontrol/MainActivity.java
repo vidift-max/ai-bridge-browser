@@ -175,10 +175,11 @@ public final class MainActivity extends Activity {
                 tokenInput.setText("");
             } else {
                 // Do not silently erase an existing credential when the field is blank.
-                credentials.getBearerToken();
+                String existing = credentials.getBearerToken();
+                if (existing == null) throw new IllegalStateException("Credential required");
             }
             relayClient = new RemoteControlRelayClient(setupStore.getRelayUrl(), credentials);
-            status.setText("URL HTTPS validada e configuração salva. Credencial armazenada no Android Keystore. "
+            status.setText("URL HTTPS validada e configuração salva. Credencial disponível no Android Keystore. "
                     + "Nenhum pareamento foi iniciado.");
         } catch (Exception invalid) {
             status.setText("Configuração não salva: URL inválida ou credencial ausente/inválida. "
