@@ -70,7 +70,13 @@ export async function handleAudioSignal(
   request: Request, env: AudioSignalEnv, principal: AudioPrincipal, pairing: AudioPairing,
 ): Promise<Response> {
   const now = Math.floor(Date.now() / 1000);
-  if (pairing.status !== "ACTIVE" || pairing.expires_at <= now) return error(410, "audio_session_not_active");
+  if (pairing.status !== "ACTIVE" || pairing.expires_at <= now) {
+    // No further sequence reconciliation is needed after termination; remove all
+    // signaling metadata for this pairing on its first terminal audio request.
+    await env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?")
+      .bind(pairing.pairing_id).run();
+    return error(410, "audio_session_not_active");
+  }
   if (request.method === "POST") {
     if (!await allowSignalRate(env, principal.aiId, now)) return error(429, "audio_signal_rate_limited");
     const input = await readJson(request);
