@@ -41,6 +41,16 @@ public final class RemoteAudioSignalPolicyTest {
         assertFalse(RemoteAudioSignalPolicy.isMicrophonePermissionEligible("  ", true));
     }
 
+    @Test public void serverApprovalMustBeActiveAndUnexpiredAtCurrentTime() {
+        long now = 1_000_000L;
+        assertTrue(RemoteAudioSignalPolicy.isServerApprovalActive("ACTIVE", now + 1L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive("PENDING", now + 1L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive("STOPPED", now + 1L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive("ACTIVE", now, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive("ACTIVE", 0L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(null, now + 1L, now));
+    }
+
     @Test public void hangupHasNoPayloadAndNoMediaCanPass() throws Exception {
         assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject()));
         assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject().put("audio", "base64")));
