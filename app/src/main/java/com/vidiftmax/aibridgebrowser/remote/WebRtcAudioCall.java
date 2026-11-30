@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 
-import androidx.core.content.ContextCompat;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -109,7 +108,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
 
     private void requirePermissionAndSession() {
         if (closed) throw new IllegalStateException("audio_call_closed");
-        if (ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO)
+        if (appContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 != PackageManager.PERMISSION_GRANTED) {
             throw new SecurityException("Permissão de microfone não concedida.");
         }
@@ -290,7 +289,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
 
     private void fail(String safeMessage) {
         emit("FAILED");
-        listener.onError(safeMessage);
+        main.post(() -> listener.onError(safeMessage));
         close();
     }
 
