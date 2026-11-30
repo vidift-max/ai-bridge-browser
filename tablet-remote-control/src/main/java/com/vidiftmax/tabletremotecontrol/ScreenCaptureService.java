@@ -161,8 +161,7 @@ public final class ScreenCaptureService extends Service {
     @Override public IBinder onBind(Intent intent) { return null; }
 
     private byte[] encodeBoundedPng(Image image) {
-        Bitmap padded = null;
-        Bitmap cropped = null;
+        Bitmap base = null;
         Bitmap scaled = null;
         try {
             Image.Plane[] planes = image.getPlanes();
@@ -170,22 +169,40 @@ public final class ScreenCaptureService extends Service {
             Image.Plane plane = planes[0];
             int pixelStride = plane.getPixelStride();
             int rowStride = plane.getRowStride();
-            if (pixelStride != 4 || rowStride < image.getWidth() * pixelStride) return null;
-            int paddedWidth = rowStride / pixelStride;
-            ByteBuffer buffer = plane.getBuffer();
-            buffer.rewind();
-            padded = Bitmap.createBitmap(paddedWidth, image.getHeight(), Bitmap.Config.ARGB_8888);
-            padded.copyPixelsFromBuffer(buffer);
-            cropped = Bitmap.createBitmap(padded, 0, 0, image.getWidth(), image.getHeight());
+            int sourceWidth = image.getWidth();
+            int sourceHeight = image.getHeight();
+            if (pixelStride < 4 || rowStride < sourceWidth * pixelStride
+                    || sourceWidth <= 0 || sourceHeight <= 0) return null;
 
-            int width = cropped.getWidth();
-            int height = cropped.getHeight();
-            float scale = Math.min(1f, Math.min(1280f / width, 1280f / height));
+            float initialScale = Math.min(1f, Math.min(1280f / sourceWidth, 1280f / sourceHeight));
+            int width = Math.max(1, Math.round(sourceWidth * initialScale));
+            int height = Math.max(1, Math.round(sourceHeight * initialScale));
+            int[] pixels = new int[width * height];
+            ByteBuffer buffer = plane.getBuffer();
+            int limit = buffer.limit();
+            for (int y = 0; y < height; y++) {
+                int sourceY = Math.min(sourceHeight - 1, (int) (y / initialScale));
+                for (int x = 0; x < width; x++) {
+                    int sourceX = Math.min(sourceWidth - 1, (int) (x / initialScale));
+                    int offset = sourceY * rowStride + sourceX * pixelStride;
+                    if (offset < 0 || offset + 3 >= limit) return null;
+                    int red = buffer.get(offset) & 0xff;
+                    int green = buffer.get(offset + 1) & 0xff;
+                    int blue = buffer.get(offset + 2) & 0xff;
+                    int alpha = buffer.get(offset + 3) & 0xff;
+                    pixels[y * width + x] = (alpha << 24) | (red << 16) | (green << 8) | blue;
+                }
+            }
+            base = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            base.setPixels(pixels, 0, width, 0, 0, width, height);
+
+            float scale = 1f;
             while (scale >= 0.10f) {
                 int targetWidth = Math.max(1, Math.round(width * scale));
                 int targetHeight = Math.max(1, Math.round(height * scale));
                 if (scaled != null) { scaled.recycle(); scaled = null; }
-                scaled = Bitmap.createScaledBitmap(cropped, targetWidth, targetHeight, true);
+                scaled = (targetWidth == width && targetHeight == height)
+                        ? base : Bitmap.createScaledBitmap(base, targetWidth, targetHeight, true);
                 ByteArrayOutputStream output = new ByteArrayOutputStream();
                 if (!scaled.compress(Bitmap.CompressFormat.PNG, 100, output)) return null;
                 byte[] bytes = output.toByteArray();
@@ -199,9 +216,8 @@ public final class ScreenCaptureService extends Service {
         } catch (Exception invalidFrame) {
             return null;
         } finally {
-            if (scaled != null && scaled != cropped) scaled.recycle();
-            if (cropped != null && cropped != padded) cropped.recycle();
-            if (padded != null) padded.recycle();
+            if (scaled != null && scaled != base) scaled.recycle();
+            if (base != null) base.recycle();
         }
     }
 
