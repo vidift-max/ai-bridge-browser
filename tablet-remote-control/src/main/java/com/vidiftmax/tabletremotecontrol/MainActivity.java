@@ -270,6 +270,7 @@ public final class MainActivity extends Activity {
                         @Override public void onResult(JSONObject response) {
                             polling = false;
                             long expiresAt = response.optLong("expiresAt", 0);
+                            long expiresInSeconds = response.optLong("expiresInSeconds", 0);
                             commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
                                     new RemoteCommandPoller.Listener() {
                                 @Override public void onStatus(String message) { status.setText(message); }
@@ -282,7 +283,7 @@ public final class MainActivity extends Activity {
                                     status.setText(safeMessage + " Captura local encerrada.");
                                 }
                             });
-                            if (commandPoller.start(expiresAt)) {
+                            if (commandPoller.start(expiresAt, expiresInSeconds)) {
                                 status.setText("Sessão aprovada. Monitoramento de comandos ativo por prazo limitado. "
                                         + "O vídeo da tela ainda não é transmitido.");
                             }
