@@ -29,9 +29,19 @@ public final class GitHubCommandInboxSourceFactory {
             throw new SecurityException("GitHub inbox credential is not configured");
         }
 
+        GitHubReceiptSettingsStore.Settings receipt =
+                new GitHubReceiptSettingsStore(context).load();
+        if (receipt == null) {
+            throw new SecurityException("private receipt destination and device identity are not configured");
+        }
+        if (settings.owner.equalsIgnoreCase(receipt.owner)
+                && settings.repository.equalsIgnoreCase(receipt.repository)) {
+            throw new SecurityException("command inbox and receipt repository must be separate");
+        }
+
         GitHubCommandInboxConfig config =
                 GitHubCommandInboxConfigFactory.create(settings, bearer);
-        return new GitHubCommandSource(new GitHubCommandInboxClient(config));
+        return new GitHubCommandSource(new GitHubCommandInboxClient(config), receipt.deviceId);
     }
     /**
      * Prepares the GitHub source only for the exact pairing awaiting local
