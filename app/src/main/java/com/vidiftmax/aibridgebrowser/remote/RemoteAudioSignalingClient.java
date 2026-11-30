@@ -37,12 +37,14 @@ public final class RemoteAudioSignalingClient {
     private final String baseUrl;
     private final String bearerToken;
     private final String pairingId;
+    private final RemoteSessionManager sessionManager;
     private final SharedPreferences preferences;
     private final String sendSequenceKey;
     private final String receiveCursorKey;
 
     public RemoteAudioSignalingClient(Context context, String relayBaseUrl,
-                                      String bearerToken, String pairingId) {
+                                      String bearerToken, String pairingId,
+                                      RemoteSessionManager sessionManager) {
         if (context == null) throw new IllegalArgumentException("context_required");
         this.baseUrl = RemoteControlRelayConfig.normalizeHttpsBaseUrl(relayBaseUrl);
         if (bearerToken == null || bearerToken.trim().isEmpty()) {
@@ -52,8 +54,12 @@ public final class RemoteAudioSignalingClient {
                 "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}")) {
             throw new IllegalArgumentException("Identificador de sessão inválido.");
         }
+        if (sessionManager == null || !sessionManager.isActiveForSession(pairingId, System.currentTimeMillis())) {
+            throw new IllegalStateException("A sessão exata precisa estar aprovada localmente e ativa.");
+        }
         this.bearerToken = bearerToken.trim();
         this.pairingId = pairingId;
+        this.sessionManager = sessionManager;
         this.preferences = context.getApplicationContext()
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         this.sendSequenceKey = "send_sequence_" + pairingId;
@@ -70,6 +76,10 @@ public final class RemoteAudioSignalingClient {
             throw new IllegalArgumentException("Metadado de áudio inválido ou fora da lista permitida.");
         }
         EXECUTOR.execute(() -> {
+            if (!sessionManager.isActiveForSession(pairingId, System.currentTimeMillis())) {
+                postError(callback, "Sessão local parada, revogada ou expirada. Sinalização bloqueada.");
+                return;
+            }
             long sequence = preferences.getLong(sendSequenceKey, 0L) + 1L;
             JSONObject body = new JSONObject();
             try {
@@ -94,6 +104,10 @@ public final class RemoteAudioSignalingClient {
     public void poll(Callback callback) {
         if (callback == null) throw new IllegalArgumentException("callback_required");
         EXECUTOR.execute(() -> {
+            if (!sessionManager.isActiveForSession(pairingId, System.currentTimeMillis())) {
+                postError(callback, "Sessão local parada, revogada ou expirada. Sinalização bloqueada.");
+                return;
+            }
             long after = preferences.getLong(receiveCursorKey, 0L);
             try {
                 JSONObject response = request("GET", endpoint() + "?after=" + after, null);
