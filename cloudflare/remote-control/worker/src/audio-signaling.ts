@@ -38,6 +38,7 @@ export function audioSignalPayloadValid(type: string, payload: unknown): boolean
 
 async function allowSignalRate(env: AudioSignalEnv, aiId: string, now: number): Promise<boolean> {
   const windowStart = Math.floor(now / 60);
+  await env.DB.prepare("DELETE FROM remote_rate_limits WHERE window_start < ?").bind(windowStart - 1440).run();
   const row = await env.DB.prepare(
     "INSERT INTO remote_rate_limits(ai_id,action,window_start,attempts) VALUES(?,?,?,1) " +
     "ON CONFLICT(ai_id,action,window_start) DO UPDATE SET attempts=attempts+1 RETURNING attempts",
