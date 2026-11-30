@@ -4,14 +4,13 @@ import org.json.JSONObject;
 
 import java.util.regex.Pattern;
 
-/** Fail-closed validation matching relay protocol v1 command payload shapes. */
+/** Fail-closed validation matching the GitHub inbox command envelope. */
 public final class RemoteCommandEnvelopeValidator {
     private static final Pattern UUID = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
 
     private RemoteCommandEnvelopeValidator() {}
 
-    /** Validates the complete command envelope, not only its action payload. */
     public static boolean validEnvelope(JSONObject command) {
         if (command == null || !exactKeys(command, "commandId", "type", "sequence",
                 "issuedAt", "expiresAt", "expired", "payload")) return false;
@@ -37,6 +36,7 @@ public final class RemoteCommandEnvelopeValidator {
 
     public static boolean valid(String type, JSONObject payload) {
         if (type == null || payload == null) return false;
+        if ("GET_DEVICE_STATUS".equals(type)) return payload.length() == 0;
         if ("TAP".equals(type)) {
             return exactKeys(payload, "x", "y")
                     && coordinate(payload.opt("x")) && coordinate(payload.opt("y"));
