@@ -296,6 +296,13 @@ public final class WebRtcAudioCall implements AutoCloseable {
             @Override public void onError(String message) {
                 if (isUsable()) emit("SIGNALING_RETRY");
             }
+            @Override public void onSessionEnded() {
+                if (!closed) {
+                    sessions.stop();
+                    emit("REMOTE_SESSION_ENDED");
+                    close();
+                }
+            }
         };
     }
 
