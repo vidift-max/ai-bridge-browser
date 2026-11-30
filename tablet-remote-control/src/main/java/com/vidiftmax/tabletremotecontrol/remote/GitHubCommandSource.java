@@ -24,11 +24,11 @@ public final class GitHubCommandSource implements RemoteCommandSource {
             @Override public void onResult(JSONObject response) {
                 String state = response.optString("state", "");
                 JSONArray commands = response.optJSONArray("commands");
-                if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
-                    callback.onError("GitHub inbox state is invalid.");
+                if (!GitHubCommandDocumentValidator.valid(response)) {
+                    callback.onError("GitHub inbox command document is invalid.");
                     return;
                 }
-                if (commands == null) {
+                if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
                     callback.onError("GitHub inbox commands are missing.");
                     return;
                 }
