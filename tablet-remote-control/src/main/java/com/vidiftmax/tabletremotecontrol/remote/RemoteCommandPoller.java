@@ -23,6 +23,9 @@ public final class RemoteCommandPoller {
         void onStatus(String message);
         void onStopped(String reason);
         void onFailure(String safeMessage);
+        /** Optional structured event for a separate receipt transport. */
+        default void onCommandResult(String commandId, long sequence,
+                                     String result, String errorCode) { }
     }
 
     private static final long POLL_INTERVAL_MS = 1500;
@@ -193,6 +196,8 @@ public final class RemoteCommandPoller {
         }
 
         if ("STOP".equals(type)) {
+            listener.onCommandResult(command.optString("commandId"), sequence,
+                    "STOPPED", "REMOTE_STOP");
             guard.stop();
             stopLocal("STOP recebido do operador.");
             return false;
@@ -232,9 +237,12 @@ public final class RemoteCommandPoller {
                 accepted = false;
         }
         if (!accepted) {
+            listener.onCommandResult(command.optString("commandId"), sequence,
+                    "FAILED", "ANDROID_ACTION_REJECTED");
             fail("Android recusou a ação. Sessão encerrada por segurança.");
             return false;
         }
+        listener.onCommandResult(command.optString("commandId"), sequence, "SUCCESS", null);
         listener.onStatus("Comando " + type + " validado e enviado ao Android (sequência " + sequence + ").");
         return true;
     }
