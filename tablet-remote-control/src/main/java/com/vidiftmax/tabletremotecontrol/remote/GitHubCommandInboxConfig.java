@@ -16,10 +16,7 @@ public final class GitHubCommandInboxConfig {
 
     public GitHubCommandInboxConfig(String owner, String repository, String branch,
                                     String path, String bearerToken) {
-        requireSegment(owner, "owner");
-        requireSegment(repository, "repository");
-        requireBranch(branch);
-        requirePath(path);
+        validateTarget(owner, repository, branch, path);
         if (bearerToken == null || !bearerToken.matches("[A-Za-z0-9_-]{20,512}")) {
             throw new IllegalArgumentException("github bearer token invalid");
         }
@@ -28,6 +25,13 @@ public final class GitHubCommandInboxConfig {
         this.branch = branch;
         this.path = path;
         this.bearerToken = bearerToken;
+    }
+
+    public static void validateTarget(String owner, String repository, String branch, String path) {
+        requireSegment(owner, "owner");
+        requireSegment(repository, "repository");
+        requireBranch(branch);
+        requirePath(path);
     }
 
     private static void requireSegment(String value, String name) {
