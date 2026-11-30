@@ -42,7 +42,7 @@ public final class ScreenCaptureService extends Service {
         }
         Intent consent = intent.getParcelableExtra(EXTRA_RESULT_DATA);
         int resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0);
-        if (consent == null || resultCode != RESULT_OK) {
+        if (consent == null || resultCode != android.app.Activity.RESULT_OK) {
             stopSelf();
             return START_NOT_STICKY;
         }
