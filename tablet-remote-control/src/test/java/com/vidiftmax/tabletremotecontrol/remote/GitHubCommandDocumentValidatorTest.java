@@ -8,16 +8,21 @@ import org.json.JSONObject;
 import org.junit.Test;
 
 public final class GitHubCommandDocumentValidatorTest {
+    private static final String PAIRING = "pairing_session_123456";
+
     @Test public void acceptsActiveDocument() throws Exception {
         JSONObject document = new JSONObject()
                 .put("state", "ACTIVE")
+                .put("pairingId", PAIRING)
                 .put("commands", new JSONArray().put(new JSONObject().put("sequence", 1)));
         assertTrue(GitHubCommandDocumentValidator.valid(document));
+        assertTrue(GitHubCommandDocumentValidator.belongsToPairing(document, PAIRING));
     }
 
     @Test public void acceptsStoppedDocumentWithNoCommands() throws Exception {
         JSONObject document = new JSONObject()
                 .put("state", "STOPPED")
+                .put("pairingId", PAIRING)
                 .put("commands", new JSONArray());
         assertTrue(GitHubCommandDocumentValidator.valid(document));
     }
@@ -25,6 +30,7 @@ public final class GitHubCommandDocumentValidatorTest {
     @Test public void rejectsUnknownState() throws Exception {
         JSONObject document = new JSONObject()
                 .put("state", "WAITING")
+                .put("pairingId", PAIRING)
                 .put("commands", new JSONArray());
         assertFalse(GitHubCommandDocumentValidator.valid(document));
     }
@@ -33,14 +39,32 @@ public final class GitHubCommandDocumentValidatorTest {
         JSONArray commands = new JSONArray()
                 .put(new JSONObject().put("sequence", 1))
                 .put(new JSONObject().put("sequence", 1));
-        assertFalse(GitHubCommandDocumentValidator.valid(
-                new JSONObject().put("state", "ACTIVE").put("commands", commands)));
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", commands)));
     }
 
     @Test public void rejectsExtraTopLevelField() throws Exception {
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
                 .put("state", "ACTIVE")
+                .put("pairingId", PAIRING)
                 .put("commands", new JSONArray())
                 .put("unexpected", true)));
+    }
+
+    @Test public void rejectsMissingOrMalformedPairingId() throws Exception {
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("commands", new JSONArray())));
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", "../other")
+                .put("commands", new JSONArray())));
+    }
+
+    @Test public void rejectsDocumentForDifferentPairing() throws Exception {
+        JSONObject document = new JSONObject()
+                .put("state", "ACTIVE")
+                .put("pairingId", PAIRING)
+                .put("commands", new JSONArray());
+        assertFalse(GitHubCommandDocumentValidator.belongsToPairing(
+                document, "another_pairing_12345"));
     }
 }
