@@ -25,7 +25,7 @@ This is a separate Android application module, not a feature packaged inside AI 
 - No real relay URL or provisioned device credential exists in this module.
 - No Keystore-backed credential provider is wired.
 - The local owner UI can save an HTTPS relay URL, store an existing bearer credential using Android Keystore, create a one-time pairing code, poll for an operator claim, and require an explicit local approval tap. The relay itself is still undeployed, so this cannot yet be used against a live service.
-- Screen frames are currently acquired and immediately closed; no screen video transport or operator viewer exists.
+- A consent-gated WebRTC screen-video sender and dedicated signaling channel are implemented in source. The authenticated operator viewer/answerer, proven direct media connectivity, and physical tablet stream test remain pending.
 - A fail-closed command poller and TAP/SWIPE/BACK/HOME/RECENTS dispatcher are implemented in source. Commands are checked against the locally approved lease, expiry, sequence and exact payload schema before AccessibilityService dispatch. Android CI run 46361738638 passed and generated standalone APK artifact 15350637288; physical-device verification remains pending.
 - The ChatGPT operator path has not been proven compatible with this relay protocol.
 - A separate screen-signaling relay endpoint and D1 migration are implemented and validated, but they carry SDP/ICE metadata only; no Android screen-video sender or operator viewer is included yet.
