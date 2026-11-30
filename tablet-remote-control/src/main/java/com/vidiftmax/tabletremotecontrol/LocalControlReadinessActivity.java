@@ -7,8 +7,6 @@ import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Button;
-import android.content.Intent;
 
 /**
  * Honest launcher screen for the Cloudflare-independent control milestone.
@@ -67,12 +65,6 @@ public final class LocalControlReadinessActivity extends Activity {
         explanation.setLineSpacing(dp(5), 1.0f);
         explanation.setGravity(Gravity.CENTER);
         root.addView(explanation);
-
-        Button credentialSettings = new Button(this);
-        credentialSettings.setText("Configurar credencial local do inbox");
-        credentialSettings.setOnClickListener(v -> startActivity(
-                new Intent(this, GitHubInboxCredentialActivity.class)));
-        root.addView(credentialSettings);
 
         scroll.addView(root, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT,
