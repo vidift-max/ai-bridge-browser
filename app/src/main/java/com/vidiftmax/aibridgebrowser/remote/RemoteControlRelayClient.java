@@ -31,6 +31,11 @@ public final class RemoteControlRelayClient {
         void onError(String safeMessage);
     }
 
+    /** Backward-compatible HTTPS URL validator used by the existing remote-control tests. */
+    public static String normalizeHttpsBaseUrl(String value) {
+        return RemoteControlRelayConfig.normalizeHttpsBaseUrl(value);
+    }
+
     private final String baseUrl;
     private final String bearerToken;
 
