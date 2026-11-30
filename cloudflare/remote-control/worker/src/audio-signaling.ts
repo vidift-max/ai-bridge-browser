@@ -85,7 +85,14 @@ export async function handleAudioSignal(
     const url = new URL(request.url);
     const after = Number(url.searchParams.get("after") || "0");
     if (!Number.isSafeInteger(after) || after < 0) return error(400, "invalid_audio_cursor");
-    await env.DB.prepare("DELETE FROM remote_audio_signals WHERE expires_at<=? AND EXISTS (SELECT 1 FROM remote_pairings p WHERE p.pairing_id=remote_audio_signals.pairing_id AND (p.status<>'ACTIVE' OR p.expires_at<=?))").bind(now, now).run();
+    // Erase expired SDP/ICE payloads immediately but retain sequence tombstones while
+    // the pairing is ACTIVE, so the next sender sequence cannot reset to 1.
+    await env.DB.prepare(
+      "UPDATE remote_audio_signals SET signal_type='AUDIO_HANGUP',payload_json='{}' WHERE expires_at<=? AND payload_json<>'{}'",
+    ).bind(now).run();
+    await env.DB.prepare(
+      "DELETE FROM remote_audio_signals WHERE expires_at<=? AND EXISTS (SELECT 1 FROM remote_pairings p WHERE p.pairing_id=remote_audio_signals.pairing_id AND (p.status<>'ACTIVE' OR p.expires_at<=?))",
+    ).bind(now, now).run();
     const rows = await env.DB.prepare(
       "SELECT signal_id AS signalId,sender_ai_id AS senderAiId,sender_sequence AS sequence,signal_type AS type,payload_json AS payloadJson,created_at AS createdAt,expires_at AS expiresAt " +
       "FROM remote_audio_signals WHERE pairing_id=? AND signal_id>? AND sender_ai_id<>? AND expires_at>? ORDER BY signal_id LIMIT 50",
