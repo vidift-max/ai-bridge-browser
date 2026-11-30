@@ -38,7 +38,7 @@ public final class AudioSignalPolicy {
                     || !candidate.startsWith("candidate:") || hasControlCharacters(candidate)
                     || !(mid == JSONObject.NULL || mid instanceof String && ((String) mid).length() <= 64)
                     || line < 0 || line > 32) return false;
-            return !extendedKeys || payload.optString("usernameFragment,").length() <= 256;
+            return !extendedKeys || payload.optString("usernameFragment", "").length() <= 256;
         }
         return "AUDIO_HANGUP".equals(type) && payload.length() == 0;
     }
