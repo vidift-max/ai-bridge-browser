@@ -121,15 +121,6 @@ public final class RemoteAudioSignalingClient {
             }
             long expected = state.optLong("nextSenderSequence", 0L);
             int resolution = RemoteAudioSignalPolicy.resolveSequenceConflict(attemptedSequence, expected);
-            if (resolution == 2) {
-                preferences.edit().putLong(sendSequenceKey, attemptedSequence).apply();
-                JSONObject reconciled = new JSONObject();
-                reconciled.put("_httpStatus", 202);
-                reconciled.put("state", "RECONCILED");
-                reconciled.put("sequence", attemptedSequence);
-                postResult(callback, reconciled);
-                return;
-            }
             if (resolution == 1) {
                 body.put("sequence", expected);
                 JSONObject retry = request("POST", endpoint(), body);
