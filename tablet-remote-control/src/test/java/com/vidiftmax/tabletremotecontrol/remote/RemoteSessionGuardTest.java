@@ -22,6 +22,15 @@ public class RemoteSessionGuardTest {
         assertTrue(guard.approve(ID, 700, 100));
     }
 
+    @Test public void pendingApprovalIsVisibleOnlyForExactPairingAndEndsAfterApproval() {
+        RemoteSessionGuard guard = new RemoteSessionGuard();
+        guard.beginPairing(ID);
+        assertTrue(guard.isWaitingFor(ID));
+        assertFalse(guard.isWaitingFor("different"));
+        assertTrue(guard.approve(ID, 200, 100));
+        assertFalse(guard.isWaitingFor(ID));
+    }
+
     @Test public void activeLeaseRequiresExactPairingAndExpires() {
         RemoteSessionGuard guard = active();
         assertTrue(guard.isActiveFor(ID, 150));
