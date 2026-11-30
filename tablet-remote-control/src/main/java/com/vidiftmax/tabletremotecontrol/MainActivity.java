@@ -255,16 +255,23 @@ public final class MainActivity extends Activity {
                     status.setText("Resposta de pareamento inválida. Nenhum comando será aceito.");
                     return;
                 }
+                final String createdPairingId = pairingId;
                 try {
-                    setupStore.savePairingId(pairingId);
-                    sessionGuard.beginPairing(pairingId);
+                    // Claim local state before persisting; never overwrite a live/pending session.
+                    sessionGuard.beginPairing(createdPairingId);
+                    setupStore.savePairingId(createdPairingId);
                     status.setText("CÓDIGO DE PAREAMENTO (válido por " + ttl + " segundos):\n\n"
                             + code + "\n\nCompartilhe este código somente com o operador pretendido. "
                             + "A sessão ainda depende de aprovação neste tablet.");
                     approvalPromptShown = false;
                     startApprovalPolling();
                 } catch (Exception failure) {
-                    status.setText("Não foi possível salvar a referência do pareamento. Revogue no relay se necessário.");
+                    sessionGuard.failClosed();
+                    relayClient.revoke(createdPairingId, new RemoteControlRelayClient.Callback() {
+                        @Override public void onResult(JSONObject ignored) { }
+                        @Override public void onError(String ignored) { }
+                    });
+                    status.setText("Pareamento local não iniciado. O pareamento remoto foi revogado por segurança.");
                 }
             }
             @Override public void onError(String safeMessage) { status.setText(safeMessage); }
@@ -284,6 +291,9 @@ public final class MainActivity extends Activity {
                 status.setText("Referência de pareamento inválida. Gere um novo código.");
                 return;
             }
+        } else if (sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL) {
+            status.setText("Este pareamento já foi encerrado ou utilizado. Gere um novo código antes de solicitar aprovação.");
+            return;
         }
         handler.removeCallbacks(approvalPoll);
         polling = true;
@@ -338,6 +348,7 @@ public final class MainActivity extends Activity {
     /** Called only after successful Android device-credential confirmation. */
     private void approveCurrentPairing() {
         if (relayClient == null || pairingId == null
+                || sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL
                 || pendingOwnerApprovalPairingId == null
                 || !pendingOwnerApprovalPairingId.equals(pairingId)) {
             pendingOwnerApprovalPairingId = null;
