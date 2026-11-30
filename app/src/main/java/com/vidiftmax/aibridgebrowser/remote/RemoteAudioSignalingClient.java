@@ -120,6 +120,10 @@ public final class RemoteAudioSignalingClient {
                     else postError(callback, "Não foi possível consultar a sinalização do áudio.");
                     return;
                 }
+                if (response.optBoolean("_invalidJson", false)) {
+                    postError(callback, "O relay retornou uma resposta de sinalização inválida.");
+                    return;
+                }
                 JSONArray signals = response.optJSONArray("signals");
                 long nextCursor = after;
                 if (signals != null) {
