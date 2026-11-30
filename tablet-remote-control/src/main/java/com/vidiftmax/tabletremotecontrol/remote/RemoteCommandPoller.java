@@ -147,7 +147,6 @@ public final class RemoteCommandPoller {
             fail("Envelope de comando inválido. Sessão encerrada.");
             return false;
         }
-        String commandId = command.optString("commandId", "");
         String type = command.optString("type", "");
         long sequence = command.optLong("sequence", -1);
         long issuedAt = command.optLong("issuedAt", -1);
