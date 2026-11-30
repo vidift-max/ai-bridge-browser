@@ -2,11 +2,13 @@ package com.vidiftmax.aibridgebrowser.remote;
 
 import org.junit.Test;
 
+import com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy;
+
 import static org.junit.Assert.*;
 
 public final class RemoteAudioSignalingStatusTest {
     @Test public void terminalRemoteSessionStatusesCloseTheCall() {
-        assertTrue(RemoteAudioSignalingClient.isTerminalSessionStatus(401));
+        assertTrue(RemoteAudioSignalPolicy.isTerminalSessionStatus(401));
         assertTrue(RemoteAudioSignalingClient.isTerminalSessionStatus(403));
         assertTrue(RemoteAudioSignalingClient.isTerminalSessionStatus(404));
         assertTrue(RemoteAudioSignalingClient.isTerminalSessionStatus(410));
