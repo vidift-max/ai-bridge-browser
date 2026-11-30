@@ -364,7 +364,18 @@ public final class RemoteControlActivity extends Activity {
         WebRtcAudioCall call = audioCall;
         audioCall = null;
         audioMuted = false;
-        if (call != null) call.close();
+        if (call != null) {
+            call.close();
+            // Leaving the foreground must terminate the server lease too, so the
+            // remote operator cannot keep its microphone session alive if HANGUP is lost.
+            manager.stop();
+            String id = getRelayPreferences().getString(PAIRING_ID, null);
+            try {
+                if (id != null) relayClient().stop(id, ignoredCallback());
+            } catch (Exception ignored) {
+                // Local media and local session are already stopped.
+            }
+        }
     }
 
     private void stopPairing() {
