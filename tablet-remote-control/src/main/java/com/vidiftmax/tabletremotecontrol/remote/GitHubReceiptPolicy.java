@@ -1,7 +1,5 @@
 package com.vidiftmax.tabletremotecontrol.remote;
 
-import java.util.UUID;
-
 /** Pure validation policy for the tablet-to-GPT receipt repository. */
 public final class GitHubReceiptPolicy {
     public static final int MAX_RECEIPT_JSON_BYTES = 64 * 1024;
@@ -74,16 +72,10 @@ public final class GitHubReceiptPolicy {
     }
 
     public static String requireReceiptId(String receiptId) {
-        if (receiptId == null) throw new IllegalArgumentException("receipt id required");
-        try {
-            UUID parsed = UUID.fromString(receiptId);
-            if (!parsed.toString().equalsIgnoreCase(receiptId)) {
-                throw new IllegalArgumentException("receipt id invalid");
-            }
-            return parsed.toString();
-        } catch (IllegalArgumentException invalid) {
-            throw new IllegalArgumentException("receipt id invalid");
+        if (receiptId == null || !receiptId.matches("[A-Za-z0-9_-]{16,128}")) {
+            throw new IllegalArgumentException("receipt pairing id invalid");
         }
+        return receiptId;
     }
 
     public static boolean isValidBearerToken(String token) {
