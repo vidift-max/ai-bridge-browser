@@ -54,7 +54,7 @@ Apply migrations only after explicit deployment/migration authorization. The rel
 
 ## Validation status and release gates
 
-**Code/CI:** the consolidated feature-branch tree has passing Remote Control Relay Validation and Cloudflare Worker Typecheck runs. Android build/test validation passed before the latest microphone-permission gate change. A unit test now covers the gate; Android CI for the latest source commit is still pending/unavailable in the current evidence.
+**Code/CI:** the current feature-branch head includes Android audio-focus lifecycle management, fail-muted behavior after focus loss, stale approval/permission callback invalidation, and active-session signaling TTL cleanup. Android Build, Worker Typecheck, Relay Validation, and Security Checks are being rerun on the exact current head; treat validation as pending until those runs finish.
 
 **Not yet proven:** Worker deployment, D1 migration, production credentials, physical installation, Android microphone permission flow, speaker/microphone routing, two-device WebRTC connection, NAT traversal, STOP/REVOKE during a live call, and real-device cleanup.
 
