@@ -25,23 +25,15 @@ Changed `GitHubCommandSource.getCommands` to reject invalid request arguments an
 
 ## Round 85 — Enforce exact sequence representation
 
-The document validator now accepts only integral JSON number representations (`Integer` or `Long`) for sequence values. Fractional values and numeric strings are rejected instead of being silently coerced.
+The document validator accepts only integral JSON number representations (`Integer` or `Long`) for sequence values. Fractional values and numeric strings are rejected instead of being silently coerced.
 
 ## Round 86 — Expand protocol regression tests
 
-Updated `GitHubCommandDocumentValidatorTest` to cover:
-- active and stopped documents with pairing identity;
-- unknown state;
-- duplicate sequence;
-- extra or missing top-level fields;
-- malformed pairing identifier;
-- mismatched pairing;
-- fractional sequence;
-- string sequence.
+Updated `GitHubCommandDocumentValidatorTest` to cover active/stopped documents, unknown state, duplicate and unordered sequences, extra/missing top-level fields, malformed/mismatched pairing identifiers, fractional sequences, string sequences, and STOPPED documents containing commands.
 
 ## Round 87 — Update connector protocol documentation
 
-Updated `docs/TABLET_CHATGPT_GITHUB_CONNECTOR_PATH.md` with the exact three-key document shape, pairing binding, sequence rules, STOPPED semantics, and current remaining gates. It reiterates that Android remains a read-only GitHub client and that remote content cannot enable the local master switch or grant Accessibility permission.
+Updated `docs/TABLET_CHATGPT_GITHUB_CONNECTOR_PATH.md` with the exact three-key document shape, pairing binding, sequence rules, STOPPED semantics, and current remaining gates. It reiterates that Android remains a read-only GitHub client and remote content cannot enable the local master switch or grant Accessibility permission.
 
 ## Round 88 — Make poller transport-neutral and null-safe
 
@@ -49,14 +41,15 @@ Updated `RemoteCommandPoller` failure/status messages to refer to the generic co
 
 ## Round 89 — Recheck latest-head workflow evidence
 
-Queried workflow runs for the latest code commit before this report (`bf008fa9e5e3c73d23ca2f36ed3ea55166019509`). No fresh pull-request-triggered Android Build run was returned. Therefore the pairing-binding and poller changes are **not yet CI-verified**. Do not treat the earlier run #2347 as evidence for these later changes.
+Queried workflow runs for the code commits after the pairing-binding changes. No fresh pull-request-triggered Android Build run was returned. Therefore these changes are **not yet CI-verified**. Do not treat the earlier run #2347 as evidence for later changes.
 
 ## Round 90 — Final decision for this checkpoint
 
 **PASS (implementation):**
 - GitHub inbox document is bound to the active pairing identifier.
-- Sequence representation is strict and duplicate sequences are rejected.
-- Regression tests cover the new isolation and coercion cases.
+- Sequence values are exact positive integer JSON numbers, unique, and strictly increasing in document order.
+- STOPPED documents must contain zero commands, preventing a stopped inbox from carrying actions that the poller might otherwise execute before processing the stopped state.
+- Regression tests cover the new pairing, sequence, and stopped-state invariants.
 - Poller diagnostics are transport-neutral and null-safe.
 - GitHub remains read-only transport; Cloudflare remains only a destination website.
 
@@ -80,4 +73,6 @@ No APK installation, Accessibility grant, credential provisioning, public listen
 - `179804e684c2055d499b70e973cb09dabacdd0f4` — strict integer sequence validation.
 - `e78de8aae73794c6419296348a7532863d1d1d64` — fractional/string sequence regression tests.
 - `bf008fa9e5e3c73d23ca2f36ed3ea55166019509` — transport-neutral, null-safe poller.
+- `4441f0a4a3118a4a92d9e9e8ea4fe8e2b49eb794` — reject commands in STOPPED inboxes and require increasing order.
+- `a08e51d5d815890a3842a0b7b48046cef9676aea` — regression tests for STOPPED state and command ordering.
 
