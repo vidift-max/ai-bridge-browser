@@ -34,6 +34,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Check local credential provisioner syntax
         run: node --check remote-control/scripts/provision-credential.mjs
+      - name: Validate local Relay configuration without Cloudflare access
+        run: node remote-control/scripts/preflight-relay.mjs --allow-placeholder
       - name: Apply and verify D1 migrations in isolated SQLite
         run: python remote-control/scripts/validate-migrations.py
       - name: Test command validation policy
