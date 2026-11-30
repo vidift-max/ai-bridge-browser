@@ -185,6 +185,7 @@ public final class OperatorAudioActivity extends Activity {
                     new WebRtcAudioCall.Listener() {
                         @Override public void onState(String state) {
                             statusView.setText("Chamada: " + state + " · sem gravação");
+                            if ("REMOTE_SESSION_ENDED".equals(state)) serverExpiresAtMillis = 0L;
                             if ("ENDED".equals(state) || "FAILED".equals(state)) call = null;
                         }
                         @Override public void onError(String message) {
