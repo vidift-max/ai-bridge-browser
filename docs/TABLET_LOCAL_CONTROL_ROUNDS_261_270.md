@@ -40,3 +40,16 @@ Still absent/unproven: owner-UI wiring, tablet-to-GPT receipts, authenticated sc
 ## Safety / user action
 
 No user action is required now. No token was created or requested, no permission was granted, no APK was installed, no Cloudflare setting changed, no paid service was provisioned, and no merge, deployment, reset or force-push occurred. PR #268 remains Draft and unmerged.
+
+
+## Final CI update
+
+All documentation changes in this batch passed Android Build CI:
+- #2558 (architecture document push) — SUCCESS.
+- #2559 (architecture document PR) — SUCCESS.
+- #2560 (protocol update push) — SUCCESS.
+- #2561 (protocol update PR) — SUCCESS.
+- #2562 (rounds report push) — SUCCESS.
+- #2563 (rounds report PR) — SUCCESS.
+
+These checks validate the repository's configured Android build workflow against the documentation-only commits. They do not prove a physical tablet session, screen return, hosted coordinator, or GPT-6 end-to-end control.
