@@ -33,4 +33,19 @@ public final class GitHubCommandInboxSourceFactory {
                 GitHubCommandInboxConfigFactory.create(settings, bearer);
         return new GitHubCommandSource(new GitHubCommandInboxClient(config));
     }
+    /**
+     * Creates the GitHub source only for an already owner-approved, active
+     * pairing. Merely saving settings or credentials cannot pass this gate.
+     */
+    public static OwnerApprovedRemoteCommandSource createForApprovedSession(
+            Context context, String pairingId, RemoteSessionGuard guard) throws Exception {
+        if (context == null || guard == null || pairingId == null
+                || !guard.isActiveFor(pairingId, System.currentTimeMillis() / 1000L)) {
+            throw new SecurityException("owner-approved active session required");
+        }
+        GitHubCommandSource source = create(context);
+        return new OwnerApprovedRemoteCommandSource(source, guard, pairingId,
+                () -> System.currentTimeMillis() / 1000L);
+    }
+
 }
