@@ -3,14 +3,17 @@ package com.vidiftmax.tabletremotecontrol.remote;
 import android.content.Context;
 
 import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
+import com.vidiftmax.tabletremotecontrol.OwnerCredentialConfirmation;
 import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
 
 /**
  * Composes the GitHub inbox source with the existing local lease/poller.
  *
- * Call only from the owner flow after successful Android device-credential
- * confirmation. This method does not request credentials, grant Accessibility,
- * enable the master switch, or start a session from a cold/terminal pairing.
+ * Requires a one-use capability issued by the owner Activity only after the
+ * user selected APPROVE and Android returned RESULT_OK for that exact pairing.
+ * Credential provisioning/configuration challenges must never issue this proof.
+ * This method does not request credentials, grant Accessibility, or enable
+ * the master switch.
  */
 public final class GitHubInboxSessionCoordinator {
     private GitHubInboxSessionCoordinator() { }
@@ -18,10 +21,14 @@ public final class GitHubInboxSessionCoordinator {
     public static RemoteCommandPoller startAfterOwnerCredentialConfirmation(
             Context context,
             String pairingId,
+            OwnerCredentialConfirmation ownerConfirmation,
             RemoteSessionGuard guard,
             long expiresAtEpochSeconds,
             long expiresInSeconds,
             RemoteCommandPoller.Listener listener) throws Exception {
+        if (ownerConfirmation == null || !ownerConfirmation.consumeFor(pairingId)) {
+            throw new SecurityException("fresh owner approval for exact pairing required");
+        }
         if (context == null || listener == null
                 || !OwnerApprovedSessionStartPolicy.canPrepare(
                         guard, pairingId, LocalRemoteControlSwitch.isEnabled(),
