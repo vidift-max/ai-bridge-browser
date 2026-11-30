@@ -101,7 +101,9 @@ export async function handleAudioSignal(
     const url = new URL(request.url);
     const after = Number(url.searchParams.get("after") || "0");
     if (!Number.isSafeInteger(after) || after < 0) return error(400, "invalid_audio_cursor");
-    await env.DB.prepare("DELETE FROM remote_audio_signals WHERE expires_at<=? AND EXISTS (SELECT 1 FROM remote_pairings p WHERE p.pairing_id=remote_audio_signals.pairing_id AND (p.status<>'ACTIVE' OR p.expires_at<=?))").bind(now, now).run();
+    // Enforce the advertised 60-second retention even while a pairing remains ACTIVE.
+    // Expired rows are no longer needed for delivery or sequence recovery.
+    await env.DB.prepare("DELETE FROM remote_audio_signals WHERE expires_at<=?").bind(now).run();
     const rows = await env.DB.prepare(
       "SELECT signal_id AS signalId,sender_ai_id AS senderAiId,sender_sequence AS sequence,signal_type AS type,payload_json AS payloadJson,created_at AS createdAt,expires_at AS expiresAt " +
       "FROM remote_audio_signals WHERE pairing_id=? AND signal_id>? AND sender_ai_id<>? AND expires_at>? ORDER BY signal_id LIMIT 50",
