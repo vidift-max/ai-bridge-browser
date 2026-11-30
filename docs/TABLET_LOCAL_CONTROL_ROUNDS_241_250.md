@@ -15,7 +15,7 @@
 7. **GitHub inbox coordinator boundary — PASS (code).** Coordinator now requires the same capability and passes it through to poller startup; it cannot manufacture proof from saved credentials or settings.
 8. **Master-switch write visibility — PASS.** `LocalRemoteControlSwitch.setEnabled` is package-private; remote subpackages can read the switch but cannot change it. The owner-facing app package retains the existing floating switch behavior.
 9. **Regression tests — PASS (CI on earlier commits).** Added tests for default-disabled/toggle behavior and exact-pairing, one-use, mismatch rejection for owner proof. Push/PR CI for commits `0ba7a451` and `3c31fc4d` completed SUCCESS; later compile checks for `4635d741` also completed SUCCESS.
-10. **Final batch verification — PENDING.** The latest poller/MainActivity/coordinator changes triggered CI #2536–#2541. At last check, these runs were still in progress; no final green status is claimed for the latest head.
+10. **Final batch verification — PARTIAL PASS.** Intermediate commits #2536–#2539 failed compilation because the coordinator and MainActivity call sites had not both been updated to the new three-argument poller API in those snapshots. The completed correction at commit `a3563854` is green: push #2540 SUCCESS and PR #2541 SUCCESS. CI #2542/#2543 for the report-updated head is still running; no final green status is claimed for the latest report head.
 
 ## Commits
 
@@ -27,7 +27,7 @@
 - `3b445976` — require owner proof at poller start boundary.
 - `37875aed` — wire proof from successful Android approval result in MainActivity.
 - `a3563854` — pass capability through GitHub inbox coordinator to poller.
-- This report commit is recorded separately below.
+- Report commit: `d1a5579a`.
 
 ## Boundaries and remaining blockers
 
@@ -37,4 +37,4 @@
 - No physical Android validation, APK installation, token provisioning, Accessibility grant, Cloudflare navigation, merge, deployment, reset, force-push or paid service is claimed.
 - No user action is required at this stage.
 
-**Decision:** owner approval is now represented as a short-lived, exact-pairing, one-use capability at the poller boundary. Batch CI remains PENDING on the latest changes. Real GPT-6-to-tablet control remains NO-GO until the GitHub transport/return channel, owner UI integration and physical tests are complete.
+**Decision:** owner approval is now represented as a short-lived, exact-pairing, one-use capability at the poller boundary. The corrected implementation commit `a3563854` passed both push and PR CI (#2540/#2541); report-head checks #2542/#2543 remain pending. Real GPT-6-to-tablet control remains NO-GO until the GitHub transport/return channel, owner UI integration and physical tests are complete.
