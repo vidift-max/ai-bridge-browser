@@ -134,3 +134,19 @@ BLOCKED:
 ## Exact next owner action
 
 Follow `docs/GITHUB_PRIVATE_CHANNEL_SETUP_331_340.md` to create the two private repositories, authorize the existing GitHub connector for only those repositories, then configure the two separate fine-grained tokens locally in the tablet app. After that, open the pairing screen, copy the displayed Pairing ID and approve the session locally. GPT-6 can then publish the first real status command and retrieve its receipt.
+
+## Artifact and package verification
+
+Verified Android Build #2682 for source HEAD `86f748a5d6ad07e222e5ac83b55fa8b8b901e21e`:
+- Unit tests: SUCCESS.
+- AI Bridge Browser debug APK build: SUCCESS.
+- Tablet Remote Control debug APK build: SUCCESS.
+- Artifact `tablet-remote-control-debug-apk`: ID `15431781521`, ZIP digest `sha256:99bdb5d1d8827e4677c341a4ad8eb20b6f68d747e58c7a92447f6444d10fd5f9`.
+- Extracted APK SHA-256: `d24179d38bc2430776d704fe4e96b7602af9c094b7fd1b22f4d36e24ecbbb51d`.
+- Gradle applicationId: `com.vidiftmax.tabletremotecontrol`; minSdk 29; targetSdk 35; versionName 0.1.0; ABIs arm64-v8a and armeabi-v7a.
+- This is a debug APK, not a production-signed release. The APK signature certificate was not independently inspected with apksigner in this environment; do not treat the signing certificate as verified.
+- The artifact is available from Actions run `46530325450` and expires 2026-12-07.
+
+Latest documentation commits:
+- Setup guide `c5f92a6a285ffd88005bf3d8a77128ea764c8a75`.
+- Mission report `2e6e5ad5566f480e88b26957174a5cf966eb5660`.
