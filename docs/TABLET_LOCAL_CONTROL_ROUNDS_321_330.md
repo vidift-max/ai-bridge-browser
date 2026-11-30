@@ -62,10 +62,10 @@ Branch: feat/tablet-local-control-foundation
 ## Verification status
 - Baseline HEAD CI was green as recorded above.
 - New HEAD after source changes: e48da45812bae0d4355763065dffa71f173511bd.
-- Android Build #2654 was still running when this report was prepared.
+- Android Build #2654: SUCCESS — unit tests, AI Bridge Browser debug APK build, standalone Tablet Remote Control debug APK build, and artifact uploads completed successfully.
 - Cloudflare Worker Typecheck #231: SUCCESS (validation only; no Cloudflare transport).
 - Remote Control Relay Validation #302: SUCCESS (validation only; no deployment).
-- Do not mark the new Android code as CI PASS until Android Build #2654 completes.
+- These checks validate compilation/tests only; they do not prove physical tablet or GPT-6 end-to-end operation.
 
 ## Remaining owner-side dependencies
 1. Provision a dedicated private GitHub command repository with read-only Contents access for the tablet token and connector write access for GPT-6.
