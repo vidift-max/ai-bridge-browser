@@ -40,6 +40,9 @@ public final class RemoteControlActivity extends Activity {
     private static final int REQUEST_RECORD_AUDIO = 7401;
     private WebRtcAudioCall audioCall;
     private boolean audioMuted;
+    private boolean checkingAudioApproval;
+    private boolean activityResumed;
+    private long serverAudioExpiresAtMillis;
 
     private TextView stateView;
     private TextView serviceView;
@@ -153,6 +156,7 @@ public final class RemoteControlActivity extends Activity {
     }
 
     @Override protected void onStop() {
+        activityResumed = false;
         endAudioCall();
         super.onStop();
     }
@@ -166,7 +170,7 @@ public final class RemoteControlActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_RECORD_AUDIO) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                startAudioAfterPermission();
+                requestAudioPermissionAndStart();
             } else {
                 Toast.makeText(this, "Microfone não autorizado. Nenhuma chamada foi iniciada.", Toast.LENGTH_LONG).show();
             }
@@ -175,6 +179,7 @@ public final class RemoteControlActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        activityResumed = true;
         refreshStatus();
     }
 
@@ -316,27 +321,71 @@ public final class RemoteControlActivity extends Activity {
             Toast.makeText(this, "Já existe uma chamada de áudio nesta tela.", Toast.LENGTH_SHORT).show();
             return;
         }
-        // Do not even request Android microphone permission until the exact pairing
-        // is locally approved and its lease is still active.
+        if (checkingAudioApproval) return;
         String id = getRelayPreferences().getString(PAIRING_ID, null);
-        boolean active = id != null && manager.isActiveForSession(id, System.currentTimeMillis());
+        boolean localActive = id != null
+                && manager.isActiveForSession(id, System.currentTimeMillis());
         if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
-                .isMicrophonePermissionEligible(id, active)) {
+                .isMicrophonePermissionEligible(id, localActive)) {
             Toast.makeText(this, "Aprove primeiro a sessão exata de pareamento.", Toast.LENGTH_LONG).show();
             return;
         }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+        final RemoteControlRelayClient client;
+        try {
+            client = relayClient();
+        } catch (Exception error) {
+            Toast.makeText(this, safeMessage(error), Toast.LENGTH_LONG).show();
             return;
         }
-        startAudioAfterPermission();
+
+        // Local approval is necessary but not sufficient: confirm the live server lease
+        // before showing the microphone prompt and again after Android returns its result.
+        checkingAudioApproval = true;
+        serverAudioExpiresAtMillis = 0L;
+        relayView.setText("Confirmando no relay a aprovação atual do tablet…");
+        client.getStatus(id, new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                checkingAudioApproval = false;
+                if (!activityResumed || isFinishing() || isDestroyed()) return;
+                String state = response.optString("state", "UNKNOWN");
+                long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
+                long now = System.currentTimeMillis();
+                if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
+                        .isServerApprovalActive(state, expiresAt, now)
+                        || !manager.isActiveForSession(id, now)) {
+                    serverAudioExpiresAtMillis = 0L;
+                    manager.stop();
+                    relayView.setText("Microfone bloqueado: o relay não confirma uma sessão ACTIVE e válida (" + state + ").");
+                    return;
+                }
+                serverAudioExpiresAtMillis = expiresAt;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    relayView.setText("Sessão confirmada. Aguardando sua autorização explícita para o microfone…");
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+                    return;
+                }
+                startAudioAfterPermission();
+            }
+
+            @Override public void onError(String message) {
+                checkingAudioApproval = false;
+                serverAudioExpiresAtMillis = 0L;
+                if (activityResumed && !isFinishing() && !isDestroyed()) {
+                    relayView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
+                }
+            }
+        });
     }
 
     private void startAudioAfterPermission() {
         String id = getRelayPreferences().getString(PAIRING_ID, null);
         String base = getRelayPreferences().getString(RELAY_URL, null);
-        if (id == null || base == null || !manager.isActiveForSession(id, System.currentTimeMillis())) {
-            Toast.makeText(this, "Aprove primeiro a sessão exata de pareamento.", Toast.LENGTH_LONG).show();
+        long now = System.currentTimeMillis();
+        if (id == null || base == null || serverAudioExpiresAtMillis <= now
+                || !manager.isActiveForSession(id, now)) {
+            serverAudioExpiresAtMillis = 0L;
+            Toast.makeText(this, "Aprovação do relay expirada ou indisponível. Verifique novamente.", Toast.LENGTH_LONG).show();
             return;
         }
         try {
@@ -370,6 +419,8 @@ public final class RemoteControlActivity extends Activity {
     }
 
     private void endAudioCall() {
+        serverAudioExpiresAtMillis = 0L;
+        checkingAudioApproval = false;
         WebRtcAudioCall call = audioCall;
         audioCall = null;
         audioMuted = false;
