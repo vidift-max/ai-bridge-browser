@@ -20,6 +20,13 @@ public class OwnerApprovedRemoteCommandSourceTest {
         }
     }
 
+    private static RemoteCommandSource.Callback callback() {
+        return new RemoteCommandSource.Callback() {
+            @Override public void onResult(JSONObject response) { }
+            @Override public void onError(String message) { }
+        };
+    }
+
     private static RemoteSessionGuard activeGuard() {
         RemoteSessionGuard guard = new RemoteSessionGuard();
         guard.beginPairing(PAIRING);
@@ -50,7 +57,7 @@ public class OwnerApprovedRemoteCommandSourceTest {
         source.getCommands("pairing_123456789012346", 0, null);
         source.getCommands(PAIRING, 1, null);
         assertEquals(0, delegate.reads);
-        source.getCommands(PAIRING, 0, null);
+        source.getCommands(PAIRING, 0, callback());
         assertEquals(1, delegate.reads);
     }
 
