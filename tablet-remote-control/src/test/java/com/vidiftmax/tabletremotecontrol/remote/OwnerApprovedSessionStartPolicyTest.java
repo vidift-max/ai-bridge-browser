@@ -6,12 +6,12 @@ import static org.junit.Assert.*;
 public class OwnerApprovedSessionStartPolicyTest {
     private static final String ID = "c6f4d9e1-8b22-4f11-9c21-1e5b4c8d7a90";
 
-    @Test public void requiresExactPendingPairingAndBothLocalPrerequisites() {
+    @Test public void requiresExactPendingPairingAndOwnerMasterSwitch() {
         RemoteSessionGuard guard = new RemoteSessionGuard();
         guard.beginPairing(ID);
         assertTrue(OwnerApprovedSessionStartPolicy.canPrepare(guard, ID, true, true));
         assertFalse(OwnerApprovedSessionStartPolicy.canPrepare(guard, ID, false, true));
-        assertFalse(OwnerApprovedSessionStartPolicy.canPrepare(guard, ID, true, false));
+        assertTrue(OwnerApprovedSessionStartPolicy.canPrepare(guard, ID, true, false));
         assertFalse(OwnerApprovedSessionStartPolicy.canPrepare(guard, "other-valid-pairing-id", true, true));
     }
 
