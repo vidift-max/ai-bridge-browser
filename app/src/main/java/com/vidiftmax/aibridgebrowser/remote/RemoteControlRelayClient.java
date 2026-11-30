@@ -35,7 +35,7 @@ public final class RemoteControlRelayClient {
     private final String bearerToken;
 
     public RemoteControlRelayClient(String relayBaseUrl, String bearerToken) {
-        this.baseUrl = normalizeHttpsBaseUrl(relayBaseUrl);
+        this.baseUrl = RemoteControlRelayConfig.normalizeHttpsBaseUrl(relayBaseUrl);
         if (bearerToken == null || bearerToken.trim().isEmpty()) {
             throw new IllegalArgumentException("Credencial de autenticação obrigatória.");
         }
@@ -150,22 +150,6 @@ public final class RemoteControlRelayClient {
             }
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
-    }
-
-    public static String normalizeHttpsBaseUrl(String value) {
-        if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException("Endereço HTTPS do relay obrigatório.");
-        }
-        String candidate = value.trim();
-        final java.net.URI uri;
-        try { uri = new java.net.URI(candidate); }
-        catch (Exception invalid) { throw new IllegalArgumentException("Endereço do relay inválido."); }
-        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
-                || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) {
-            throw new IllegalArgumentException("Use HTTPS válido, sem usuário, senha ou parâmetros.");
-        }
-        while (candidate.endsWith("/")) candidate = candidate.substring(0, candidate.length() - 1);
-        return candidate;
     }
 
     private static String safeError(int status, String error) {
