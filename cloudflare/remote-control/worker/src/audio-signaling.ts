@@ -60,7 +60,7 @@ export async function handleAudioSignal(
 ): Promise<Response> {
   const now = Math.floor(Date.now() / 1000);
   if (pairing.status !== "ACTIVE" || pairing.expires_at <= now) return error(410, "audio_session_not_active");
-  if (request.method === "POST") {
+  if (request.method === "POST") {\n    if (!await allowSignalRate(env, principal.aiId, now)) return error(429, "audio_signal_rate_limited");
     const input = await readJson(request);
     if (!input || Object.keys(input).sort().join(",") !== "payload,sequence,type" ||
         !Number.isSafeInteger(input.sequence) || (input.sequence as number) <= 0 ||
@@ -78,7 +78,7 @@ export async function handleAudioSignal(
     if ((inserted.meta.changes || 0) !== 1) return error(409, "audio_signal_sequence_conflict");
     return response(202, { state: "QUEUED", sequence, expiresAt: now + SIGNAL_TTL_SECONDS });
   }
-  if (request.method === "GET") {
+  if (request.method === "GET") {\n    if (!await allowSignalRate(env, principal.aiId, now)) return error(429, "audio_signal_rate_limited");
     const url = new URL(request.url);
     const after = Number(url.searchParams.get("after") || "0");
     if (!Number.isSafeInteger(after) || after < 0) return error(400, "invalid_audio_cursor");
