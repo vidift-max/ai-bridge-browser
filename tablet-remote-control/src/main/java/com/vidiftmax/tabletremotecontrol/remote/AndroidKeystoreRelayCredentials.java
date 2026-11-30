@@ -35,10 +35,7 @@ public final class AndroidKeystoreRelayCredentials implements RelayCredentials {
 
     /** Call only after the owner explicitly provisions a credential over a trusted UI. */
     public synchronized void storeBearerToken(String token) throws Exception {
-        if (token == null || token.length() < 20 || token.length() > 512
-                || token.trim().contains(" ") || token.contains("\n")) {
-            throw new IllegalArgumentException("Invalid bearer credential");
-        }
+        RelayBearerTokenPolicy.requireValid(token);
         byte[] iv;
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey());
@@ -60,19 +57,29 @@ public final class AndroidKeystoreRelayCredentials implements RelayCredentials {
             clear();
             throw new SecurityException("Stored credential is malformed");
         }
-        byte[] iv = Base64.getDecoder().decode(parts[0]);
-        byte[] encrypted = Base64.getDecoder().decode(parts[1]);
-        if (iv.length != 12 || encrypted.length < 16) {
+        try {
+            byte[] iv = Base64.getDecoder().decode(parts[0]);
+            byte[] encrypted = Base64.getDecoder().decode(parts[1]);
+            if (iv.length != 12 || encrypted.length < 16) {
+                throw new SecurityException("Stored credential is invalid");
+            }
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), new GCMParameterSpec(GCM_TAG_BITS, iv));
+            String token = new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
+            if (!RelayBearerTokenPolicy.isValid(token)) {
+                throw new SecurityException("Stored credential failed validation");
+            }
+            return token;
+        } catch (Exception invalidStoredCredential) {
             clear();
-            throw new SecurityException("Stored credential is invalid");
+            throw new SecurityException("Stored credential could not be verified");
         }
-        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), new GCMParameterSpec(GCM_TAG_BITS, iv));
-        return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
     }
 
     public synchronized void clear() throws Exception {
-        preferences.edit().remove(TOKEN).commit();
+        if (!preferences.edit().remove(TOKEN).commit()) {
+            throw new IllegalStateException("Credential removal failed");
+        }
         KeyStore keyStore = KeyStore.getInstance(ANDROID_KEYSTORE);
         keyStore.load(null);
         if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS);
