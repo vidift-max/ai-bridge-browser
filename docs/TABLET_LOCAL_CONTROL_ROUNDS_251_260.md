@@ -15,7 +15,7 @@
 7. **Command-count boundary tests — PASS (pending CI).** Added tests accepting exactly 256 commands and rejecting 257.
 8. **Protocol contract — PASS.** Added `docs/GITHUB_TABLET_INBOX_PROTOCOL.md` with exact document shape, command envelope, allowed actions, size/count/expiry boundaries, local-owner gates, and token permissions.
 9. **Return-channel threat boundary — BLOCKED by architecture.** A Contents: Read-only tablet token cannot send acknowledgements, execution receipts, screen captures or status to GPT-6. No authenticated outbound channel or hosted continuous coordinator is present. Broadening the inbox token to write would violate least privilege and is not an acceptable shortcut.
-10. **Final CI — PENDING.** Latest push/PR runs #2546–#2551 for the code/test/document commits were still in progress at last inspection. No final green result is claimed for the current head.
+10. **Final CI — PARTIAL PASS / INFRASTRUCTURE RETRY.** #2546 push, #2547 PR and #2548 push completed SUCCESS. #2551 PR for the command-count test also completed SUCCESS. #2549 PR failed before tests because Maven Central returned HTTP 429 while resolving the pre-existing WebRTC dependency (rate limiting, not a source/test assertion failure). #2550 push and #2552–#2555 for protocol/report commits were still in progress at last inspection. No final green result is claimed for the current report head.
 
 ## Commits
 
@@ -27,7 +27,9 @@
 ## Verified CI
 
 - #2544 push and #2545 PR — SUCCESS for prior head `1d4e03e8`.
-- #2546–#2551 — in progress at last inspection, on the above code/document commits.
+- #2546, #2547, #2548, #2551 — SUCCESS.
+- #2549 — FAILURE caused by Maven Central HTTP 429 resolving the existing WebRTC artifact; no code test failure was reported.
+- #2550 and #2552–#2555 — in progress at last inspection.
 - PR #268 remains OPEN, Draft and unmerged.
 
 ## What is and is not connected
