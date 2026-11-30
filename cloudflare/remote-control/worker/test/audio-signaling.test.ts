@@ -64,6 +64,28 @@ describe("audio signaling payload policy", () => {
     await expect(response.json()).resolves.toMatchObject({ nextSenderSequence: 7, signals: [] });
   });
 
+  it("purges expired signaling metadata during an active session", async () => {
+    const statements: string[] = [];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._values: unknown[]) => ({
+          run: async () => { statements.push(sql); return { meta: { changes: 0 } }; },
+          first: async () => sql.includes("remote_rate_limits") ? { attempts: 1 } : { next: 1 },
+          all: async () => ({ results: [] }),
+        }),
+      }),
+    };
+    const response = await handleAudioSignal(
+      new Request("https://worker.invalid/v1/remote/pairings/00000000-0000-4000-8000-000000000001/audio/signals?after=0"),
+      { DB: db as never },
+      { aiId: "AI-OPERATOR" },
+      { pairing_id: "00000000-0000-4000-8000-000000000001", owner_ai_id: "AI-TABLET",
+        operator_ai_id: "AI-OPERATOR", status: "ACTIVE", expires_at: Math.floor(Date.now() / 1000) + 300 },
+    );
+    expect(response.status).toBe(200);
+    expect(statements).toContain("DELETE FROM remote_audio_signals WHERE expires_at<=?");
+  });
+
   it("purges signaling metadata on the first request after session termination", async () => {
     const statements: string[] = [];
     const db = {
