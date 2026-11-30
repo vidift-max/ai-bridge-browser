@@ -39,6 +39,18 @@ This is a standalone Android application, separate from AI Bridge Browser.
 | 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests present |
 | 10 | Run standalone module unit tests and build its APK in CI | PASS — Android Build run `46360494517` completed SUCCESS on corrected source commit `fa55f35222297c00874590d079c714a4778d498c`; `debug-build` job succeeded and uploaded standalone artifact `15350400554`. |
 
+## FM-06 — owner setup and pairing approval UI
+
+- Added a local owner console for HTTPS relay URL and existing AI bearer credential entry.
+- Relay URL is validated and stored as non-secret metadata; bearer token is encrypted with the existing Android Keystore AES-256-GCM provider and the input is cleared after storage.
+- Added explicit local actions to create a pairing, display the one-time code, poll for a pending operator claim, show the operator fingerprint, and require a positive local confirmation before calling the relay approval endpoint.
+- Added owner STOP and REVOKE actions; STOP also stops local MediaProjection capture. Errors use safe messages and do not include credential values.
+- Added persistent pairing reference storage; no pairing code or bearer token is persisted by this new UI.
+- Commits: `b3e710e22509ba5080b855576723aa6673c57256`, `7e952d5b39319877493b5337c9d6cc1768b37938`, `33ac82035b6a5928629aacb871340b3988ec9433`.
+- Android Build run `46361371272` is queued for the latest source; compilation and tests are not yet claimed for FM-06.
+- This UI is a setup/approval milestone only. It does not make the relay available: the Worker remains undeployed and no production URL or valid owner credential has been provisioned.
+- No remote command dispatcher, active command poller, screen video transport, or operator viewer is included in FM-06.
+
 ## FM-05 — CI failure diagnosis and correction
 
 - Exact-head Android Build run `46360285742` failed during Java compilation.
@@ -67,7 +79,7 @@ This is a standalone Android application, separate from AI Bridge Browser.
 
 1. The relay Worker is not deployed; D1 migration is not applied; no real relay URL is configured.
 2. No Android Keystore-backed credential provider or secure in-app provisioning flow is wired.
-3. No pairing/configuration/approval UI or live polling loop is connected.
+3. Owner configuration, pairing creation and local approval UI are now implemented in source; a live command polling loop and physical approval verification remain pending.
 4. The command queue is not connected to AccessibilityService. The current service has only a local tap primitive; remote TAP/SWIPE/BACK/HOME/RECENTS execution is not implemented.
 5. STOP/REVOKE server APIs exist in the relay client, but there is no complete connected device-side termination path.
 6. MediaProjection frames are immediately closed. No frame encoding, WebRTC screen-video track, signaling contract, or operator viewer exists in this standalone app.
