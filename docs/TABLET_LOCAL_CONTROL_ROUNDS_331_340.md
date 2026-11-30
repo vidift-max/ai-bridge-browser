@@ -118,7 +118,11 @@ BLOCKED:
 - Remote Control Relay Validation #311 on the same HEAD: SUCCESS.
 - Cloudflare Worker Typecheck #240 on the same HEAD: SUCCESS.
 - An earlier Android Build #2668 failed because it compiled a transient intermediate snapshot while the validator/source-policy signatures had changed but the tests had not yet been updated. The test fixtures and call sites were corrected in subsequent commits.
-- Android Build #2682 and associated validation for the device-binding final source HEAD were still in progress when this report was created. Do not mark final source CI PASS until these complete.
+- Android Build #2682 on final device-binding source HEAD `86f748a5d6ad07e222e5ac83b55fa8b8b901e21e`: SUCCESS (unit tests, both debug APK builds and artifact uploads).
+- Remote Control Relay Validation #313: SUCCESS; Cloudflare Worker Typecheck #242: SUCCESS.
+- Android Build #2684 on report commit `2e6e5ad5566f480e88b26957174a5cf966eb5660`: SUCCESS.
+- Android Build #2685 on latest report commit `5babc780737ecaef9d381f47819dc12170e851f7`: SUCCESS.
+- Thus the final code source commit and the latest mission report commit have successful Android CI. No physical tablet or end-to-end result is implied.
 
 ## Security, cost and deployment
 
