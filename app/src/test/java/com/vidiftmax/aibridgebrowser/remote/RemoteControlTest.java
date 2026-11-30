@@ -41,6 +41,24 @@ public class RemoteControlTest {
         } catch (IllegalArgumentException expected) { }
     }
 
+    @Test public void audioSessionGuardRequiresExactActivePairing() {
+        RemoteSessionManager manager = activeManager();
+        assertTrue(manager.isActiveForSession(SESSION, System.currentTimeMillis()));
+        assertFalse(manager.isActiveForSession("session_foreign", System.currentTimeMillis()));
+        manager.stop();
+        assertFalse(manager.isActiveForSession(SESSION, System.currentTimeMillis()));
+    }
+
+    @Test public void audioSessionGuardExpiresAndClearsSession() {
+        RemoteSessionManager manager = new RemoteSessionManager();
+        manager.beginPairing();
+        long expiry = System.currentTimeMillis() + 20;
+        manager.requestLocalApproval(SESSION, expiry);
+        manager.approveLocally();
+        assertFalse(manager.isActiveForSession(SESSION, expiry));
+        assertEquals(RemoteSessionState.EXPIRED, manager.state());
+    }
+
     @Test public void approvalRequired() {
         RemoteSessionManager manager = new RemoteSessionManager();
         manager.beginPairing();
