@@ -206,6 +206,16 @@ public final class OperatorActivity extends Activity {
                     status.setText(safeMessage);
                     handler.post(() -> stopSession());
                 }
+                @Override public void onVideoSizeChanged(int width, int height) {
+                    if (width <= 0 || height <= 0) return;
+                    video.post(() -> {
+                        int availableWidth = video.getWidth();
+                        if (availableWidth <= 0) return;
+                        ViewGroup.LayoutParams params = video.getLayoutParams();
+                        params.height = Math.round((float) availableWidth * height / width);
+                        video.setLayoutParams(params);
+                    });
+                }
             });
             viewer.start();
         } catch (Exception failure) {
