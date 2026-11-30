@@ -407,6 +407,7 @@ public final class RemoteControlActivity extends Activity {
             audioMuted = false;
             audioCall = new WebRtcAudioCall(this, manager, id, client, new WebRtcAudioCall.Listener() {
                 @Override public void onState(String state) {
+                    if ("AUDIO_FOCUS_LOST_MIC_MUTED".equals(state)) audioMuted = true;
                     relayView.setText("Áudio: " + state + " · sem gravação");
                     if ("ENDED".equals(state) || "FAILED".equals(state)) audioCall = null;
                 }
