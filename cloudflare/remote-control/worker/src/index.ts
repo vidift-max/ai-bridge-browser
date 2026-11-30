@@ -170,7 +170,10 @@ async function route(request: Request, env: Env): Promise<Response> {
       if ((results[0].meta.changes || 0) !== 1 || (results[1].meta.changes || 0) !== 1) return fail(409, "sequence_conflict");
     } catch { return fail(409, "command_conflict"); }
     if (input.type === "STOP") {
-      await env.DB.prepare("UPDATE remote_pairings SET status='STOPPED',ended_at=? WHERE pairing_id=? AND status='ACTIVE'").bind(now, id).run();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE remote_pairings SET status='STOPPED',ended_at=? WHERE pairing_id=? AND status='ACTIVE'").bind(now, id),
+        env.DB.prepare("DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'").bind(id),
+      ]);
     }
     return json(202, { commandId: input.commandId, sequence: input.sequence, state: input.type === "STOP" ? "STOPPED" : "QUEUED", expiresAt: commandExpiry });
   }
@@ -185,8 +188,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const after = Number(url.searchParams.get("after") || "0");
     if (!Number.isSafeInteger(after) || after < 0) return fail(400, "invalid_cursor");
     const rows = await env.DB.prepare(
-      "SELECT command_id AS commandId,sequence,command_type AS commandType,payload_json AS payloadJson,issued_at AS issuedAt,expires_at AS expiresAt FROM remote_commands WHERE pairing_id=? AND sequence>? ORDER BY sequence LIMIT 50",
-    ).bind(id, after).all<Record<string, unknown>>();
+      "SELECT command_id AS commandId,sequence,command_type AS commandType,payload_json AS payloadJson,issued_at AS issuedAt,expires_at AS expiresAt FROM remote_commands WHERE pairing_id=? AND sequence>? AND (?='ACTIVE' OR (?='STOPPED' AND command_type='STOP')) ORDER BY sequence LIMIT 50",
+    ).bind(id, after, pairing.status, pairing.status).all<Record<string, unknown>>();
     return json(200, { pairingId: id, state: pairing.status, commands: rows.results.map((row) => ({
       commandId: row.commandId, sequence: row.sequence, type: row.commandType,
       payload: JSON.parse(String(row.payloadJson)), issuedAt: row.issuedAt, expiresAt: row.expiresAt,
@@ -200,9 +203,16 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (!input || Object.keys(input).length !== 0) return fail(400, "invalid_request");
     if (["STOPPED", "REVOKED", "EXPIRED"].includes(pairing.status)) return json(200, { pairingId: id, state: pairing.status });
     const next = action === "revoke" ? "REVOKED" : "STOPPED";
-    await env.DB.prepare(
-      "UPDATE remote_pairings SET status=?,ended_at=? WHERE pairing_id=? AND status IN ('WAITING_FOR_OPERATOR','WAITING_FOR_LOCAL_APPROVAL','ACTIVE')",
-    ).bind(next, now, id).run();
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE remote_pairings SET status=?,ended_at=? WHERE pairing_id=? AND status IN ('WAITING_FOR_OPERATOR','WAITING_FOR_LOCAL_APPROVAL','ACTIVE')",
+      ).bind(next, now, id),
+      env.DB.prepare(
+        action === "revoke"
+          ? "DELETE FROM remote_commands WHERE pairing_id=?"
+          : "DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'",
+      ).bind(id),
+    ]);
     return json(200, { pairingId: id, state: next });
   }
 
