@@ -37,13 +37,16 @@ public final class GitHubCommandInboxSourceFactory {
      * Creates the GitHub source only for an already owner-approved, active
      * pairing. Merely saving settings or credentials cannot pass this gate.
      */
-    public static OwnerApprovedRemoteCommandSource createForApprovedSession(
+    public static OwnerApprovedRemoteCommandSource createForPendingOwnerApproval(
             Context context, String pairingId, RemoteSessionGuard guard) throws Exception {
         if (context == null || guard == null || pairingId == null
-                || !guard.isActiveFor(pairingId, System.currentTimeMillis() / 1000L)) {
-            throw new SecurityException("owner-approved active session required");
+                || !guard.isWaitingFor(pairingId)) {
+            throw new SecurityException("exact pending owner approval required");
         }
         GitHubCommandSource source = create(context);
+        // The wrapper will reject every read until RemoteCommandPoller.start()
+        // successfully validates local master switch + Accessibility and
+        // transitions this exact pairing to ACTIVE after owner confirmation.
         return new OwnerApprovedRemoteCommandSource(source, guard, pairingId,
                 () -> System.currentTimeMillis() / 1000L);
     }
