@@ -47,7 +47,7 @@ Do not create a second database. The ID remains a placeholder in this PR, and no
 - This Worker is not deployed. No public relay URL exists from this PR.
 - The Android app is not yet wired to these endpoints.
 - The local approval UI must be implemented and tested before pairing can become ACTIVE.
-- The relay does not capture or stream the tablet screen or audio media. WebRTC signaling routes store only bounded offer/answer/ICE/hang-up metadata for 60 seconds; audio frames must remain DTLS-SRTP peer-to-peer.
+- The relay does not capture or stream the tablet screen or audio media. WebRTC signaling routes store only bounded offer/answer/ICE/hang-up metadata for 60 seconds; expired SDP/ICE payloads are erased during polling while sequence tombstones remain until the pairing ends. STOP, REVOKE, and detected lease expiry delete all signaling rows. Audio frames must remain DTLS-SRTP peer-to-peer.
 - A relay-side approval is not a substitute for Android-side validation. The Android agent must independently verify active local approval, expiry, session identity, sequence, and command payload before executing anything.
 - The relay currently stores a bounded command queue in D1; this is control metadata, not a screen transport.
 - STOP/REVOKE invalidate server state, but a disconnected tablet cannot receive revocation instantly. The Android client must fail closed on short polling/lease expiry and never execute stale queued commands.

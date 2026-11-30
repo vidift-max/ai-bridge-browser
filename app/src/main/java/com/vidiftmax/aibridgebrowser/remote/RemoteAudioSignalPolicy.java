@@ -1,0 +1,74 @@
+package com.vidiftmax.aibridgebrowser.remote;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.Iterator;
+import java.util.HashSet;
+import java.util.Set;
+
+/** Strict client-side allow-list for WebRTC signaling metadata; never accepts media frames. */
+public final class RemoteAudioSignalPolicy {
+    private static final int MAX_SDP_CHARS = 12_000;
+    private static final int MAX_CANDIDATE_CHARS = 2_048;
+
+    private RemoteAudioSignalPolicy() { }
+
+    public static boolean isValid(String type, JSONObject payload) {
+        if (type == null || payload == null) return false;
+        Set<String> keys = keys(payload);
+        try {
+            if ("AUDIO_OFFER".equals(type) || "AUDIO_ANSWER".equals(type)) {
+                if (!keys.equals(setOf("sdp"))) return false;
+                String sdp = payload.getString("sdp");
+                return !sdp.isEmpty() && sdp.length() <= MAX_SDP_CHARS
+                        && sdp.contains("v=0") && !hasForbiddenControl(sdp);
+            }
+            if ("AUDIO_ICE_CANDIDATE".equals(type)) {
+                Set<String> required = setOf("candidate", "sdpMid", "sdpMLineIndex");
+                Set<String> optional = setOf("candidate", "sdpMid", "sdpMLineIndex", "usernameFragment");
+                if (!keys.equals(required) && !keys.equals(optional)) return false;
+                Object candidateValue = payload.get("candidate");
+                if (!(candidateValue instanceof String)) return false;
+                String candidate = (String) candidateValue;
+                if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_CHARS) return false;
+                Object mid = payload.get("sdpMid");
+                if (mid != JSONObject.NULL && (!(mid instanceof String) || ((String) mid).length() > 64)) return false;
+                Object lineValue = payload.get("sdpMLineIndex");
+                if (!(lineValue instanceof Number)) return false;
+                double lineNumber = ((Number) lineValue).doubleValue();
+                if (lineNumber != Math.rint(lineNumber) || lineNumber < 0 || lineNumber > 32) return false;
+                if (keys.contains("usernameFragment")) {
+                    Object fragment = payload.get("usernameFragment");
+                    if (!(fragment instanceof String) || ((String) fragment).length() > 256) return false;
+                }
+                return true;
+            }
+            return "AUDIO_HANGUP".equals(type) && keys.isEmpty();
+        } catch (JSONException invalid) {
+            return false;
+        }
+    }
+
+    private static Set<String> keys(JSONObject object) {
+        Set<String> result = new HashSet<>();
+        Iterator<String> iterator = object.keys();
+        while (iterator.hasNext()) result.add(iterator.next());
+        return result;
+    }
+
+    private static Set<String> setOf(String... values) {
+        Set<String> result = new HashSet<>();
+        for (String value : values) result.add(value);
+        return result;
+    }
+
+    private static boolean hasForbiddenControl(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if ((ch >= 0x00 && ch <= 0x08) || ch == 0x0B || ch == 0x0C
+                    || (ch >= 0x0E && ch <= 0x1F)) return true;
+        }
+        return false;
+    }
+}
