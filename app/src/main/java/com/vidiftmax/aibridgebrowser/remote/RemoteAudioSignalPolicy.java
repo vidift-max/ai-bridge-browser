@@ -54,11 +54,15 @@ public final class RemoteAudioSignalPolicy {
     public static boolean isAudioOnlySdp(String sdp) {
         if (sdp == null || sdp.isEmpty() || sdp.length() > MAX_SDP_CHARS
                 || !sdp.startsWith("v=0") || hasForbiddenControl(sdp)) return false;
-        boolean hasAudio = sdp.contains("\nm=audio ");
-        return hasAudio && !sdp.contains("\nm=video ")
-                && !sdp.contains("\nm=application ")
-                && !sdp.contains("\rm=video ")
-                && !sdp.contains("\rm=application ");
+        int mediaSections = 0;
+        boolean hasAudio = false;
+        for (String line : sdp.split("\\r?\\n")) {
+            if (!line.startsWith("m=")) continue;
+            mediaSections++;
+            if (line.startsWith("m=audio ")) hasAudio = true;
+            else return false;
+        }
+        return hasAudio && mediaSections == 1;
     }
 
     /** Terminal HTTP responses mean the authenticated pairing cannot carry media anymore. */
