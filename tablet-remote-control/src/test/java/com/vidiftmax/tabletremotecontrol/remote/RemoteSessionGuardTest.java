@@ -103,6 +103,29 @@ public class RemoteSessionGuardTest {
         assertFalse(guard.approve(ID, 200, -1));
     }
 
+    @Test public void revokedAndExpiredPairingsCannotBeResumed() {
+        RemoteSessionGuard revoked = active();
+        revoked.revoke();
+        assertFalse(revoked.isActiveFor(ID, 150));
+        revoked.beginPairing("new-pairing-identifier-1234");
+        assertEquals(RemoteSessionGuard.State.WAITING_APPROVAL, revoked.state());
+        assertFalse(revoked.accept(ID, 1, 120, 100));
+
+        RemoteSessionGuard expired = active();
+        assertFalse(expired.isActiveFor(ID, 200));
+        assertEquals(RemoteSessionGuard.State.EXPIRED, expired.state());
+        expired.beginPairing("another-pairing-identifier-5678");
+        assertEquals(RemoteSessionGuard.State.WAITING_APPROVAL, expired.state());
+        assertFalse(expired.isActiveFor(ID, 150));
+    }
+
+    @Test public void stoppedPairingCannotBeResumedByApproval() {
+        RemoteSessionGuard guard = active();
+        guard.stop();
+        assertFalse(guard.approve(ID, 300, 150));
+        assertEquals(RemoteSessionGuard.State.STOPPED, guard.state());
+    }
+
     private static RemoteSessionGuard active() {
         RemoteSessionGuard guard = new RemoteSessionGuard();
         guard.beginPairing(ID);
