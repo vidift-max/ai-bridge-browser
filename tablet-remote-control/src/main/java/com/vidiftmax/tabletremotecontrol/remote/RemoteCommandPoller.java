@@ -5,7 +5,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
-import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;\nimport com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
+import com.vidiftmax.tabletremotecontrol.RemoteAccessibilityService;
+import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -80,7 +81,11 @@ public final class RemoteCommandPoller {
     private final Runnable pollTask = new Runnable() {
         @Override public void run() {
             if (!running) return;
-            if (!LocalRemoteControlSwitch.isEnabled()) {\n                fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");\n                return;\n            }\n            if (SystemClock.elapsedRealtime() >= leaseDeadlineElapsedMillis) {
+            if (!LocalRemoteControlSwitch.isEnabled()) {
+                fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
+                return;
+            }
+            if (SystemClock.elapsedRealtime() >= leaseDeadlineElapsedMillis) {
                 fail("Prazo da sessão expirou. Execução remota encerrada.");
                 return;
             }
