@@ -1,54 +1,71 @@
-# AI Bridge Browser — Remote Control Relay (pre-release)
+# AI Bridge Browser — Remote Control and Audio Relay (pre-release)
 
-This is an isolated Cloudflare Worker relay for the Android remote-control safety console.
+This directory contains the authenticated Cloudflare Worker relay and D1 schema for the Android remote-assistance control plane and WebRTC audio signaling.
 
-## Current scope
+## Implemented in the feature branch
 
-- Authenticates both participants with existing AI Bridge bearer credentials by checking SHA-256 digests in the existing D1 `ai_credentials` table.
-- Creates a high-entropy, one-use pairing code (12 random bytes, base64url), returned only to the tablet owner.
-- Expires unclaimed codes after 120 seconds.
-- Requires a different authenticated AI identity to claim the code.
-- Leaves the pairing in `WAITING_FOR_LOCAL_APPROVAL`; the tablet owner must explicitly call the approval endpoint after a local confirmation UI.
-- Limits an approved session to 10 minutes and each queued command to at most 30 seconds.
-- Enforces a command allow-list, strict payload keys, normalized coordinates, monotonic contiguous sequence numbers, and per-minute request limits.
-- Supports server-side STOP and owner-only REVOKE.
-- Stores command metadata and small JSON payloads in D1; it does not transport screen frames.
+- Authenticates participants using existing AI bearer credentials by checking SHA-256 digests in the existing D1 `ai_credentials` table.
+- Creates a one-use pairing code (12 random bytes, base64url) with a 120-second claim window.
+- Requires a distinct authenticated AI identity to claim the code.
+- Keeps a claimed pairing in `WAITING_FOR_LOCAL_APPROVAL` until the tablet owner explicitly approves it.
+- Limits approved sessions to 10 minutes and commands to a maximum 30-second lifetime.
+- Enforces command allow-lists, strict payload schemas, monotonic sequence numbers, and request limits.
+- Supports owner-side REVOKE and participant STOP.
+- Provides audio signaling endpoints for bounded WebRTC offer/answer/ICE/hang-up metadata.
+- Android code includes an operator audio screen, a signaling client, and a WebRTC audio engine. The microphone permission is declared in the manifest; the app requests it only after the user explicitly starts audio.
+- WebRTC media is intended to flow peer-to-peer using DTLS-SRTP. D1 stores signaling metadata only, never audio frames.
 
-## Endpoints
+## Audio signaling endpoints
 
 All endpoints except `GET /healthz` require `Authorization: Bearer <existing AI credential>`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/v1/remote/pairings/{id}/audio/signals` | Send short-lived WebRTC signaling metadata |
+| GET | `/v1/remote/pairings/{id}/audio/signals?after=N` | Poll the other participant's signaling metadata |
+
+The signaling handler accepts only `AUDIO_OFFER`, `AUDIO_ANSWER`, `AUDIO_ICE_CANDIDATE`, and `AUDIO_HANGUP`. SDP is restricted to a single audio media section; payload sizes, sequence numbers, session state, and rate limits are checked. Signaling records have a 60-second TTL. No raw audio is accepted by the Worker.
+
+The other remote-control endpoints are:
 
 | Method | Path | Role |
 |---|---|---|
 | POST | `/v1/remote/pairings` | Tablet owner creates a one-time code |
-| POST | `/v1/remote/pairings/claim` | Different AI identity claims code |
+| POST | `/v1/remote/pairings/claim` | Distinct operator identity claims code |
 | GET | `/v1/remote/pairings/{id}/request` | Tablet polls for a pending approval request |
 | POST | `/v1/remote/pairings/{id}/approve` | Tablet owner approves locally |
-| GET | `/v1/remote/pairings/{id}` | Either participant reads state |
-| POST | `/v1/remote/pairings/{id}/commands` | Operator queues one command |
+| GET | `/v1/remote/pairings/{id}` | Participant reads session state |
+| POST | `/v1/remote/pairings/{id}/commands` | Operator queues an allow-listed command |
 | GET | `/v1/remote/pairings/{id}/commands?after=N` | Tablet polls commands |
 | POST | `/v1/remote/pairings/{id}/stop` | Either participant stops |
-| POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |\n| POST | `/v1/remote/pairings/{id}/audio/signals` | Active participant sends short-lived WebRTC signaling metadata |\n| GET | `/v1/remote/pairings/{id}/audio/signals?after=N` | Active participant polls the other participant’s signaling metadata |
+| POST | `/v1/remote/pairings/{id}/revoke` | Tablet owner revokes |
 
-Pairing creation and claim bodies are JSON. Creation requires `{}`; claim requires `{"pairingCode":"..."}`. Approval/stop/revoke require `{}`. Command bodies contain `commandId` (UUID), `sequence` (next integer), `type`, and `payload`.
+## D1 configuration and migrations
 
-## D1 setup
+The database ID in `cloudflare/remote-control/wrangler.toml` is intentionally still a placeholder:
 
-Apply both migrations to the existing `ai-phone-messenger-db` D1 database, in order, using each config's own migration directory:
+```toml
+database_id = "REPLACE_WITH_THE_D1_DATABASE_ID"
+```
 
-1. Set the same real D1 database ID in `cloudflare/wrangler.toml` and `cloudflare/remote-control/wrangler.toml`.
-2. From `cloudflare/`, apply the existing AI Phone/Messenger schema with `wrangler d1 migrations apply ai-phone-messenger-db --config wrangler.toml`.
-3. From `cloudflare/`, apply the relay schema with `wrangler d1 migrations apply ai-phone-messenger-db --config remote-control/wrangler.toml`.
+Do not deploy until it is replaced with the already-authorized existing database ID and verified against the root Worker configuration. Do not create a second database.
 
-Do not create a second database. The ID remains a placeholder in this PR, and no migration has been applied by this change.
+Apply migrations only after explicit deployment/migration authorization. The relay schema and audio signaling schema are under `migrations/`; the audio migration is `0002_remote_audio_signaling.sql`. No migration is applied by CI or by this source change.
 
-## Important safety gates
+## Validation status and release gates
 
-- This Worker is not deployed. No public relay URL exists from this PR.
-- The Android app is not yet wired to these endpoints.
-- The local approval UI must be implemented and tested before pairing can become ACTIVE.
-- The relay does not capture or stream the tablet screen or audio media. WebRTC signaling routes store only bounded offer/answer/ICE/hang-up metadata for 60 seconds; expired SDP/ICE payloads are erased during polling while sequence tombstones remain until the pairing ends. STOP, REVOKE, and detected lease expiry delete all signaling rows. Audio frames must remain DTLS-SRTP peer-to-peer.
-- A relay-side approval is not a substitute for Android-side validation. The Android agent must independently verify active local approval, expiry, session identity, sequence, and command payload before executing anything.
-- The relay currently stores a bounded command queue in D1; this is control metadata, not a screen transport.
-- STOP/REVOKE invalidate server state, but a disconnected tablet cannot receive revocation instantly. The Android client must fail closed on short polling/lease expiry and never execute stale queued commands.
-- No paid service, plan upgrade, deploy, credential creation, or device permission activation is part of this change.
+**Code/CI:** the consolidated feature-branch tree has passing Remote Control Relay Validation and Cloudflare Worker Typecheck runs. Android build/test validation passed on the same source tree in the preceding PR chain; re-run the complete Android workflow after any subsequent source change.
+
+**Not yet proven:** Worker deployment, D1 migration, production credentials, physical installation, Android microphone permission flow, speaker/microphone routing, two-device WebRTC connection, NAT traversal, STOP/REVOKE during a live call, and real-device cleanup.
+
+The current WebRTC configuration uses public Google STUN only and no TURN. Direct P2P is best-effort and may fail on restrictive networks. If it fails, show an unavailable state; do not activate a paid relay or service. A peer may learn the other peer's public IP during direct connectivity.
+
+## Privacy, security, and cost boundaries
+
+- No microphone auto-start; explicit user action and Android permission are required.
+- No recording, transcription, camera, screen sharing, or background microphone use is part of this implementation.
+- The tablet owner can stop/revoke the remote session; terminal session state must tear down audio.
+- No audio frames are sent to or stored by D1, Worker logs, or the command queue.
+- No ChatGPT Live session integration is implemented. This is a custom Android-to-operator WebRTC path.
+- No paid TURN, hosted voice, OpenAI API, or other paid service is enabled. Do not incur cost without explicit authorization.
+- Successful CI is not evidence of deployed or working live audio.
