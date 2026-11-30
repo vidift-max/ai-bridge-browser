@@ -27,6 +27,7 @@ import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuardRegistry;
 import com.vidiftmax.tabletremotecontrol.remote.RelaySetupStore;
 import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
+import com.vidiftmax.tabletremotecontrol.OwnerCredentialConfirmation;
 
 import org.json.JSONObject;
 
@@ -373,6 +374,10 @@ public final class MainActivity extends Activity {
             return;
         }
         final String approvedPairingId = pendingOwnerApprovalPairingId;
+        // This method is reached only from RESULT_OK for the explicit APPROVE
+        // dialog. The proof is exact-pairing-bound, one-use and short-lived.
+        final OwnerCredentialConfirmation ownerConfirmation =
+                OwnerCredentialConfirmation.issueAfterSuccessfulApproval(approvedPairingId);
         pendingOwnerApprovalPairingId = null;
         relayClient.approveAfterLocalConfirmation(approvedPairingId,
                 new RemoteControlRelayClient.Callback() {
@@ -396,7 +401,7 @@ public final class MainActivity extends Activity {
                         status.setText(safeMessage + " Captura/transmissão encerrada.");
                     }
                 });
-                if (commandPoller.start(expiresAt, expiresInSeconds)) {
+                if (commandPoller.start(expiresAt, expiresInSeconds, ownerConfirmation)) {
                     status.setText("Sessão aprovada após autenticação local. Monitoramento limitado ativo. O vídeo ainda não é transmitido.");
                 } else {
                     // The relay may have approved just before a local prerequisite
