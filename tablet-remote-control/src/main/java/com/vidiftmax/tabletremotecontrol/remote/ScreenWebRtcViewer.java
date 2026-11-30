@@ -56,12 +56,7 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
     private final AtomicBoolean videoSinkAttached = new AtomicBoolean(false);
     private final Handler main = new Handler(Looper.getMainLooper());
     private VideoTrack remoteVideoTrack;
-    private final VideoSink screenSink = frame -> {
-        int width = frame.getRotatedWidth();
-        int height = frame.getRotatedHeight();
-        main.post(() -> listener.onVideoSizeChanged(width, height));
-        renderer.onFrame(frame);
-    };
+    private final VideoSink screenSink;
     private final List<IceCandidate> pendingCandidates = new ArrayList<>();
 
     private EglBase eglBase;
@@ -80,6 +75,12 @@ public final class ScreenWebRtcViewer implements AutoCloseable {
         this.pairingId = pairingId;
         this.renderer = renderer;
         this.listener = listener;
+        this.screenSink = frame -> {
+            int width = frame.getRotatedWidth();
+            int height = frame.getRotatedHeight();
+            main.post(() -> this.listener.onVideoSizeChanged(width, height));
+            this.renderer.onFrame(frame);
+        };
         this.signaling = new RemoteScreenSignalingClient(context, relayUrl, credentials, pairingId);
     }
 
