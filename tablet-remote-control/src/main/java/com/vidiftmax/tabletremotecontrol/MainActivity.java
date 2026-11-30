@@ -21,6 +21,8 @@ import android.widget.TextView;
 
 import com.vidiftmax.tabletremotecontrol.remote.AndroidKeystoreRelayCredentials;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteControlRelayClient;
+import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
+import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
 import com.vidiftmax.tabletremotecontrol.remote.RelaySetupStore;
 
 import org.json.JSONObject;
@@ -39,6 +41,8 @@ public final class MainActivity extends Activity {
     private RelaySetupStore setupStore;
     private AndroidKeystoreRelayCredentials credentials;
     private RemoteControlRelayClient relayClient;
+    private RemoteCommandPoller commandPoller;
+    private final RemoteSessionGuard sessionGuard = new RemoteSessionGuard();
     private String pairingId;
     private boolean polling;
     private boolean approvalPromptShown;
@@ -58,9 +62,16 @@ public final class MainActivity extends Activity {
                             showApprovalDialog(fingerprint);
                         }
                     } else if ("ACTIVE".equals(state)) {
+                        // A process restart loses the in-memory local approval/lease guard.
+                        // Never resume an already-active session without a fresh owner approval.
                         polling = false;
-                        status.setText("Sessão aprovada localmente. A sessão expira automaticamente; "
-                                + "execução de comandos e vídeo ainda não estão conectados.");
+                        if (relayClient != null) relayClient.stop(pairingId, new RemoteControlRelayClient.Callback() {
+                            @Override public void onResult(JSONObject ignored) { }
+                            @Override public void onError(String ignored) { }
+                        });
+                        stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                        status.setText("Havia uma sessão ativa antes da reabertura do app. Ela foi encerrada localmente; "
+                                + "gere um novo pareamento e aprove novamente.");
                     } else if ("EXPIRED".equals(state) || "STOPPED".equals(state)
                             || "REVOKED".equals(state)) {
                         polling = false;
@@ -211,6 +222,7 @@ public final class MainActivity extends Activity {
                 }
                 try {
                     setupStore.savePairingId(pairingId);
+                    sessionGuard.beginPairing(pairingId);
                     status.setText("CÓDIGO DE PAREAMENTO (válido por " + ttl + " segundos):\n\n"
                             + code + "\n\nCompartilhe este código somente com o operador pretendido. "
                             + "A sessão ainda depende de aprovação neste tablet.");
@@ -231,6 +243,13 @@ public final class MainActivity extends Activity {
             status.setText("Nenhum pareamento pendente. Gere um código primeiro.");
             return;
         }
+        if (sessionGuard.state() == RemoteSessionGuard.State.IDLE) {
+            try { sessionGuard.beginPairing(pairingId); }
+            catch (Exception invalid) {
+                status.setText("Referência de pareamento inválida. Gere um novo código.");
+                return;
+            }
+        }
         handler.removeCallbacks(approvalPoll);
         polling = true;
         approvalPoll.run();
@@ -250,9 +269,23 @@ public final class MainActivity extends Activity {
                             new RemoteControlRelayClient.Callback() {
                         @Override public void onResult(JSONObject response) {
                             polling = false;
-                            status.setText("Aprovação local registrada. Estado: "
-                                    + response.optString("state", "desconhecido")
-                                    + ". Comandos e vídeo ainda não estão conectados.");
+                            long expiresAt = response.optLong("expiresAt", 0);
+                            commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
+                                    new RemoteCommandPoller.Listener() {
+                                @Override public void onStatus(String message) { status.setText(message); }
+                                @Override public void onStopped(String reason) {
+                                    stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                                    status.setText(reason + " Captura local encerrada.");
+                                }
+                                @Override public void onFailure(String safeMessage) {
+                                    stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                                    status.setText(safeMessage + " Captura local encerrada.");
+                                }
+                            });
+                            if (commandPoller.start(expiresAt)) {
+                                status.setText("Sessão aprovada. Monitoramento de comandos ativo por prazo limitado. "
+                                        + "O vídeo da tela ainda não é transmitido.");
+                            }
                         }
                         @Override public void onError(String safeMessage) { status.setText(safeMessage); }
                     });
@@ -262,6 +295,8 @@ public final class MainActivity extends Activity {
     private void stopRemote() {
         handler.removeCallbacks(approvalPoll);
         polling = false;
+        if (commandPoller != null) commandPoller.stop();
+        sessionGuard.stop();
         stopService(new Intent(this, ScreenCaptureService.class));
         if (relayClient != null && pairingId != null) {
             relayClient.stop(pairingId, new RemoteControlRelayClient.Callback() {
@@ -281,6 +316,9 @@ public final class MainActivity extends Activity {
     private void revokePairing() {
         handler.removeCallbacks(approvalPoll);
         polling = false;
+        if (commandPoller != null) commandPoller.stop();
+        sessionGuard.revoke();
+        stopService(new Intent(this, ScreenCaptureService.class));
         if (relayClient == null || pairingId == null) {
             status.setText("Sem sessão configurada para revogar. STOP local continua disponível.");
             return;
@@ -340,6 +378,9 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() {
         handler.removeCallbacks(approvalPoll);
         polling = false;
+        if (commandPoller != null) commandPoller.stop();
+        if (sessionGuard.state() == RemoteSessionGuard.State.ACTIVE) sessionGuard.failClosed();
+        stopService(new Intent(this, ScreenCaptureService.class));
         super.onDestroy();
     }
 
