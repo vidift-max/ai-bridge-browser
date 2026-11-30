@@ -126,7 +126,6 @@ public final class AudioWebRtcSession implements AutoCloseable {
                 Collections.singletonList(PeerConnection.IceServer.builder(STUN_URI).createIceServer()));
         config.sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN;
         peer = factory.createPeerConnection(config, new PeerConnection.Observer() {
-            @Override public void onSignalingChange(PeerConnection.SignalingState state) { }
             @Override public void onIceConnectionChange(PeerConnection.IceConnectionState state) {
                 if (state == PeerConnection.IceConnectionState.CONNECTED
                         || state == PeerConnection.IceConnectionState.COMPLETED) emit("AUDIO_CONNECTED");
