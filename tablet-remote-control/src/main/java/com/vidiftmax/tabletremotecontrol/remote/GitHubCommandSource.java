@@ -1,6 +1,5 @@
 package com.vidiftmax.tabletremotecontrol.remote;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
@@ -27,29 +26,11 @@ public final class GitHubCommandSource implements RemoteCommandSource {
         }
         inbox.getCommands(new GitHubCommandInboxClient.Callback() {
             @Override public void onResult(JSONObject response) {
-                if (!GitHubCommandDocumentValidator.belongsToPairing(response, pairingId)) {
-                    callback.onError("GitHub inbox document does not match this pairing session.");
-                    return;
-                }
-                String state = response.optString("state", "");
-                JSONArray commands = response.optJSONArray("commands");
-                JSONArray fresh = new JSONArray();
-                for (int i = 0; i < commands.length(); i++) {
-                    JSONObject command = commands.optJSONObject(i);
-                    if (command == null) {
-                        callback.onError("GitHub inbox contains an invalid command.");
-                        return;
-                    }
-                    long sequence = command.optLong("sequence", -1);
-                    if (sequence > afterSequence) fresh.put(command);
-                }
                 try {
-                    JSONObject bounded = new JSONObject();
-                    bounded.put("state", state);
-                    bounded.put("commands", fresh);
-                    callback.onResult(bounded);
-                } catch (Exception failure) {
-                    callback.onError("GitHub inbox response could not be normalized.");
+                    callback.onResult(GitHubCommandSourcePolicy.normalize(
+                            response, pairingId, afterSequence));
+                } catch (IllegalArgumentException invalid) {
+                    callback.onError("GitHub inbox document is invalid for this session.");
                 }
             }
             @Override public void onError(String safeMessage) {
