@@ -71,21 +71,21 @@ Additional envelope rules:
 4. A short-lived, one-use capability is required at poller start; local master switch and Accessibility must also be active.
 5. STOP, expiry, revocation, loss of Accessibility, malformed data, transport errors or a disabled master switch close the local session.
 
-The current GitHub inbox adapter is **not wired to the Android owner UI**. Do not infer that saving settings or credentials starts a session.
+The current GitHub inbox adapter is **not wired to the Android owner UI**. Do not infer that saving settings or credentials starts a session. The detailed three-plane architecture and acceptance gates are recorded in [TABLET_BIDIRECTIONAL_CONTROL_ARCHITECTURE.md](TABLET_BIDIRECTIONAL_CONTROL_ARCHITECTURE.md).
 
 ## Missing return channel — explicit blocker
 
 The read-only token cannot publish acknowledgements, command receipts, execution results, screen captures or status updates. The repository currently has no authenticated tablet-to-GPT-6 return channel, and no hosted connector has been proven to continuously coordinate this mailbox.
 
-A future two-way design must use a separate, narrowly scoped outbound identity or trusted broker, with:
-- a separate private results destination (not write access to the command repository);
+A future two-way design must use separate command, receipt and screen planes, with a separate, narrowly scoped outbound identity or trusted broker, with:
+- a separate private results destination (not write access to the command repository), and a distinct receipt credential if device-originated writes are ever approved;
 - per-device identity and replay protection;
 - bounded, redacted status receipts;
-- an authenticated screen-transfer path with explicit Android MediaProjection consent;
+- an authenticated, expiring screen-transfer path with explicit Android MediaProjection consent; GitHub repository content is not approved as the screen-frame transport;
 - owner-local STOP/revoke that works without network access;
 - no generic proxy, arbitrary URL fetch, shell or unrestricted code execution.
 
-Do not solve this by broadening the tablet's inbox token to Contents: write or by embedding a server secret in the APK.
+Do not solve this by broadening the tablet's inbox token to Contents: write or by embedding a server secret in the APK. A text-only receipt repository is only a candidate interim and does not solve screen return or continuous coordination.
 
 ## Current decision
 
