@@ -5,10 +5,10 @@ import android.content.Context;
 /**
  * Explicit, on-demand composition boundary for the read-only GitHub source.
  *
- * Calling this method decrypts the locally provisioned bearer into memory,
- * but does not poll, approve a pairing/lease, enable remote control, or grant
- * Accessibility. The caller must separately enforce the owner-approved
- * session lifecycle before requesting commands.
+ * The pending-session composition method is package-private and called only
+ * by GitHubInboxSessionCoordinator. It decrypts the locally provisioned
+ * bearer into memory but does not poll, approve a pairing/lease, enable remote
+ * control, or grant Accessibility.
  */
 public final class GitHubCommandInboxSourceFactory {
     private GitHubCommandInboxSourceFactory() { }
@@ -37,7 +37,7 @@ public final class GitHubCommandInboxSourceFactory {
      * Creates the GitHub source only for an already owner-approved, active
      * pairing. Merely saving settings or credentials cannot pass this gate.
      */
-    public static OwnerApprovedRemoteCommandSource createForPendingOwnerApproval(
+    static OwnerApprovedRemoteCommandSource createForPendingOwnerApproval(
             Context context, String pairingId, RemoteSessionGuard guard) throws Exception {
         if (context == null || guard == null || pairingId == null
                 || !guard.isWaitingFor(pairingId)) {
