@@ -52,6 +52,7 @@ function newCode(): string {
 }
 async function rateLimit(env: Env, aiId: string, action: string, now: number, max: number): Promise<boolean> {
   const windowStart = Math.floor(now / 60);
+  await env.DB.prepare("DELETE FROM remote_rate_limits WHERE window_start < ?").bind(windowStart - 1440).run();
   const row = await env.DB.prepare(
     "INSERT INTO remote_rate_limits(ai_id,action,window_start,attempts) VALUES(?,?,?,1) ON CONFLICT(ai_id,action,window_start) DO UPDATE SET attempts=attempts+1 RETURNING attempts",
   ).bind(aiId, action, windowStart).first<{ attempts: number }>();
@@ -87,8 +88,8 @@ async function route(request: Request, env: Env): Promise<Response> {
     const input = await body(request);
     if (!input || Object.keys(input).length !== 0) return fail(400, "invalid_request");
     const active = await env.DB.prepare(
-      "SELECT 1 AS ok FROM remote_pairings WHERE owner_ai_id=? AND status IN ('WAITING_FOR_OPERATOR','WAITING_FOR_LOCAL_APPROVAL','ACTIVE') AND code_expires_at>? LIMIT 1",
-    ).bind(principal.aiId, now).first();
+      "SELECT 1 AS ok FROM remote_pairings WHERE owner_ai_id=? AND ((status IN ('WAITING_FOR_OPERATOR','WAITING_FOR_LOCAL_APPROVAL') AND code_expires_at>?) OR (status='ACTIVE' AND expires_at>?)) LIMIT 1",
+    ).bind(principal.aiId, now, now).first();
     if (active) return fail(409, "pairing_already_pending");
     const code = newCode();
     const id = crypto.randomUUID();
@@ -101,7 +102,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (request.method === "POST" && path === "/v1/remote/pairings/claim") {
     if (!await rateLimit(env, principal.aiId, "claim", now, 8)) return fail(429, "rate_limited");
     const input = await body(request);
-    if (!input || typeof input.pairingCode !== "string" || !/^[A-Za-z0-9_-]{16}$/.test(input.pairingCode)) return fail(400, "invalid_pairing_code");
+    if (!input || Object.keys(input).length !== 1 || typeof input.pairingCode !== "string" || !/^[A-Za-z0-9_-]{16}$/.test(input.pairingCode)) return fail(400, "invalid_pairing_code");
     const found = await env.DB.prepare(
       "SELECT pairing_id,owner_ai_id,status,code_expires_at FROM remote_pairings WHERE pairing_code_sha256=?",
     ).bind(await digest(input.pairingCode)).first<{ pairing_id: string; owner_ai_id: string; status: string; code_expires_at: number }>();
@@ -126,16 +127,18 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "GET" && action === "request") {
     if (!owner) return fail(403, "owner_only");
-    if (pairing.status === "WAITING_FOR_LOCAL_APPROVAL" && pairing.code_expires_at <= now) {
+    if (["WAITING_FOR_OPERATOR", "WAITING_FOR_LOCAL_APPROVAL"].includes(pairing.status) && pairing.code_expires_at <= now) {
       await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='WAITING_FOR_LOCAL_APPROVAL'").bind(now, id).run();
       return json(410, { state: "EXPIRED" });
     }
-    if (pairing.status !== "WAITING_FOR_LOCAL_APPROVAL") return json(204, {});
+    if (pairing.status !== "WAITING_FOR_LOCAL_APPROVAL") return json(200, { state: pairing.status, approvalRequired: false });
     return json(200, { pairingId: id, state: pairing.status, operatorFingerprint: pairing.operator_ai_id ? (await digest(pairing.operator_ai_id)).slice(0, 16) : null, approvalRequired: true });
   }
 
   if (request.method === "POST" && action === "approve") {
     if (!owner) return fail(403, "owner_only");
+    const input = await body(request);
+    if (!input || Object.keys(input).length !== 0) return fail(400, "invalid_request");
     if (pairing.status !== "WAITING_FOR_LOCAL_APPROVAL" || pairing.code_expires_at <= now) return fail(409, "approval_not_available");
     const expiry = now + SESSION_TTL;
     const changed = await env.DB.prepare(
@@ -173,11 +176,15 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "GET" && action === "commands") {
     if (!owner) return fail(403, "owner_only");
+    if (pairing.status === "ACTIVE" && pairing.expires_at <= now) {
+      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now).run();
+      pairing.status = "EXPIRED";
+    }
     if (!["ACTIVE", "STOPPED", "REVOKED", "EXPIRED"].includes(pairing.status)) return fail(409, "session_not_ready");
     const after = Number(url.searchParams.get("after") || "0");
     if (!Number.isSafeInteger(after) || after < 0) return fail(400, "invalid_cursor");
     const rows = await env.DB.prepare(
-      "SELECT command_id AS commandId,sequence,type,command_type AS commandType,payload_json AS payloadJson,issued_at AS issuedAt,expires_at AS expiresAt FROM remote_commands WHERE pairing_id=? AND sequence>? ORDER BY sequence LIMIT 50",
+      "SELECT command_id AS commandId,sequence,command_type AS commandType,payload_json AS payloadJson,issued_at AS issuedAt,expires_at AS expiresAt FROM remote_commands WHERE pairing_id=? AND sequence>? ORDER BY sequence LIMIT 50",
     ).bind(id, after).all<Record<string, unknown>>();
     return json(200, { pairingId: id, state: pairing.status, commands: rows.results.map((row) => ({
       commandId: row.commandId, sequence: row.sequence, type: row.commandType,
@@ -188,6 +195,8 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "POST" && (action === "stop" || action === "revoke")) {
     if (action === "revoke" && !owner) return fail(403, "owner_only");
+    const input = await body(request);
+    if (!input || Object.keys(input).length !== 0) return fail(400, "invalid_request");
     if (["STOPPED", "REVOKED", "EXPIRED"].includes(pairing.status)) return json(200, { pairingId: id, state: pairing.status });
     const next = action === "revoke" ? "REVOKED" : "STOPPED";
     await env.DB.prepare(
