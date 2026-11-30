@@ -51,7 +51,7 @@ public final class GitHubReceiptPolicy {
     }
 
     public static void requirePng(byte[] bytes) {
-        if (bytes == null || bytes.length < 8 || bytes.length > MAX_PNG_BYTES) {
+        if (bytes == null || bytes.length < 24 || bytes.length > MAX_PNG_BYTES) {
             throw new IllegalArgumentException("PNG size invalid");
         }
         byte[] signature = new byte[] {
@@ -59,6 +59,14 @@ public final class GitHubReceiptPolicy {
         };
         for (int i = 0; i < signature.length; i++) {
             if (bytes[i] != signature[i]) throw new IllegalArgumentException("PNG signature invalid");
+        }
+        int width = ((bytes[16] & 0xff) << 24) | ((bytes[17] & 0xff) << 16)
+                | ((bytes[18] & 0xff) << 8) | (bytes[19] & 0xff);
+        int height = ((bytes[20] & 0xff) << 24) | ((bytes[21] & 0xff) << 16)
+                | ((bytes[22] & 0xff) << 8) | (bytes[23] & 0xff);
+        if (width <= 0 || height <= 0 || width > 1280 || height > 1280
+                || (long) width * (long) height > 1_638_400L) {
+            throw new IllegalArgumentException("PNG dimensions invalid");
         }
     }
 
