@@ -184,7 +184,8 @@ public final class OperatorAudioActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 String state = response.optString("state", "UNKNOWN");
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
-                if (!"ACTIVE".equals(state) || expiresAt <= System.currentTimeMillis()) {
+                if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
+                        .isServerApprovalActive(state, expiresAt, System.currentTimeMillis())) {
                     serverExpiresAtMillis = 0L;
                     statusView.setText("Microfone bloqueado: o relay não confirma uma sessão ACTIVE e válida (" + state + ").");
                     return;
