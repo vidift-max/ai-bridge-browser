@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { payloadValid } from "../src/index";
+import { payloadValid, REMOTE_COMMAND_TYPES } from "../src/index";
 
 describe("remote command payload policy", () => {
   it("accepts TAP with normalized coordinates and exact keys", () => {
@@ -20,7 +20,13 @@ describe("remote command payload policy", () => {
     expect(payloadValid("SWIPE", { x1: 0, y1: 0, x2: 1, y2: 1, duration_ms: 50.5 })).toBe(false);
   });
 
-  it("requires empty payload for navigation and STOP commands", () => {
+  it("allows control toggle commands through the command endpoint allowlist", () => {
+    expect(REMOTE_COMMAND_TYPES).toContain("ENABLE_CONTROL");
+    expect(REMOTE_COMMAND_TYPES).toContain("DISABLE_CONTROL");
+    expect(REMOTE_COMMAND_TYPES).not.toContain("EXECUTE_SHELL");
+  });
+
+  it("requires empty payload for navigation, STOP and control toggle commands", () => {
     for (const type of ["BACK", "HOME", "RECENTS", "STOP", "ENABLE_CONTROL", "DISABLE_CONTROL"]) {
       expect(payloadValid(type, {})).toBe(true);
       expect(payloadValid(type, { x: 0.5 })).toBe(false);
