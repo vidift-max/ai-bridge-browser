@@ -106,7 +106,7 @@ public final class RemoteControlActivity extends Activity {
         LinearLayout notice = card();
         notice.addView(label("LIMITES DE SEGURANÇA", 12, ACCENT, true));
         explanationView = label(
-                "O relay troca apenas metadados. O áudio WebRTC P2P só começa após aprovação local e toque explícito; depende de um operador compatível. Não há captura de tela nem execução de comandos remotos.",
+                "O relay troca apenas metadados. O áudio WebRTC P2P usa o cliente operador incluído nesta versão e só começa após aprovação local e toque explícito nos dois aparelhos. Chamadas reais ainda não foram validadas. Não há captura de tela nem execução de comandos remotos.",
                 13, TEXT, false);
         notice.addView(explanationView);
         page.addView(notice);
@@ -146,7 +146,7 @@ public final class RemoteControlActivity extends Activity {
         page.addView(back);
 
         page.addView(label(
-                "Ainda não implementado: recebimento/execução de comandos e captura de tela. O motor WebRTC do tablet aguarda um cliente operador compatível; chamadas reais ainda não foram validadas.",
+                "Ainda não implementado: recebimento/execução de comandos e captura de tela. O cliente operador de áudio está incluído, mas a chamada ponta a ponta ainda depende do Worker/D1 implantado e de teste físico em dois aparelhos.",
                 12, MUTED, false));
         setContentView(scroll);
         refreshStatus();
