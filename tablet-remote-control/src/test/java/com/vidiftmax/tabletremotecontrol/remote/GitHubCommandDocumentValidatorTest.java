@@ -32,7 +32,7 @@ public final class GitHubCommandDocumentValidatorTest {
             maximum.put(new JSONObject().put("sequence", i));
         }
         assertTrue(GitHubCommandDocumentValidator.valid(new JSONObject()
-                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", maximum)));
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("deviceId", DEVICE).put("commands", maximum)));
         maximum.put(new JSONObject().put("sequence", 257));
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
                 .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", maximum)));
@@ -40,14 +40,14 @@ public final class GitHubCommandDocumentValidatorTest {
 
     @Test public void rejectsStoppedDocumentContainingCommands() throws Exception {
         JSONObject document = new JSONObject()
-                .put("state", "STOPPED").put("pairingId", PAIRING)
+                .put("state", "STOPPED").put("pairingId", PAIRING).put("deviceId", DEVICE)
                 .put("commands", new JSONArray().put(new JSONObject().put("sequence", 1)));
         assertFalse(GitHubCommandDocumentValidator.valid(document));
     }
 
     @Test public void rejectsUnknownState() throws Exception {
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
-                .put("state", "WAITING").put("pairingId", PAIRING)
+                .put("state", "WAITING").put("pairingId", PAIRING).put("deviceId", DEVICE)
                 .put("commands", new JSONArray())));
     }
 
@@ -56,7 +56,7 @@ public final class GitHubCommandDocumentValidatorTest {
                 .put(new JSONObject().put("sequence", 1))
                 .put(new JSONObject().put("sequence", 1));
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
-                .put("state", "ACTIVE").put("pairingId", PAIRING).put("commands", commands)));
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("deviceId", DEVICE).put("commands", commands)));
     }
 
     @Test public void rejectsOutOfOrderSequence() throws Exception {
@@ -92,7 +92,7 @@ public final class GitHubCommandDocumentValidatorTest {
 
     @Test public void rejectsDocumentForDifferentPairing() throws Exception {
         JSONObject document = new JSONObject()
-                .put("state", "ACTIVE").put("pairingId", PAIRING)
+                .put("state", "ACTIVE").put("pairingId", PAIRING).put("deviceId", DEVICE)
                 .put("commands", new JSONArray());
         assertFalse(GitHubCommandDocumentValidator.belongsToPairing(
                 document, "another_pairing_12345", DEVICE));
