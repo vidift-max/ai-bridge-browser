@@ -41,6 +41,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
 
     private static final String STUN_URI = "stun:stun.l.google.com:19302";
     private static final long POLL_INTERVAL_MS = 900L;
+    private static final int MAX_PENDING_ICE_CANDIDATES = 128;
     private static volatile boolean factoryInitialized;
 
     private final Context appContext;
@@ -211,7 +212,10 @@ public final class WebRtcAudioCall implements AutoCloseable {
         if (!isUsable()) return;
         String type = signal.optString("type", "");
         JSONObject payload = signal.optJSONObject("payload");
-        if (payload == null) return;
+        if (payload == null || !RemoteAudioSignalPolicy.isValid(type, payload)) {
+            emit("INVALID_SIGNAL_IGNORED");
+            return;
+        }
         if ("AUDIO_HANGUP".equals(type)) {
             emit("REMOTE_HANGUP");
             close();
@@ -260,8 +264,13 @@ public final class WebRtcAudioCall implements AutoCloseable {
             Object midValue = payload.opt("sdpMid");
             String mid = midValue == JSONObject.NULL ? null : payload.optString("sdpMid", null);
             IceCandidate ice = new IceCandidate(mid, payload.optInt("sdpMLineIndex", 0), candidate);
-            if (remoteDescriptionReady) peer.addIceCandidate(ice);
-            else pendingCandidates.add(ice);
+            if (remoteDescriptionReady) {
+                peer.addIceCandidate(ice);
+            } else if (pendingCandidates.size() < MAX_PENDING_ICE_CANDIDATES) {
+                pendingCandidates.add(ice);
+            } else {
+                fail("Limite seguro de candidatos ICE excedido.");
+            }
         }
     }
 
