@@ -14,6 +14,7 @@ GPT-6 / supported GitHub connector
 → private control repository
 → bounded JSON command document
 → Android companion read-only inbox client
+→ pairing-bound document validator
 → existing strict command validator
 → owner-approved Accessibility executor
 
@@ -27,7 +28,28 @@ The credential is not hard-coded, committed, logged, or displayed by the readine
 
 No credential is provisioned by this commit.
 
-## Command boundary
+## Command document protocol
+
+The inbox file is a single bounded JSON document with exactly these top-level keys:
+
+```json
+{
+  "state": "ACTIVE",
+  "pairingId": "owner-approved-session-uuid",
+  "commands": []
+}
+```
+
+- `state` is exactly `ACTIVE` or `STOPPED`.
+- `pairingId` is a 16–128 character session identifier and must match the locally approved pairing.
+- `commands` contains at most 256 entries with unique positive integer sequence values.
+- Android rejects the entire document if its pairing identifier does not match the active session.
+- Android filters already-consumed sequence values; the existing session guard still requires the next exact sequence and validates each command envelope, timestamp, expiry, and payload.
+- A STOPPED document ends the local session. A remote document cannot enable the local master switch or grant Accessibility permission.
+
+The Android companion remains read-only. STOP and revoke remain local safety controls; remote STOPPED is a session-ending signal, not a substitute for the local STOP control.
+
+## Credential boundary and command authorization
 
 The GitHub inbox is only a transport adapter. It does not authorize commands.
 
@@ -42,14 +64,17 @@ Every command must still pass the existing local validator and session guard:
 - Accessibility service present;
 - local remote-control switch enabled.
 
-A malformed, expired, replayed, or unverifiable command remains fail-closed.
+A malformed, expired, replayed, cross-pairing, or unverifiable command remains fail-closed.
 
 ## Current implementation
 
 Added:
 - `GitHubCommandInboxConfig`
 - `GitHubCommandInboxClient`
-- configuration regression tests
+- `GitHubCommandDocumentValidator`
+- `GitHubCommandSource`
+- generic `RemoteCommandSource` integration with the poller
+- configuration and document-validator regression tests
 
 The client:
 - uses only `https://api.github.com`;
@@ -68,11 +93,11 @@ The client:
 This resolves the **connector-path design block**, but it does not yet claim operational tablet control.
 
 Still required:
-1. Wire the inbox client into a command-source interface used by the poller.
-2. Define a single-command/sequence publication protocol so stale GitHub commits cannot be replayed.
-3. Establish a secure owner provisioning flow for the read-only credential.
+1. Establish a secure owner provisioning flow for the read-only credential.
+2. Add explicit owner-selected GitHub control mode and wire lifecycle to the local UI.
+3. Define publication/acknowledgement semantics for the connector without Android GitHub write access.
 4. Establish a safe tablet → GPT screen/status return path; this must not use a public repository or unrestricted upload token.
-5. Run Android CI for the new code.
+5. Run and inspect Android CI for the pairing-bound protocol changes.
 6. Test on the physical tablet.
 7. Verify STOP/revoke/restart/offline behavior.
 8. Only after those gates, perform the first real Cloudflare navigation test.
