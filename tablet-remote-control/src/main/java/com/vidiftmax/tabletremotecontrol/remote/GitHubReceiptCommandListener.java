@@ -5,6 +5,7 @@ package com.vidiftmax.tabletremotecontrol.remote;
  * repository while preserving the owner's local status callbacks.
  */
 public final class GitHubReceiptCommandListener implements RemoteCommandPoller.Listener {
+    private final android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final String pairingId;
     private final GitHubReceiptPublisher publisher;
     private final RemoteCommandPoller.Listener delegate;
@@ -38,11 +39,13 @@ public final class GitHubReceiptCommandListener implements RemoteCommandPoller.L
         publisher.publishReceipt(pairingId, sequence, commandId, result, errorCode, now,
                 new GitHubReceiptPublisher.Callback() {
                     @Override public void onPublished(String path) {
-                        delegate.onStatus("Resultado publicado no canal privado: " + path);
+                        mainHandler.post(() -> delegate.onStatus(
+                                "Resultado publicado no canal privado: " + path));
                     }
                     @Override public void onError(String safeMessage) {
-                        delegate.onFailure("A ação local foi processada, mas o recibo não foi publicado. "
-                                + safeMessage);
+                        mainHandler.post(() -> delegate.onFailure(
+                                "A ação local foi processada, mas o recibo não foi publicado. "
+                                        + safeMessage));
                     }
                 });
     }
