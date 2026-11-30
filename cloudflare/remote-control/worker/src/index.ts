@@ -63,7 +63,7 @@ async function getPairing(env: Env, id: string): Promise<Pairing | null> {
     "SELECT pairing_id,owner_ai_id,operator_ai_id,status,code_expires_at,expires_at,last_sequence FROM remote_pairings WHERE pairing_id=?",
   ).bind(id).first<Pairing>();
 }
-function pairingId(value: string): boolean { return /^[0-9a-f-]{36}$/i.test(value); }
+function pairingId(value: string): boolean { return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value); }
 export function payloadValid(type: string, payload: unknown): boolean {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
   const p = payload as Record<string, unknown>;
@@ -150,11 +150,15 @@ async function route(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "POST" && action === "commands") {
     if (!operator) return fail(403, "operator_only");
-    if (pairing.status !== "ACTIVE" || pairing.expires_at <= now) return fail(410, "session_not_active");
+    if (pairing.status === "ACTIVE" && pairing.expires_at <= now) {
+      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now).run();
+      return fail(410, "session_expired");
+    }
+    if (pairing.status !== "ACTIVE") return fail(410, "session_not_active");
     const input = await body(request);
     const allowed = ["TAP", "SWIPE", "BACK", "HOME", "RECENTS", "STOP"];
     if (!input || Object.keys(input).sort().join(",") !== "commandId,payload,sequence,type" ||
-        typeof input.commandId !== "string" || !/^[0-9a-f-]{36}$/i.test(input.commandId) ||
+        typeof input.commandId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.commandId) ||
         !Number.isSafeInteger(input.sequence) || (input.sequence as number) !== pairing.last_sequence + 1 ||
         typeof input.type !== "string" || !allowed.includes(input.type) || !payloadValid(input.type, input.payload)) return fail(400, "invalid_command");
     if (!await rateLimit(env, principal.aiId, "command", now, 60)) return fail(429, "rate_limited");
@@ -217,6 +221,10 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
 
   if (request.method === "GET" && action === "status") {
+    if (pairing.status === "ACTIVE" && pairing.expires_at <= now) {
+      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now).run();
+      pairing.status = "EXPIRED";
+    }
     return json(200, { pairingId: id, state: pairing.status, expiresAt: pairing.expires_at || null, lastSequence: pairing.last_sequence });
   }
   return fail(405, "method_not_allowed");
