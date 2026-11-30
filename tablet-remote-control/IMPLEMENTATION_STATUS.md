@@ -39,3 +39,22 @@ This application is a separate Android package and Gradle module. It is not part
 ## Release gate
 
 Do not describe this APK as a working remote-control solution until the standalone app can pair securely, stream screen frames to an authenticated operator, receive bounded commands, execute them only while the local session is approved, and demonstrate immediate STOP/REVOKE on a physical device. The operator side must be proven compatible with the actual ChatGPT runtime before claiming GPT can directly operate the tablet.
+
+
+## FM-03 — Relay integration foundations (next 10 implementation rounds)
+
+| Round | Scope | Result |
+|---|---|---|
+| 01 | Port relay HTTPS client into the standalone package | PASS in source |
+| 02 | Credential-provider boundary; no hardcoded or logged bearer token | PASS in source; secure provider not wired |
+| 03 | HTTPS-only origin validation and redirect rejection | PASS in source; unit tests added |
+| 04 | Create one-time pairing and claim code client calls | PASS in source |
+| 05 | Local-confirmation-only approval API method | PASS in source; no UI wired |
+| 06 | Poll approval, status and command queue APIs | PASS in source |
+| 07 | STOP and owner REVOKE client calls | PASS in source |
+| 08 | Strict TAP/SWIPE/system-command payload validation | PASS in source; unit tests added |
+| 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests added |
+| 10 | Automated validation suite and fresh APK build | CI pending for latest head |
+
+### Explicitly not complete
+The Worker is still undeployed, the D1 migration remains unapplied, and no device credential has been provisioned. The new client is not yet wired to the app UI or a polling loop. The AccessibilityService does not receive or execute network commands. Screen frames are not streamed. No ChatGPT operator viewer or compatible tool path has been validated. The newly added tests must pass CI before this milestone can be called verified.
