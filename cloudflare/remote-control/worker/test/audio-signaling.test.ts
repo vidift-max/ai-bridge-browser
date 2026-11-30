@@ -32,7 +32,7 @@ describe("audio signaling payload policy", () => {
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, sdpMid: "video" })).toBe(false);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, candidate: "not-a-candidate" })).toBe(false);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, candidate: "candidate:1" + String.fromCharCode(0) + "bad" })).toBe(false);
-    expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, candidate: "candidate:1\\r\\nm=video 9" })).toBe(false);
+    expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { ...candidate, candidate: "candidate:1\r\nm=video 9" })).toBe(false);
   });
 
   it("accepts hangup only with an empty object", () => {
