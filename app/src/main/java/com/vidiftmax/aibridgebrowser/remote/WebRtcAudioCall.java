@@ -2,6 +2,10 @@ package com.vidiftmax.aibridgebrowser.remote;
 
 import android.Manifest;
 import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.os.Build;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -63,6 +67,12 @@ public final class WebRtcAudioCall implements AutoCloseable {
     private volatile long lastSuccessfulSignalPollAtMillis;
     private boolean remoteDescriptionReady;
     private boolean offerStarted;
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
+    private AudioManager.OnAudioFocusChangeListener audioFocusChangeListener;
+    private int previousAudioMode = AudioManager.MODE_NORMAL;
+    private boolean previousSpeakerphoneState;
+    private boolean audioFocusHeld;
 
     public WebRtcAudioCall(Context context, RemoteSessionManager sessions, String pairingId,
                            RemoteAudioSignalingClient signaling, Listener listener) {
@@ -80,6 +90,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
     public synchronized void startAsOfferer() {
         requirePermissionAndSession();
         if (peer != null) throw new IllegalStateException("audio_call_already_started");
+        acquireAudioFocus();
         createPeerConnection();
         offerStarted = true;
         emit("CONNECTING");
@@ -106,6 +117,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
     public synchronized void startAsAnswerer() {
         requirePermissionAndSession();
         if (peer != null) throw new IllegalStateException("audio_call_already_started");
+        acquireAudioFocus();
         createPeerConnection();
         emit("WAITING_FOR_OFFER");
         startPolling();
@@ -120,6 +132,66 @@ public final class WebRtcAudioCall implements AutoCloseable {
         if (!sessions.isActiveForSession(pairingId, System.currentTimeMillis())) {
             throw new SecurityException("A sessão exata não está aprovada e ativa.");
         }
+    }
+
+    /** Acquires Android communication focus and restores the previous route on close. */
+    private void acquireAudioFocus() {
+        audioManager = (AudioManager) appContext.getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager == null) throw new IllegalStateException("Android AudioManager indisponível.");
+        previousAudioMode = audioManager.getMode();
+        previousSpeakerphoneState = audioManager.isSpeakerphoneOn();
+        audioFocusChangeListener = change -> main.post(() -> {
+            if (closed) return;
+            if (change == AudioManager.AUDIOFOCUS_LOSS
+                    || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                    || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                // Never resume microphone capture automatically after focus is lost.
+                if (localAudio != null) localAudio.setEnabled(false);
+                emit("AUDIO_FOCUS_LOST_MIC_MUTED");
+            }
+        });
+        audioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
+        int result;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build();
+            audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(attributes)
+                    .setOnAudioFocusChangeListener(audioFocusChangeListener, main)
+                    .setWillPauseWhenDucked(true)
+                    .build();
+            result = audioManager.requestAudioFocus(audioFocusRequest);
+        } else {
+            result = audioManager.requestAudioFocus(audioFocusChangeListener,
+                    AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+        }
+        if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            restoreAudioFocus();
+            throw new IllegalStateException("O Android não concedeu foco para a chamada de áudio.");
+        }
+        audioFocusHeld = true;
+    }
+
+    private void restoreAudioFocus() {
+        AudioManager manager = audioManager;
+        if (manager == null) return;
+        try {
+            if (audioFocusHeld) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                    manager.abandonAudioFocusRequest(audioFocusRequest);
+                } else if (audioFocusChangeListener != null) {
+                    manager.abandonAudioFocus(audioFocusChangeListener);
+                }
+            }
+        } catch (RuntimeException ignored) { }
+        audioFocusHeld = false;
+        audioFocusRequest = null;
+        audioFocusChangeListener = null;
+        try { manager.setSpeakerphoneOn(previousSpeakerphoneState); } catch (RuntimeException ignored) { }
+        try { manager.setMode(previousAudioMode); } catch (RuntimeException ignored) { }
+        audioManager = null;
     }
 
     private void createPeerConnection() {
@@ -344,6 +416,7 @@ public final class WebRtcAudioCall implements AutoCloseable {
         closed = true;
         poller.shutdownNow();
         try { signaling.hangUp(signalCallback()); } catch (Exception ignored) { }
+        restoreAudioFocus();
         if (localAudio != null) { localAudio.setEnabled(false); localAudio.dispose(); localAudio = null; }
         if (audioSource != null) { audioSource.dispose(); audioSource = null; }
         if (peer != null) { peer.close(); peer.dispose(); peer = null; }
