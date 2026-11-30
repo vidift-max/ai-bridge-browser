@@ -66,7 +66,7 @@ public class OwnerApprovedRemoteCommandSourceTest {
         FakeSource delegate = new FakeSource();
         OwnerApprovedRemoteCommandSource source = new OwnerApprovedRemoteCommandSource(
                 delegate, guard, PAIRING, () -> 1500L);
-        source.getCommands(PAIRING, 0, null);
+        source.getCommands(PAIRING, 0, callback());
         assertEquals(0, delegate.reads);
         assertEquals(RemoteSessionGuard.State.EXPIRED, guard.state());
     }
@@ -78,7 +78,7 @@ public class OwnerApprovedRemoteCommandSourceTest {
                 delegate, guard, PAIRING, () -> 1001L);
         source.stop(PAIRING, null);
         assertEquals(RemoteSessionGuard.State.STOPPED, guard.state());
-        source.getCommands(PAIRING, 0, null);
+        source.getCommands(PAIRING, 0, callback());
         assertEquals(0, delegate.reads);
         assertEquals(1, delegate.stops);
     }
