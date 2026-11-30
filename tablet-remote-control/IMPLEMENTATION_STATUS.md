@@ -65,6 +65,16 @@ This is a standalone Android application, separate from AI Bridge Browser.
 - Standalone artifact ID `15350637288`; extracted APK SHA-256 `55586359ac6423b321c2760956dcfd1dd2029d0f27f0921975e246ee781f1363`; APK size 2,598,506 bytes.
 - No Worker deployment, D1 migration, live relay, operator app, screen video transport, or GPT-6 operator compatibility is included.
 
+## FM-08 — isolated screen-signaling relay foundation
+
+- Added a separate `/v1/remote/pairings/{id}/screen/signals` endpoint, independent of the audio-only signaling contract.
+- Added D1 migration `0003_remote_screen_signaling.sql`; signaling rows contain only bounded video SDP/ICE metadata and expire after 60 seconds. Screen pixels are never stored or proxied.
+- Worker policy accepts only one video media section, rejects audio/data/multiple media sections, validates video ICE candidate fields, enforces per-sender contiguous sequences and rate limits, and removes screen signaling rows when a session ends.
+- Added Vitest coverage for video-only SDP, rejected audio/data SDP, bounded ICE candidates, STOP payload, and malformed/unknown payloads.
+- Worker validation run `46362103794` SUCCESS; Cloudflare Worker Typecheck run `46362103799` SUCCESS. Wrangler dry-run bundle succeeded; no deployment occurred.
+- Commits: `4908958fdb06504458c95c17732c85bfe3f0777c`, `3391c79319756553e0c4a00bc5f6ed81135c2822`, `24d4df410b93494bfe838b5b13d6dd2c886ce7dc`, `2ed053efbcbc0649f88af3bd08f8636ebb0d91a6`, `254c0413e8cda4e9db50b285fa36c1beb88f2bb9`.
+- This is signaling metadata only. Android WebRTC screen capture, operator viewer, media connectivity, and GPT-6 operator compatibility remain unimplemented/unproven. Migration `0003` is not applied.
+
 ## FM-05 — CI failure diagnosis and correction
 
 - Exact-head Android Build run `46360285742` failed during Java compilation.
