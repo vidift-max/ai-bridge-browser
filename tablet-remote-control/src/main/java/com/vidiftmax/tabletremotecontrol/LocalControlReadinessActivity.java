@@ -53,17 +53,15 @@ public final class LocalControlReadinessActivity extends Activity {
 
         TextView explanation = new TextView(this);
         explanation.setText(
-                "Este aplicativo ainda não está conectado operacionalmente ao ChatGPT. "
-                + "O projeto já contém um adaptador de leitura do inbox privado do GitHub "
-                + "e validação de comandos, mas a configuração segura da credencial, "
-                + "a ativação escolhida pelo proprietário e a integração completa ainda "
-                + "não foram ligadas nem testadas.\n\n"
-                + "O retorno seguro da tela do tablet ao ChatGPT também não está pronto. "
-                + "Nenhuma sessão remota está ativa. Não informe senhas, tokens ou "
-                + "credenciais nesta tela.\n\n"
-                + "A Cloudflare é apenas um possível site de destino, nunca o transporte "
-                + "de controle. Esta versão não oferece um botão para iniciar controle "
-                + "remoto enquanto essas condições não forem comprovadas."
+                "Este aplicativo ainda não possui uma sessão GPT-6 ↔ tablet operacional. "
+                + "Agora existem telas locais separadas para configurar o inbox somente leitura "
+                + "e o repositório privado de respostas, além de um fluxo de captura PNG única "
+                + "com consentimento explícito do Android.\n\n"
+                + "O polling GitHub ainda não foi conectado a uma aprovação de sessão nesta tela, "
+                + "e o retorno automático de resultados/imagens ao GPT-6 ainda depende da "
+                + "configuração e autorização dos repositórios privados.\n\n"
+                + "Nenhuma sessão remota está ativa. Não informe tokens fora das telas locais "
+                + "de configuração. A Cloudflare não é utilizada como transporte."
         );
         explanation.setTextColor(Color.rgb(205, 211, 222));
         explanation.setTextSize(15);
