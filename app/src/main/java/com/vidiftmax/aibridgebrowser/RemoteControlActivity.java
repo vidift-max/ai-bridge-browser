@@ -349,9 +349,9 @@ public final class RemoteControlActivity extends Activity {
         relayView.setText("Confirmando no relay a aprovação atual do tablet…");
         client.getStatus(id, new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
-                checkingAudioApproval = false;
                 if (requestGeneration != audioApprovalRequestGeneration
                         || !activityResumed || isFinishing() || isDestroyed()) return;
+                checkingAudioApproval = false;
                 String state = response.optString("state", "UNKNOWN");
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
                 long now = System.currentTimeMillis();
@@ -375,10 +375,10 @@ public final class RemoteControlActivity extends Activity {
             }
 
             @Override public void onError(String message) {
-                checkingAudioApproval = false;
-                serverAudioExpiresAtMillis = 0L;
-                if (requestGeneration == audioApprovalRequestGeneration
+                if (requestGeneration != audioApprovalRequestGeneration
                         && activityResumed && !isFinishing() && !isDestroyed()) {
+                    checkingAudioApproval = false;
+                    serverAudioExpiresAtMillis = 0L;
                     relayView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
                 }
             }
