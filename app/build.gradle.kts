@@ -22,6 +22,7 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.18.0")
+    implementation("io.github.webrtc-sdk:android:150.7871.09")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
 }
