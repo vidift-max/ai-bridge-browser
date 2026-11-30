@@ -51,6 +51,18 @@ public final class RemoteAudioSignalPolicyTest {
         assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(null, now + 1L, now));
     }
 
+    @Test public void serverApprovalMustMatchExactPairingIdentity() {
+        long now = 1_000_000L;
+        assertTrue(RemoteAudioSignalPolicy.isServerApprovalActive(
+                "pairing-1", "pairing-1", "ACTIVE", now + 1L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(
+                "pairing-2", "pairing-1", "ACTIVE", now + 1L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(
+                null, "pairing-1", "ACTIVE", now + 1L, now));
+        assertFalse(RemoteAudioSignalPolicy.isServerApprovalActive(
+                "pairing-1", "pairing-1", "STOPPED", now + 1L, now));
+    }
+
     @Test public void lostRelayHeartbeatExpiresAndFailsClosed() {
         long lastSuccess = 10_000L;
         long timeout = 15_000L;
