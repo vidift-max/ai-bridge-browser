@@ -15,6 +15,7 @@
         <activity android:name=".OperatorActivity" android:exported="false" />
         <activity android:name=".GitHubInboxCredentialActivity" android:exported="false" />
         <activity android:name=".GitHubReceiptSetupActivity" android:exported="false" />
+        <activity android:name=".GitHubOwnerSessionActivity" android:exported="false" />
         <activity android:name=".MainActivity" android:exported="false" />
         <activity
             android:name=".LocalControlReadinessActivity"
