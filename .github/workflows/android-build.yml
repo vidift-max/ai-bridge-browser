@@ -2,7 +2,7 @@ name: Android Build
 
 on:
   push:
-    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation", "feat/android-audio-*", "feat/android-webrtc-*", "feat/tablet-remote-control-*", "feat/standalone-tablet-remote-control-apk" ]
+    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation", "feat/android-audio-*", "feat/android-webrtc-*", "feat/tablet-remote-control-*", "feat/tablet-local-control-foundation", "feat/standalone-tablet-remote-control-apk" ]
   pull_request:
     branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/remote-audio-signaling-contract", "feat/android-audio-signaling-client", "feat/tablet-remote-control-*", "feat/standalone-tablet-remote-control-apk" ]
   workflow_dispatch:
@@ -21,6 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - name: Set up Gradle 9.6.0
       - name: Set up Gradle 9.6.0
         uses: gradle/actions/setup-gradle@v4
         with:
