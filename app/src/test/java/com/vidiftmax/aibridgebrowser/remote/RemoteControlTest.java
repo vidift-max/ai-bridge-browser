@@ -26,7 +26,7 @@ public class RemoteControlTest {
 
     @Test public void relayUrlRequiresHttpsAndRejectsEmbeddedCredentials() {
         assertEquals("https://relay.example",
-                RemoteControlRelayClient.normalizeHttpsBaseUrl("https://relay.example/"));
+                RemoteControlRelayConfig.normalizeHttpsBaseUrl("https://relay.example/"));
         try {
             RemoteControlRelayClient.normalizeHttpsBaseUrl("http://relay.example");
             fail("cleartext HTTP must be rejected");
