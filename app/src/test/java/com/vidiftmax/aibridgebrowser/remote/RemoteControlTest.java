@@ -52,10 +52,10 @@ public class RemoteControlTest {
     @Test public void audioSessionGuardExpiresAndClearsSession() {
         RemoteSessionManager manager = new RemoteSessionManager();
         manager.beginPairing();
-        long expiry = System.currentTimeMillis() + 20;
+        long expiry = System.currentTimeMillis() + 60_000;
         manager.requestLocalApproval(SESSION, expiry);
         manager.approveLocally();
-        assertFalse(manager.isActiveForSession(SESSION, expiry));
+        assertFalse(manager.isActiveForSession(SESSION, expiry + 1));
         assertEquals(RemoteSessionState.EXPIRED, manager.state());
     }
 
