@@ -34,12 +34,13 @@ Pairing creation and claim bodies are JSON. Creation requires `{}`; claim requir
 
 ## D1 setup
 
-Apply both migrations to the existing `ai-phone-messenger-db` D1 database, in order:
+Apply both migrations to the existing `ai-phone-messenger-db` D1 database, in order, using each config's own migration directory:
 
-1. `cloudflare/migrations/0001_initial.sql`
-2. `cloudflare/remote-control/migrations/0001_remote_control.sql`
+1. Set the same real D1 database ID in `cloudflare/wrangler.toml` and `cloudflare/remote-control/wrangler.toml`.
+2. From `cloudflare/`, apply the existing AI Phone/Messenger schema with `wrangler d1 migrations apply ai-phone-messenger-db --config wrangler.toml`.
+3. From `cloudflare/`, apply the relay schema with `wrangler d1 migrations apply ai-phone-messenger-db --config remote-control/wrangler.toml`.
 
-Set `database_id` in `wrangler.toml` to the actual D1 database ID. Do not create a second database. No migration has been applied by this change.
+Do not create a second database. The ID remains a placeholder in this PR, and no migration has been applied by this change.
 
 ## Important safety gates
 
