@@ -1,6 +1,9 @@
 package com.vidiftmax.tabletremotecontrol;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -15,11 +18,14 @@ import android.widget.TextView;
  * screen transport and command execution are implemented and verified.
  */
 public final class MainActivity extends Activity {
+    private static final int REQUEST_SCREEN_CAPTURE = 7101;
     private TextView status;
+    private MediaProjectionManager projectionManager;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        projectionManager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         render();
     }
 
@@ -59,6 +65,14 @@ public final class MainActivity extends Activity {
         statusParams.topMargin = dp(32);
         root.addView(status, statusParams);
 
+        Button startCapture = new Button(this);
+        startCapture.setText("Autorizar captura de tela");
+        startCapture.setAllCaps(false);
+        startCapture.setOnClickListener(v -> requestScreenCapture());
+        LinearLayout.LayoutParams captureParams = matchWrap();
+        captureParams.topMargin = dp(24);
+        root.addView(startCapture, captureParams);
+
         Button stop = new Button(this);
         stop.setText("STOP — encerrar acesso remoto");
         stop.setAllCaps(false);
@@ -69,6 +83,31 @@ public final class MainActivity extends Activity {
         root.addView(stop, stopParams);
 
         setContentView(root);
+    }
+
+    private void requestScreenCapture() {
+        if (projectionManager == null) {
+            status.setText("MediaProjection indisponível neste dispositivo.");
+            return;
+        }
+        // Android displays its own system consent dialog; this app never bypasses it.
+        startActivityForResult(projectionManager.createScreenCaptureIntent(), REQUEST_SCREEN_CAPTURE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_SCREEN_CAPTURE) return;
+        if (resultCode != RESULT_OK || data == null) {
+            status.setText("Captura não autorizada. Nenhuma tela foi capturada.");
+            return;
+        }
+        Intent service = new Intent(this, ScreenCaptureService.class);
+        service.putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode);
+        service.putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
+        else startService(service);
+        status.setText("Consentimento recebido. Inicializando captura local; ainda não há transmissão remota.");
     }
 
     private LinearLayout.LayoutParams matchWrap() {
