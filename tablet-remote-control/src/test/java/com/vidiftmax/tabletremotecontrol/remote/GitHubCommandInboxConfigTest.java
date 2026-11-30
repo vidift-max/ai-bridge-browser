@@ -15,6 +15,14 @@ public final class GitHubCommandInboxConfigTest {
         assertEquals("inbox/AI-01.json", config.path);
     }
 
+    @Test public void acceptsNestedBranchAndInboxPathSegments() {
+        GitHubCommandInboxConfig config = new GitHubCommandInboxConfig(
+                "owner", "control-repo", "feature/phone-02-control",
+                "commands/AI-01/active.json", TEST_TOKEN);
+        assertEquals("feature/phone-02-control", config.branch);
+        assertEquals("commands/AI-01/active.json", config.path);
+    }
+
     @Test public void rejectsTraversalAndArbitraryHostInputs() {
         assertThrows(IllegalArgumentException.class, () ->
                 new GitHubCommandInboxConfig("owner", "repo", "main", "../command.json", TEST_TOKEN));
