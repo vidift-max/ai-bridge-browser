@@ -32,7 +32,7 @@ public final class ScreenSignalPolicy {
             if (!(candidate instanceof String) || ((String) candidate).isEmpty()
                     || ((String) candidate).length() > 2048
                     || !((String) candidate).startsWith("candidate:")
-                    || hasForbiddenControl((String) candidate)
+                    || hasCandidateControl((String) candidate)
                     || !(mid == JSONObject.NULL || "video".equals(mid) || "0".equals(mid))
                     || !(index instanceof Number) || ((Number) index).intValue() != 0
                     || ((Number) index).doubleValue() != 0d) return false;
@@ -50,6 +50,14 @@ public final class ScreenSignalPolicy {
         if (value.length() != keys.length) return false;
         for (String key : keys) if (!value.has(key)) return false;
         return true;
+    }
+
+    private static boolean hasCandidateControl(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch <= 0x1f || ch == 0x7f) return true;
+        }
+        return false;
     }
 
     private static boolean hasForbiddenControl(String value) {
