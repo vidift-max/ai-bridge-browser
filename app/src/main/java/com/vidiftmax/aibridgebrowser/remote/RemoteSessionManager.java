@@ -12,6 +12,17 @@ public final class RemoteSessionManager {
         return state;
     }
 
+    /** Confirms that the exact pairing UUID is locally approved and not expired. */
+    public synchronized boolean isActiveForSession(String id, long now) {
+        if (state != RemoteSessionState.ACTIVE || sessionId == null || !sessionId.equals(id)) return false;
+        if (now >= expiresAt) {
+            clearSession();
+            state = RemoteSessionState.EXPIRED;
+            return false;
+        }
+        return true;
+    }
+
     public synchronized void beginPairing() {
         require(RemoteSessionState.OFF, RemoteSessionState.EXPIRED,
                 RemoteSessionState.REVOKED, RemoteSessionState.STOPPED);

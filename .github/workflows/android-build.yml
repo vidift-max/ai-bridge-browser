@@ -2,9 +2,9 @@ name: Android Build
 
 on:
   push:
-    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation" ]
+    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation", "feat/android-audio-*", "feat/android-webrtc-*", "feat/tablet-remote-control-*" ]
   pull_request:
-    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox" ]
+    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/remote-audio-signaling-contract", "feat/android-audio-signaling-client", "feat/tablet-remote-control-*" ]
   workflow_dispatch:
 
 permissions:

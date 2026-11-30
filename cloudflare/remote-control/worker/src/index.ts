@@ -1,3 +1,5 @@
+import { handleAudioSignal } from "./audio-signaling";
+
 export interface Env {
   DB: D1Database;
 }
@@ -115,15 +117,17 @@ async function route(request: Request, env: Env): Promise<Response> {
     return json(202, { pairingId: found.pairing_id, state: "WAITING_FOR_LOCAL_APPROVAL", approvalRequiredOnTablet: true });
   }
 
-  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke))?$/.exec(path);
+  const match = /^\/v1\/remote\/pairings\/([^/]+)(?:\/(request|approve|commands|stop|revoke)|\/audio\/signals)?$/.exec(path);
   if (!match || !pairingId(match[1])) return fail(404, "not_found");
   const id = match[1];
   const action = match[2] || "status";
+  const audioPath = path.endsWith("/audio/signals");
   const pairing = await getPairing(env, id);
   if (!pairing) return fail(404, "pairing_not_found");
   const owner = pairing.owner_ai_id === principal.aiId;
   const operator = pairing.operator_ai_id === principal.aiId;
   if (!owner && !operator) return fail(403, "forbidden");
+  if (audioPath) return handleAudioSignal(request, env, principal, pairing);
 
   if (request.method === "GET" && action === "request") {
     if (!owner) return fail(403, "owner_only");
@@ -174,6 +178,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       statements.push(
         env.DB.prepare("UPDATE remote_pairings SET status='STOPPED',ended_at=? WHERE pairing_id=? AND status='ACTIVE'").bind(now, id),
         env.DB.prepare("DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'").bind(id),
+        env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
       );
     }
     try {
@@ -187,7 +192,10 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (request.method === "GET" && action === "commands") {
     if (!owner) return fail(403, "owner_only");
     if (pairing.status === "ACTIVE" && pairing.expires_at <= now) {
-      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now).run();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now),
+        env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+      ]);
       pairing.status = "EXPIRED";
     }
     if (!["ACTIVE", "STOPPED", "REVOKED", "EXPIRED"].includes(pairing.status)) return fail(409, "session_not_ready");
@@ -218,13 +226,17 @@ async function route(request: Request, env: Env): Promise<Response> {
           ? "DELETE FROM remote_commands WHERE pairing_id=?"
           : "DELETE FROM remote_commands WHERE pairing_id=? AND command_type<>'STOP'",
       ).bind(id),
+      env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
     ]);
     return json(200, { pairingId: id, state: next });
   }
 
   if (request.method === "GET" && action === "status") {
     if (pairing.status === "ACTIVE" && pairing.expires_at <= now) {
-      await env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now).run();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE remote_pairings SET status='EXPIRED',ended_at=? WHERE pairing_id=? AND status='ACTIVE' AND expires_at<=?").bind(now, id, now),
+        env.DB.prepare("DELETE FROM remote_audio_signals WHERE pairing_id=?").bind(id),
+      ]);
       pairing.status = "EXPIRED";
     }
     return json(200, { pairingId: id, state: pairing.status, expiresAt: pairing.expires_at || null, lastSequence: pairing.last_sequence });

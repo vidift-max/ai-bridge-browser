@@ -5,12 +5,14 @@ on:
     paths:
       - "cloudflare/remote-control/**"
       - "remote-control/protocol-v1.md"
+      - "remote-control/audio-signaling-protocol-v1.md"
       - ".github/workflows/remote-control-relay.yml"
   push:
-    branches: [ "feat/tablet-remote-control-*" ]
+    branches: [ "feat/tablet-remote-control-*", "feat/remote-audio-*", "feat/android-audio-*" ]
     paths:
       - "cloudflare/remote-control/**"
       - "remote-control/protocol-v1.md"
+      - "remote-control/audio-signaling-protocol-v1.md"
       - ".github/workflows/remote-control-relay.yml"
   workflow_dispatch:
 
