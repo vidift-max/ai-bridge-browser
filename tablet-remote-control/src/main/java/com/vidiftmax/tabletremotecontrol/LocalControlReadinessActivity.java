@@ -2,6 +2,9 @@ package com.vidiftmax.tabletremotecontrol;
 
 import android.app.Activity;
 import android.graphics.Color;
+import android.content.Intent;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -18,6 +21,7 @@ import android.widget.TextView;
  * This screen intentionally exposes no remote-control start action.
  */
 public final class LocalControlReadinessActivity extends Activity {
+    private static final int REQUEST_ONE_SHOT_CAPTURE = 8301;
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -79,6 +83,19 @@ public final class LocalControlReadinessActivity extends Activity {
                 startActivity(new android.content.Intent(this, GitHubReceiptSetupActivity.class)));
         root.addView(receiptSetup);
 
+        Button capture = new Button(this);
+        capture.setText("Autorizar e enviar uma captura real da tela");
+        capture.setOnClickListener(v -> requestOneShotCapture());
+        root.addView(capture);
+
+        Button stopCapture = new Button(this);
+        stopCapture.setText("STOP — interromper captura");
+        stopCapture.setOnClickListener(v -> {
+            stopService(new Intent(this, ScreenCaptureService.class));
+            android.widget.Toast.makeText(this, "Captura interrompida localmente.", android.widget.Toast.LENGTH_SHORT).show();
+        });
+        root.addView(stopCapture);
+
         TextView boundary = new TextView(this);
         boundary.setText("Configurar credenciais não inicia polling, não aprova pareamento e não ativa Acessibilidade ou captura.");
         boundary.setTextColor(Color.rgb(170, 180, 195));
@@ -91,6 +108,31 @@ public final class LocalControlReadinessActivity extends Activity {
                 ScrollView.LayoutParams.MATCH_PARENT,
                 ScrollView.LayoutParams.WRAP_CONTENT));
         setContentView(scroll);
+    }
+
+    private void requestOneShotCapture() {
+        MediaProjectionManager manager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        if (manager == null) {
+            android.widget.Toast.makeText(this, "MediaProjection indisponível.", android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        startActivityForResult(manager.createScreenCaptureIntent(), REQUEST_ONE_SHOT_CAPTURE);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_ONE_SHOT_CAPTURE) return;
+        if (resultCode != RESULT_OK || data == null) {
+            android.widget.Toast.makeText(this, "Captura não autorizada.", android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent service = new Intent(this, ScreenCaptureService.class);
+        service.putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode);
+        service.putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data);
+        service.putExtra(ScreenCaptureService.EXTRA_UPLOAD_ONE_FRAME, true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service);
+        else startService(service);
+        android.widget.Toast.makeText(this, "Consentimento recebido. Envio privado de uma única captura iniciado.", android.widget.Toast.LENGTH_LONG).show();
     }
 
     private int dp(int value) {
