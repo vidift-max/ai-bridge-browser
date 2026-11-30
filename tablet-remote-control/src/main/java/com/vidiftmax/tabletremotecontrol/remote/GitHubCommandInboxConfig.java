@@ -18,7 +18,7 @@ public final class GitHubCommandInboxConfig {
                                     String path, String bearerToken) {
         requireSegment(owner, "owner");
         requireSegment(repository, "repository");
-        requireSegment(branch, "branch");
+        requireBranch(branch);
         requirePath(path);
         if (bearerToken == null || !bearerToken.matches("[A-Za-z0-9_-]{20,512}")) {
             throw new IllegalArgumentException("github bearer token invalid");
@@ -31,16 +31,39 @@ public final class GitHubCommandInboxConfig {
     }
 
     private static void requireSegment(String value, String name) {
-        if (value == null || value.isEmpty() || value.indexOf('/') >= 0
-                || value.indexOf('\\') >= 0 || value.indexOf(' ') >= 0) {
+        if (value == null || !value.matches("[A-Za-z0-9_.-]{1,100}")
+                || ".".equals(value) || "..".equals(value)) {
             throw new IllegalArgumentException(name + " invalid");
         }
     }
 
+    private static void requireBranch(String value) {
+        if (value == null || value.isEmpty() || value.length() > 200
+                || value.startsWith("/") || value.endsWith("/") || value.contains("..")
+                || value.contains("//") || value.endsWith(".") || value.contains("@{")
+                || value.indexOf('\\') >= 0 || value.indexOf(' ') >= 0) {
+            throw new IllegalArgumentException("branch invalid");
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c < 0x21 || c > 0x7e || c == '~' || c == '^' || c == ':' || c == '?'
+                    || c == '*' || c == '[' || c == ']') {
+                throw new IllegalArgumentException("branch invalid");
+            }
+        }
+    }
+
     private static void requirePath(String value) {
-        if (value == null || value.isEmpty() || value.startsWith("/")
-                || value.contains("..") || value.indexOf('\\') >= 0) {
+        if (value == null || value.isEmpty() || value.length() > 512
+                || value.startsWith("/") || value.endsWith("/") || value.contains("..")
+                || value.contains("//") || value.indexOf('\\') >= 0) {
             throw new IllegalArgumentException("path invalid");
+        }
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c < 0x20 || c > 0x7e || c == '?' || c == '#') {
+                throw new IllegalArgumentException("path invalid");
+            }
         }
     }
 }
