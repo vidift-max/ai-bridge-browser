@@ -156,6 +156,9 @@ public final class MainActivity extends Activity {
         addButton(root, "Salvar configuração segura", v -> saveConfiguration(), 12);
         addButton(root, "Apagar credencial salva", v -> clearCredential(), 8);
 
+        addButton(root, "Operar outro tablet (modo operador)", v ->
+                startActivity(new Intent(this, OperatorActivity.class)), 12);
+
         addSection(root, "2. PAREAMENTO");
         addButton(root, "Gerar código de pareamento", v -> createPairing(), 8);
         addButton(root, "Retomar verificação de aprovação", v -> startApprovalPolling(), 8);
