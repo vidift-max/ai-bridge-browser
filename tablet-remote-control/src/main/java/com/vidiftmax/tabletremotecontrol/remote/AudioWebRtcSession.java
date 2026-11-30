@@ -69,6 +69,7 @@ public final class AudioWebRtcSession implements AutoCloseable {
     private boolean audioRouteChanged;
     private boolean remoteDescriptionReady;
     private boolean answerCreated;
+    private boolean offerCreated;
     private volatile long lastSuccessfulPollElapsedMillis;
 
     public AudioWebRtcSession(Context context, String relayUrl, RelayCredentials credentials,
@@ -94,7 +95,6 @@ public final class AudioWebRtcSession implements AutoCloseable {
             initializePeer();
             lastSuccessfulPollElapsedMillis = SystemClock.elapsedRealtime();
             startSignalPolling();
-            if (offerer) createOffer();
             emit("AUDIO_CONNECTING");
         } catch (RuntimeException failure) {
             closeWithError("Não foi possível iniciar a chamada de áudio.");
@@ -226,6 +226,10 @@ public final class AudioWebRtcSession implements AutoCloseable {
                     pollInFlight.set(false);
                     lastSuccessfulPollElapsedMillis = SystemClock.elapsedRealtime();
                     if (closed.get()) return;
+                    if (offerer && !offerCreated) {
+                        offerCreated = true;
+                        createOffer();
+                    }
                     JSONArray signals = response.optJSONArray("signals");
                     if (signals == null) { closeWithError("Fila de sinalização de áudio inválida."); return; }
                     for (int i = 0; i < signals.length(); i++) {
