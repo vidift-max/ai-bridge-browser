@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { payloadValid, REMOTE_COMMAND_TYPES } from "../src/index";
 
@@ -31,6 +32,18 @@ describe("remote command payload policy", () => {
       expect(payloadValid(type, {})).toBe(true);
       expect(payloadValid(type, { x: 0.5 })).toBe(false);
     }
+  });
+
+  it("keeps the D1 persisted command CHECK aligned with the Worker allow-list", () => {
+    const migration = readFileSync(
+      new URL("../../migrations/0005_remote_control_toggle_commands.sql", import.meta.url),
+      "utf8",
+    );
+    for (const type of REMOTE_COMMAND_TYPES) {
+      expect(migration).toContain("'" + type + "'");
+    }
+    expect(migration).toContain("FROM remote_commands;");
+    expect(migration).toContain("DROP TABLE remote_commands;");
   });
 
   it("rejects unknown commands and malformed payloads", () => {
