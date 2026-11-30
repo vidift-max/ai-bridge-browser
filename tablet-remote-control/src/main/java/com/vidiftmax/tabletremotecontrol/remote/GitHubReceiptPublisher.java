@@ -55,11 +55,29 @@ public final class GitHubReceiptPublisher {
         this.credentials = credentials;
     }
 
-    /** Publishes bounded, non-sensitive JSON status/acknowledgement data. */
-    public void publishReceipt(byte[] utf8Json, Callback callback) {
+    /** Publishes only allow-listed, non-sensitive command status fields. */
+    public void publishReceipt(String pairingId, long sequence, String commandId,
+                               String result, String errorCode, long createdAtEpochSeconds,
+                               Callback callback) {
         if (callback == null) throw new IllegalArgumentException("callback required");
-        GitHubReceiptPolicy.requireReceiptJson(utf8Json);
-        publish("json", utf8Json, callback);
+        GitHubReceiptPolicy.validateReceiptFields(pairingId, sequence, commandId,
+                result, errorCode, createdAtEpochSeconds);
+        try {
+            JSONObject receipt = new JSONObject();
+            receipt.put("schemaVersion", 1);
+            receipt.put("deviceId", deviceId);
+            receipt.put("pairingId", pairingId);
+            receipt.put("sequence", sequence);
+            receipt.put("commandId", commandId);
+            receipt.put("result", result);
+            receipt.put("errorCode", errorCode == null ? JSONObject.NULL : errorCode);
+            receipt.put("createdAtEpochSeconds", createdAtEpochSeconds);
+            byte[] bytes = receipt.toString().getBytes(StandardCharsets.UTF_8);
+            GitHubReceiptPolicy.requireReceiptJson(bytes);
+            publish("json", bytes, callback);
+        } catch (Exception invalid) {
+            throw new IllegalArgumentException("receipt could not be encoded");
+        }
     }
 
     /** Publishes a consent-gated PNG frame; caller owns MediaProjection consent and STOP. */
