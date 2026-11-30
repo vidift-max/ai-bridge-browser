@@ -60,7 +60,9 @@ This is a standalone Android application, separate from AI Bridge Browser.
 - STOP from the relay ends polling and local screen capture. Owner STOP/REVOKE controls remain in the local UI.
 - The poller intentionally does not resume an ACTIVE server session after process restart; it sends STOP and requires a fresh pairing and local approval.
 - Commits: `a5ffce7d4be1a00e6d91d6bebbc6b128df042eb0`, `7924bccfd9405f2d6941ded8ee08f2cbeca6d315`, `1dc5c221d2b012fe0fc1542239aa64fe9934b36c`, `c9d7b8c195b83059fd15591af3ce9d035147b68f`, `65134796a52e99ad87ed325a01ddf6c62ec81a82`, `fbded7cbe216a738bbf05bcdc280b1a8ae28f54a`, `94d7555c8322ca1d2893dc79e83e4b82848f2600`.
-- Fresh Android CI for this milestone is pending; no compile/test PASS is claimed yet.
+- The first lease-signature integration run `46361679218` failed because MainActivity still called the earlier one-argument poller API. MainActivity was corrected to pass both relay-issued expiry fields.
+- Latest Android Build run `46361738638` completed SUCCESS on PR head `7e11ade9a0e046c48425a790adb9a3a9dcdd2fcc`; Android unit tests, Browser APK build, standalone APK build, and both artifact uploads succeeded.
+- Standalone artifact ID `15350637288`; extracted APK SHA-256 `55586359ac6423b321c2760956dcfd1dd2029d0f27f0921975e246ee781f1363`; APK size 2,598,506 bytes.
 - No Worker deployment, D1 migration, live relay, operator app, screen video transport, or GPT-6 operator compatibility is included.
 
 ## FM-05 — CI failure diagnosis and correction
@@ -92,7 +94,7 @@ This is a standalone Android application, separate from AI Bridge Browser.
 1. The relay Worker is not deployed; D1 migration is not applied; no real relay URL is configured.
 2. No Android Keystore-backed credential provider or secure in-app provisioning flow is wired.
 3. Owner configuration, pairing creation and local approval UI are now implemented in source; a live command polling loop and physical approval verification remain pending.
-4. The command poller and allow-listed TAP/SWIPE/BACK/HOME/RECENTS dispatcher are implemented in source with local lease/sequence/expiry checks; fresh CI and physical-device verification are pending.
+4. The command poller and allow-listed TAP/SWIPE/BACK/HOME/RECENTS dispatcher are implemented in source with local lease/sequence/expiry checks; CI passes, but physical-device verification is pending.
 5. STOP/REVOKE server APIs exist in the relay client, but there is no complete connected device-side termination path.
 6. MediaProjection frames are immediately closed. No frame encoding, WebRTC screen-video track, signaling contract, or operator viewer exists in this standalone app.
 7. Existing audio WebRTC is not screen video and is not a ChatGPT operator interface.
