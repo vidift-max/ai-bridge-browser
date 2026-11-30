@@ -43,6 +43,8 @@ public class AudioSignalPolicyTest {
                 new JSONObject(candidate.toString()).put("sdpMLineIndex", 99)));
         assertFalse(AudioSignalPolicy.valid("AUDIO_ICE_CANDIDATE",
                 new JSONObject(candidate.toString()).put("sdpMid", "video")));
+        assertFalse(AudioSignalPolicy.valid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("candidate", candidate.optString("candidate") + "\\r\\nm=video 9")));
     }
 
     @Test public void hangupRequiresEmptyPayload() throws Exception {
