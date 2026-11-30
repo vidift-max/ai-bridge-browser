@@ -28,11 +28,9 @@ public final class GitHubCommandDocumentValidatorTest {
     }
 
     @Test public void rejectsUnknownState() throws Exception {
-        JSONObject document = new JSONObject()
-                .put("state", "WAITING")
-                .put("pairingId", PAIRING)
-                .put("commands", new JSONArray());
-        assertFalse(GitHubCommandDocumentValidator.valid(document));
+        assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
+                .put("state", "WAITING").put("pairingId", PAIRING)
+                .put("commands", new JSONArray())));
     }
 
     @Test public void rejectsDuplicateSequence() throws Exception {
@@ -45,10 +43,8 @@ public final class GitHubCommandDocumentValidatorTest {
 
     @Test public void rejectsExtraTopLevelField() throws Exception {
         assertFalse(GitHubCommandDocumentValidator.valid(new JSONObject()
-                .put("state", "ACTIVE")
-                .put("pairingId", PAIRING)
-                .put("commands", new JSONArray())
-                .put("unexpected", true)));
+                .put("state", "ACTIVE").put("pairingId", PAIRING)
+                .put("commands", new JSONArray()).put("unexpected", true)));
     }
 
     @Test public void rejectsMissingOrMalformedPairingId() throws Exception {
@@ -61,10 +57,23 @@ public final class GitHubCommandDocumentValidatorTest {
 
     @Test public void rejectsDocumentForDifferentPairing() throws Exception {
         JSONObject document = new JSONObject()
-                .put("state", "ACTIVE")
-                .put("pairingId", PAIRING)
+                .put("state", "ACTIVE").put("pairingId", PAIRING)
                 .put("commands", new JSONArray());
         assertFalse(GitHubCommandDocumentValidator.belongsToPairing(
                 document, "another_pairing_12345"));
+    }
+
+    @Test public void rejectsFractionalSequence() throws Exception {
+        JSONObject document = new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", PAIRING)
+                .put("commands", new JSONArray().put(new JSONObject().put("sequence", 1.5)));
+        assertFalse(GitHubCommandDocumentValidator.valid(document));
+    }
+
+    @Test public void rejectsStringSequence() throws Exception {
+        JSONObject document = new JSONObject()
+                .put("state", "ACTIVE").put("pairingId", PAIRING)
+                .put("commands", new JSONArray().put(new JSONObject().put("sequence", "1")));
+        assertFalse(GitHubCommandDocumentValidator.valid(document));
     }
 }
