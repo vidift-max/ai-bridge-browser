@@ -95,6 +95,11 @@ describe("audio signaling payload policy", () => {
     expect((await post("AI-OPERATOR", "AUDIO_OFFER")).status).toBe(403);
     expect((await post("AI-TABLET", "AUDIO_ANSWER")).status).toBe(403);
     expect(signalInsertCount).toBe(0);
+    const ownerOffer = await post("AI-TABLET", "AUDIO_OFFER");
+    const operatorAnswer = await post("AI-OPERATOR", "AUDIO_ANSWER");
+    expect(ownerOffer.status).toBe(202);
+    expect(operatorAnswer.status).toBe(202);
+    expect(signalInsertCount).toBe(2);
   });
 
   it("purges expired signaling metadata during an active session", async () => {
