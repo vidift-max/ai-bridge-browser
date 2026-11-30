@@ -1,7 +1,9 @@
 package com.vidiftmax.aibridgebrowser;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -15,6 +17,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.vidiftmax.aibridgebrowser.remote.RemoteAccessibilityService;
+import com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalingClient;
+import com.vidiftmax.aibridgebrowser.remote.WebRtcAudioCall;
 import com.vidiftmax.aibridgebrowser.remote.RemoteControlRelayClient;
 import com.vidiftmax.aibridgebrowser.remote.RemoteSessionManager;
 import com.vidiftmax.aibridgebrowser.remote.RemoteSessionState;
@@ -33,6 +37,9 @@ public final class RemoteControlActivity extends Activity {
     private static final String RELAY_PREFS = "remote_control_relay_v1";
     private static final String RELAY_URL = "base_url";
     private static final String PAIRING_ID = "pairing_id";
+    private static final int REQUEST_RECORD_AUDIO = 7401;
+    private WebRtcAudioCall audioCall;
+    private boolean audioMuted;
 
     private TextView stateView;
     private TextView serviceView;
@@ -86,10 +93,20 @@ public final class RemoteControlActivity extends Activity {
         check.setOnClickListener(v -> checkApproval());
         page.addView(check);
 
+        Button startAudio = button("Iniciar áudio · aguardar operador");
+        startAudio.setOnClickListener(v -> requestAudioPermissionAndStart());
+        page.addView(startAudio);
+        Button muteAudio = button("Silenciar / reativar microfone");
+        muteAudio.setOnClickListener(v -> toggleAudioMute());
+        page.addView(muteAudio);
+        Button endAudio = button("Encerrar chamada de áudio");
+        endAudio.setOnClickListener(v -> endAudioCall());
+        page.addView(endAudio);
+
         LinearLayout notice = card();
         notice.addView(label("LIMITES DE SEGURANÇA", 12, ACCENT, true));
         explanationView = label(
-                "O relay troca apenas metadados de pareamento. Mesmo após aprovação, esta versão ainda não busca nem executa comandos remotos, não captura a tela e não usa WebRTC.",
+                "O relay troca apenas metadados. O áudio WebRTC P2P usa o cliente operador incluído nesta versão e só começa após aprovação local e toque explícito nos dois aparelhos. Chamadas reais ainda não foram validadas. Não há captura de tela nem execução de comandos remotos.",
                 13, TEXT, false);
         notice.addView(explanationView);
         page.addView(notice);
@@ -129,10 +146,31 @@ public final class RemoteControlActivity extends Activity {
         page.addView(back);
 
         page.addView(label(
-                "Ainda não implementado: recebimento/execução de comandos, captura de tela e WebRTC. Não existe acesso remoto operacional nesta versão.",
+                "Ainda não implementado: recebimento/execução de comandos e captura de tela. O cliente operador de áudio está incluído, mas a chamada ponta a ponta ainda depende do Worker/D1 implantado e de teste físico em dois aparelhos.",
                 12, MUTED, false));
         setContentView(scroll);
         refreshStatus();
+    }
+
+    @Override protected void onStop() {
+        endAudioCall();
+        super.onStop();
+    }
+
+    @Override protected void onDestroy() {
+        endAudioCall();
+        super.onDestroy();
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_RECORD_AUDIO) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startAudioAfterPermission();
+            } else {
+                Toast.makeText(this, "Microfone não autorizado. Nenhuma chamada foi iniciada.", Toast.LENGTH_LONG).show();
+            }
+        }
     }
 
     @Override protected void onResume() {
@@ -273,7 +311,75 @@ public final class RemoteControlActivity extends Activity {
         });
     }
 
+    private void requestAudioPermissionAndStart() {
+        if (audioCall != null) {
+            Toast.makeText(this, "Já existe uma chamada de áudio nesta tela.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_RECORD_AUDIO);
+            return;
+        }
+        startAudioAfterPermission();
+    }
+
+    private void startAudioAfterPermission() {
+        String id = getRelayPreferences().getString(PAIRING_ID, null);
+        String base = getRelayPreferences().getString(RELAY_URL, null);
+        if (id == null || base == null || !manager.isActiveForSession(id, System.currentTimeMillis())) {
+            Toast.makeText(this, "Aprove primeiro a sessão exata de pareamento.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            String token = new AiPhoneCredentialVault().load(this);
+            if (token == null || token.isEmpty()) throw new IllegalStateException("Credencial AI-PHONE ausente.");
+            RemoteAudioSignalingClient client = new RemoteAudioSignalingClient(this, base, token, id, manager);
+            audioMuted = false;
+            audioCall = new WebRtcAudioCall(this, manager, id, client, new WebRtcAudioCall.Listener() {
+                @Override public void onState(String state) {
+                    relayView.setText("Áudio: " + state + " · sem gravação");
+                    if ("ENDED".equals(state) || "FAILED".equals(state)) audioCall = null;
+                }
+                @Override public void onError(String message) {
+                    Toast.makeText(RemoteControlActivity.this, message, Toast.LENGTH_LONG).show();
+                }
+            });
+            audioCall.startAsAnswerer();
+        } catch (Exception error) {
+            endAudioCall();
+            Toast.makeText(this, safeMessage(error), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void toggleAudioMute() {
+        if (audioCall == null) {
+            Toast.makeText(this, "Nenhuma chamada de áudio ativa.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        audioMuted = !audioMuted;
+        audioCall.setMuted(audioMuted);
+    }
+
+    private void endAudioCall() {
+        WebRtcAudioCall call = audioCall;
+        audioCall = null;
+        audioMuted = false;
+        if (call != null) {
+            call.close();
+            // Leaving the foreground must terminate the server lease too, so the
+            // remote operator cannot keep its microphone session alive if HANGUP is lost.
+            manager.stop();
+            String id = getRelayPreferences().getString(PAIRING_ID, null);
+            try {
+                if (id != null) relayClient().stop(id, ignoredCallback());
+            } catch (Exception ignored) {
+                // Local media and local session are already stopped.
+            }
+        }
+    }
+
     private void stopPairing() {
+        endAudioCall();
         manager.stop();
         String id = getRelayPreferences().getString(PAIRING_ID, null);
         try {
@@ -284,6 +390,7 @@ public final class RemoteControlActivity extends Activity {
     }
 
     private void revokePairing() {
+        endAudioCall();
         manager.revoke();
         String id = getRelayPreferences().getString(PAIRING_ID, null);
         try {
@@ -333,7 +440,7 @@ public final class RemoteControlActivity extends Activity {
         relayView.setText(relay == null ? "URL do relay não configurada."
                 : "Relay configurado: " + relay + " · sem implantação/validação de conexão nesta tela.");
         if (state == RemoteSessionState.ACTIVE) {
-            explanationView.setText("Aprovação local e estado ACTIVE confirmados. A execução de comandos, a captura de tela e a transmissão continuam desativadas.");
+            explanationView.setText("Aprovação local e estado ACTIVE confirmados. Comandos e captura de tela continuam desativados. O áudio só inicia após toque explícito e permissão do microfone.");
         }
     }
 

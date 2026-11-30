@@ -152,6 +152,15 @@ public final class HomeActivity extends Activity {
         page.addView(remoteControl, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        Button operatorAudio = new Button(this);
+        operatorAudio.setText("Operador · conectar áudio a outro AI-PHONE");
+        operatorAudio.setAllCaps(false);
+        operatorAudio.setMinHeight(dp(52));
+        operatorAudio.setOnClickListener(v ->
+                startActivity(new Intent(this, OperatorAudioActivity.class)));
+        page.addView(operatorAudio, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
         TextView foot = label("Versão experimental · serviços de mensagens, presença e chamadas ainda não conectados.", 12, MUTED, false);
         foot.setPadding(0, dp(16), 0, 0);
         page.addView(foot);

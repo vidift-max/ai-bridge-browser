@@ -1,0 +1,42 @@
+package com.vidiftmax.aibridgebrowser;
+
+import com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy;
+
+import org.json.JSONObject;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public final class RemoteAudioSignalPolicyTest {
+    @Test public void acceptsBoundedOfferAndAnswerOnly() throws Exception {
+        JSONObject valid = new JSONObject().put("sdp", "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n");
+        assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER", valid));
+        assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_ANSWER", valid));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER", new JSONObject()
+                .put("sdp", "v=0").put("url", "https://example.invalid")));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER", new JSONObject()
+                .put("sdp", "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nm=video 9 UDP/TLS/RTP/SAVPF 96")));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_OFFER",
+                new JSONObject().put("sdp", "x".repeat(12001))));
+    }
+
+    @Test public void acceptsStrictIceCandidateOnly() throws Exception {
+        JSONObject candidate = new JSONObject().put("candidate", "candidate:1 1 UDP 2122260223 192.0.2.1 50000 typ host")
+                .put("sdpMid", "audio").put("sdpMLineIndex", 0);
+        assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE", candidate));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("media", "base64")));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("sdpMLineIndex", 99)));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("sdpMLineIndex", "0")));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_ICE_CANDIDATE",
+                new JSONObject(candidate.toString()).put("candidate", 123)));
+    }
+
+    @Test public void hangupHasNoPayloadAndNoMediaCanPass() throws Exception {
+        assertTrue(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject()));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_HANGUP", new JSONObject().put("audio", "base64")));
+        assertFalse(RemoteAudioSignalPolicy.isValid("AUDIO_STREAM", new JSONObject()));
+    }
+}
