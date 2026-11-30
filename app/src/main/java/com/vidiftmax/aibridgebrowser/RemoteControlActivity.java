@@ -351,7 +351,8 @@ public final class RemoteControlActivity extends Activity {
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
                 long now = System.currentTimeMillis();
                 if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
-                        .isServerApprovalActive(state, expiresAt, now)
+                        .isServerApprovalActive(response.optString("pairingId", null), id,
+                                state, expiresAt, now)
                         || !manager.isActiveForSession(id, now)) {
                     serverAudioExpiresAtMillis = 0L;
                     manager.stop();
