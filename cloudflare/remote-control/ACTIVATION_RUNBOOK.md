@@ -6,11 +6,11 @@ This runbook prepares the existing AI Bridge Remote Control Relay for activation
 
 - PR: #266, open Draft; do not merge as part of preparation.
 - Branch: `feat/remote-control-toggle-protocol`.
-- Source baseline for this runbook: commit `d54bfb75cae24f7080cdbfa75f6cc351042cdee6`.
+- Android/APK implementation baseline: commit `d54bfb75cae24f7080cdbfa75f6cc351042cdee6` (the source commit used for the downloadable debug APK).\n- Latest preparation branch head at this runbook update: `e4e5027610159809d785b0930d8972546f83b05e`.
 - Worker config: `remote-control/wrangler.toml`.
 - Existing D1 database expected by project documentation: `ai-phone-messenger-db`.
 - D1 database ID remains a placeholder. Do not create a new D1 database.
-- CI: Android Build, Worker Typecheck, and Remote Control Relay Validation succeeded on the source commit.
+- CI: Android Build, Worker Typecheck, and Remote Control Relay Validation succeeded on implementation commit `d54bfb75cae24f7080cdbfa75f6cc351042cdee6`; latest preparation commits add stricter credential identity/configuration guards and CI checks that must finish before treating the newest head as validated.
 - No Cloudflare deployment, D1 migration, or credentials were performed.
 
 ## Stage 0 — local-only checks (safe to run)
