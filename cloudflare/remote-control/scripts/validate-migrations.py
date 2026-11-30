@@ -8,9 +8,11 @@ migrations = root / "migrations"
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys = ON")
 
+
 def apply(name: str) -> None:
     sql = (migrations / name).read_text(encoding="utf-8")
     db.executescript(sql)
+
 
 apply("0001_remote_control.sql")
 db.execute(
@@ -50,7 +52,7 @@ for sequence, command in ((2, "ENABLE_CONTROL"), (3, "DISABLE_CONTROL")):
            (command_id,pairing_id,sequence,sender_ai_id,command_type,payload_json,
             issued_at,expires_at,created_at)
            VALUES(?,?,?,?,?,?,?,?,?)""",
-        (f"00000000-0000-4000-8000-{sequence:012d}",
+        (f"00000000-0000-4000-8000-{sequence + 100:012d}",
          "00000000-0000-4000-8000-000000000001", sequence, "AI-02",
          command, "{}", 1000, 1030, 1000),
     )
