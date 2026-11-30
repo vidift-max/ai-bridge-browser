@@ -2,9 +2,11 @@ name: Remote Control Security Checks
 
 on:
   push:
-    branches: [ "feat/tablet-remote-control-security-hardening" ]
+    branches: [ "feat/tablet-remote-control-*" ]
     paths:
       - "app/src/main/java/com/vidiftmax/aibridgebrowser/remote/**"
+      - "app/src/main/java/com/vidiftmax/aibridgebrowser/RemoteControlActivity.java"
+      - "app/src/main/java/com/vidiftmax/aibridgebrowser/HomeActivity.java"
       - "app/src/test/java/com/vidiftmax/aibridgebrowser/remote/**"
       - "app/build.gradle.kts"
       - "app/src/main/AndroidManifest.xml"
