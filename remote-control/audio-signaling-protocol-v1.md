@@ -8,7 +8,7 @@ Both routes require an existing AI bearer credential and an exact pairing partic
 - POST /v1/remote/pairings/{pairingId}/audio/signals — enqueue one signal.
 - GET /v1/remote/pairings/{pairingId}/audio/signals?after={signalId} — poll signals sent by the other participant.
 
-Only the exact ACTIVE pairing and unexpired lease are eligible. Each sender has its own contiguous sequence beginning at 1. Polling excludes the caller's own signals. Signals expire after 60 seconds and are removed during polling.
+Only the exact ACTIVE pairing and unexpired lease are eligible. Each sender has its own contiguous sequence beginning at 1. Polling excludes the caller's own signals. Signaling payloads expire after 60 seconds and are erased during polling; sequence tombstones remain while the pairing is active so sender sequence cannot reset. Tombstones are deleted after the pairing ends.
 
 ## Signal payload allow-list
 - AUDIO_OFFER / AUDIO_ANSWER: { "sdp": "<bounded SDP>" }, max 12,000 characters.
