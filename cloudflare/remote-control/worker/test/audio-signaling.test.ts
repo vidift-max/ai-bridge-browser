@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { audioSignalPayloadValid } from "../src/audio-signaling";
+import { audioSignalPayloadValid, handleAudioSignal } from "../src/audio-signaling";
 
 describe("audio signaling payload policy", () => {
   it("accepts bounded audio-only offer and answer SDP", () => {
@@ -43,4 +43,45 @@ describe("audio signaling payload policy", () => {
     expect(audioSignalPayloadValid("AUDIO_STREAM", {})).toBe(false);
     expect(audioSignalPayloadValid("AUDIO_ICE_CANDIDATE", { candidate: "", sdpMid: null, sdpMLineIndex: 0 })).toBe(false);
   });
+  it("returns the authenticated sender's next sequence during an active poll", async () => {
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._values: unknown[]) => ({
+          run: async () => ({ meta: { changes: 1 } }),
+          first: async () => sql.includes("remote_rate_limits") ? { attempts: 1 } : { next: 7 },
+          all: async () => ({ results: [] }),
+        }),
+      }),
+    };
+    const response = await handleAudioSignal(
+      new Request("https://worker.invalid/v1/remote/pairings/00000000-0000-4000-8000-000000000001/audio/signals?after=0"),
+      { DB: db as never },
+      { aiId: "AI-OPERATOR" },
+      { pairing_id: "00000000-0000-4000-8000-000000000001", owner_ai_id: "AI-TABLET",
+        operator_ai_id: "AI-OPERATOR", status: "ACTIVE", expires_at: Math.floor(Date.now() / 1000) + 300 },
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({ nextSenderSequence: 7, signals: [] });
+  });
+
+  it("purges signaling metadata on the first request after session termination", async () => {
+    const statements: string[] = [];
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._values: unknown[]) => ({
+          run: async () => { statements.push(sql); return { meta: { changes: 1 } }; },
+        }),
+      }),
+    };
+    const response = await handleAudioSignal(
+      new Request("https://worker.invalid/v1/remote/pairings/00000000-0000-4000-8000-000000000001/audio/signals"),
+      { DB: db as never },
+      { aiId: "AI-OPERATOR" },
+      { pairing_id: "00000000-0000-4000-8000-000000000001", owner_ai_id: "AI-TABLET",
+        operator_ai_id: "AI-OPERATOR", status: "STOPPED", expires_at: 0 },
+    );
+    expect(response.status).toBe(410);
+    expect(statements).toContain("DELETE FROM remote_audio_signals WHERE pairing_id=?");
+  });
+
 });
