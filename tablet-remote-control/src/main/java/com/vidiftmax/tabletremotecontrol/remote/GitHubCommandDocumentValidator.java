@@ -15,8 +15,11 @@ public final class GitHubCommandDocumentValidator {
 
     public static boolean valid(JSONObject document) {
         if (document == null || !exactTopLevelKeys(document)) return false;
-        String state = document.optString("state", "");
-        String pairingId = document.optString("pairingId", "");
+        Object rawState = document.opt("state");
+        Object rawPairingId = document.opt("pairingId");
+        if (!(rawState instanceof String) || !(rawPairingId instanceof String)) return false;
+        String state = (String) rawState;
+        String pairingId = (String) rawPairingId;
         if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) return false;
         if (!isPairingId(pairingId)) return false;
         JSONArray commands = document.optJSONArray("commands");
