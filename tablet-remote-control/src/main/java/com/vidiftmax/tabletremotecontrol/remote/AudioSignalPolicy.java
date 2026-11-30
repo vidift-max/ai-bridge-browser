@@ -36,7 +36,7 @@ public final class AudioSignalPolicy {
             Object mid = payload.opt("sdpMid");
             Object line = payload.opt("sdpMLineIndex");
             if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_LENGTH
-                    || !candidate.startsWith("candidate:") || hasControlCharacters(candidate)
+                    || !candidate.startsWith("candidate:") || hasCandidateControlCharacters(candidate)
                     || !(mid == JSONObject.NULL || "audio".equals(mid) || "0".equals(mid))
                     || !(line instanceof Number) || !Double.isFinite(((Number) line).doubleValue())
                     || ((Number) line).doubleValue() != 0d) return false;
@@ -47,6 +47,14 @@ public final class AudioSignalPolicy {
             return true;
         }
         return "AUDIO_HANGUP".equals(type) && payload.length() == 0;
+    }
+
+    private static boolean hasCandidateControlCharacters(String value) {
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch <= 0x1f || ch == 0x7f) return true;
+        }
+        return false;
     }
 
     private static boolean hasControlCharacters(String value) {
