@@ -18,6 +18,8 @@ public final class RemoteAudioSdpPolicyTest {
                 + "m=video 9 UDP/TLS/RTP/SAVPF 96\\r\\n"));
         assertFalse(RemoteAudioSignalPolicy.isAudioOnlySdp(AUDIO_SDP
                 + "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\\r\\n"));
+        assertFalse(RemoteAudioSignalPolicy.isAudioOnlySdp(AUDIO_SDP
+                + "m=text 9 RTP/AVP 98\\r\\n"));
     }
 
     @Test public void rejectsMissingOrOversizedSdp() {
