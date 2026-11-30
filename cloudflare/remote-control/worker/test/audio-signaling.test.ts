@@ -64,6 +64,37 @@ describe("audio signaling payload policy", () => {
     await expect(response.json()).resolves.toMatchObject({ nextSenderSequence: 7, signals: [] });
   });
 
+  it("enforces owner-offerer and operator-answerer roles", async () => {
+    let signalInsertCount = 0;
+    const db = {
+      prepare: (sql: string) => ({
+        bind: (..._values: unknown[]) => ({
+          run: async () => {
+            if (sql.startsWith("INSERT INTO remote_audio_signals")) signalInsertCount++;
+            return { meta: { changes: 1 } };
+          },
+          first: async () => sql.includes("remote_rate_limits") ? { attempts: 1 } : null,
+        }),
+      }),
+    };
+    const pairing = {
+      pairing_id: "00000000-0000-4000-8000-000000000001",
+      owner_ai_id: "AI-TABLET", operator_ai_id: "AI-OPERATOR",
+      status: "ACTIVE", expires_at: Math.floor(Date.now() / 1000) + 300,
+    };
+    const sdp = "v=0\\r\\no=- 1 1 IN IP4 127.0.0.1\\r\\ns=-\\r\\nt=0 0\\r\\nm=audio 9 UDP/TLS/RTP/SAVPF 111\\r\\na=mid:audio\\r\\n";
+    const post = async (aiId: string, type: string) => handleAudioSignal(
+      new Request("https://worker.invalid/v1/remote/pairings/00000000-0000-4000-8000-000000000001/audio/signals", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type, payload: { sdp }, sequence: 1 }),
+      }),
+      { DB: db as never }, { aiId }, pairing,
+    );
+    expect((await post("AI-OPERATOR", "AUDIO_OFFER")).status).toBe(403);
+    expect((await post("AI-TABLET", "AUDIO_ANSWER")).status).toBe(403);
+    expect(signalInsertCount).toBe(0);
+  });
+
   it("purges expired signaling metadata during an active session", async () => {
     const statements: string[] = [];
     const db = {
