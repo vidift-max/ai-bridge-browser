@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "AIBridgeBrowser"
-include(":app")
+include(":app", ":tablet-remote-control")

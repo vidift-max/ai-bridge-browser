@@ -38,4 +38,6 @@ Server STOP/REVOKE updates D1 state immediately. Polling is not instantaneous de
 
 ## Screen transport
 
-No screen frames are sent to D1. MediaProjection requires a fresh Android OS consent prompt and a separate explicit user action. WebRTC/signaling and screen transport are not implemented by this relay.
+No screen frames are sent to D1. MediaProjection requires a fresh Android OS consent prompt and a separate explicit user action. The relay's separate `/v1/remote/pairings/{id}/screen/signals` endpoint accepts bounded video-only SDP and video ICE metadata; screen signaling metadata expires after 60 seconds. The endpoint is not a media server and does not transport screen pixels. Android MediaProjection → WebRTC sender and authenticated operator viewer/answerer are implemented in source and pass CI; physical media connectivity and two-device end-to-end behavior remain unverified.
+
+Screen signaling roles: the tablet owner is the offerer and may send `SCREEN_OFFER`; the paired operator may send `SCREEN_ANSWER`; either participant may exchange `SCREEN_ICE_CANDIDATE`; `SCREEN_STOP` is an empty-payload signaling hint. Both sides must also monitor the pairing's authoritative session status and stop media on STOP/REVOKE/expiry. The signaling endpoint does not grant session approval.

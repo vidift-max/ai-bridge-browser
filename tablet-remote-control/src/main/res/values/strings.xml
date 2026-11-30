@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Tablet Remote Control</string>
+    <string name="remote_accessibility_description">Permite gestos remotos somente após ativação manual pelo proprietário do tablet. O serviço não lê o conteúdo das janelas.</string>
+</resources>
