@@ -33,7 +33,9 @@ public final class GitHubCommandInboxClient {
     private static final String API_VERSION = "2026-03-10";
     private static final int CONNECT_TIMEOUT_MS = 8000;
     private static final int READ_TIMEOUT_MS = 8000;
-    private static final int MAX_RESPONSE_BYTES = 128 * 1024;
+    private static final int MAX_DOCUMENT_BYTES = 128 * 1024;
+    // GitHub's base64 Contents response is about 4/3 the decoded document size.
+    private static final int MAX_API_RESPONSE_BYTES = 192 * 1024;
 
     private final GitHubCommandInboxConfig config;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -83,7 +85,7 @@ public final class GitHubCommandInboxClient {
                 }
 
                 byte[] decoded = Base64.decode(content.replaceAll("\\s", ""), Base64.DEFAULT);
-                if (decoded.length > MAX_RESPONSE_BYTES) {
+                if (decoded.length > MAX_DOCUMENT_BYTES) {
                     callback.onError("GitHub inbox command document is too large.");
                     return;
                 }
@@ -122,7 +124,7 @@ public final class GitHubCommandInboxClient {
             int read;
             while ((read = in.read(buffer)) != -1) {
                 total += read;
-                if (total > MAX_RESPONSE_BYTES) throw new IllegalArgumentException("response too large");
+                if (total > MAX_API_RESPONSE_BYTES) throw new IllegalArgumentException("response too large");
                 out.write(buffer, 0, read);
             }
             return out.toString(StandardCharsets.UTF_8.name());
