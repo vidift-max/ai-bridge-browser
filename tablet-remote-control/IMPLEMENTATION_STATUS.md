@@ -87,6 +87,17 @@ This is a standalone Android application, separate from AI Bridge Browser.
 - Worker screen-signaling validation run `46362701535` SUCCESS and Worker Typecheck run `46362701600` SUCCESS.
 - This remains sender/signaling infrastructure only: no authenticated operator viewer/answerer UI, no proven direct media path between devices, no GPT-6 operator compatibility, and no physical tablet E2E test. STUN-only connectivity may fail behind restrictive NAT; no paid TURN fallback is activated.
 
+## FM-10 — operator-side viewer and command console
+
+- Added a second in-app operator mode, separate from the tablet-owner console.
+- Operator enters a separate existing AI bearer credential and the one-time pairing code. The relay rejects the same AI identity as both owner and operator.
+- Operator mode polls authoritative pairing status, creates a WebRTC answerer only after the relay reports ACTIVE, receives the video-only screen track, and exchanges SDP/ICE through the dedicated screen-signaling channel.
+- Added bounded human operator controls: tap/click, swipe/drag, BACK, HOME, RECENTS, and STOP. Every command reads the current server sequence before enqueueing and permits only one command in flight.
+- Operator bearer token is stored via Android Keystore and never displayed/logged. No credentials are sent to GPT-6 or another external system by this UI.
+- Uses STUN only; direct media may fail on restrictive NAT. No paid TURN is configured or enabled.
+- Fresh Android CI for the operator UI/viewer is pending. No build PASS is claimed yet for FM-10.
+- This is a human-operated viewer path, not proof of GPT-6/ChatGPT runtime control. Physical two-device pairing, video, gesture, STOP and revoke E2E tests remain mandatory.
+
 ## FM-05 — CI failure diagnosis and correction
 
 - Exact-head Android Build run `46360285742` failed during Java compilation.
