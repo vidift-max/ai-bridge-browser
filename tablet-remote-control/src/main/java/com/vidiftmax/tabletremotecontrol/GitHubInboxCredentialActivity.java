@@ -75,6 +75,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
         tokenInput.setTransformationMethod(PasswordTransformationMethod.getInstance());
         tokenInput.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         tokenInput.setSelectAllOnFocus(false);
+        tokenInput.setSaveEnabled(false);
         root.addView(tokenInput);
 
         Button save = new Button(this);
@@ -166,6 +167,7 @@ public final class GitHubInboxCredentialActivity extends Activity {
 
     @Override protected void onDestroy() {
         pendingToken = null;
+        if (tokenInput != null) tokenInput.setText("");
         super.onDestroy();
     }
 }
