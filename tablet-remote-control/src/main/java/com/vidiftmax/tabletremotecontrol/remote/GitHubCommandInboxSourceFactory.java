@@ -55,9 +55,10 @@ public final class GitHubCommandInboxSourceFactory {
             throw new SecurityException("exact pending owner approval required");
         }
         GitHubCommandSource source = create(context);
-        // The wrapper will reject every read until RemoteCommandPoller.start()
-        // successfully validates local master switch + Accessibility and
-        // transitions this exact pairing to ACTIVE after owner confirmation.
+        // The wrapper rejects every read until RemoteCommandPoller.start()
+        // validates the one-use owner proof and local master switch, then
+        // transitions this exact pairing to ACTIVE. Accessibility is checked
+        // only when a gesture command is dispatched.
         return new OwnerApprovedRemoteCommandSource(source, guard, pairingId,
                 () -> System.currentTimeMillis() / 1000L);
     }
