@@ -43,7 +43,7 @@ export function screenSignalPayloadValid(type: string, payload: unknown): boolea
       p.candidate.length <= MAX_SCREEN_CANDIDATE_LENGTH &&
       p.candidate.startsWith("candidate:") &&
       !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(p.candidate) &&
-      (p.sdpMid === "video" || p.sdpMid === null) &&
+      (p.sdpMid === "video" || p.sdpMid === "0" || p.sdpMid === null) &&
       Number.isInteger(p.sdpMLineIndex) && p.sdpMLineIndex === 0 &&
       (p.usernameFragment === undefined ||
         typeof p.usernameFragment === "string" && p.usernameFragment.length <= 256);
