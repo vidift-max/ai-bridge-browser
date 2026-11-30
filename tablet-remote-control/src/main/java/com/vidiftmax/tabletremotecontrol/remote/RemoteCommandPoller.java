@@ -30,7 +30,7 @@ public final class RemoteCommandPoller {
     private static final Pattern UUID = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
 
-    private final RemoteControlRelayClient relay;
+    private final RemoteCommandSource source;
     private final String pairingId;
     private final RemoteSessionGuard guard;
     private final Listener listener;
@@ -43,10 +43,15 @@ public final class RemoteCommandPoller {
 
     public RemoteCommandPoller(RemoteControlRelayClient relay, String pairingId,
                                RemoteSessionGuard guard, Listener listener) {
-        if (relay == null || pairingId == null || guard == null || listener == null) {
+        this(new RelayCommandSource(relay), pairingId, guard, listener);
+    }
+
+    public RemoteCommandPoller(RemoteCommandSource source, String pairingId,
+                               RemoteSessionGuard guard, Listener listener) {
+        if (source == null || pairingId == null || guard == null || listener == null) {
             throw new IllegalArgumentException("poller_dependencies_required");
         }
-        this.relay = relay;
+        this.source = source;
         this.pairingId = pairingId;
         this.guard = guard;
         this.listener = listener;
@@ -93,7 +98,7 @@ public final class RemoteCommandPoller {
                 fail("Permissão/serviço de acessibilidade indisponível. Sessão encerrada por segurança.");
                 return;
             }
-            relay.getCommands(pairingId, guard.lastSequence(), new RemoteControlRelayClient.Callback() {
+            source.getCommands(pairingId, guard.lastSequence(), new RemoteCommandSource.Callback() {
                 @Override public void onResult(JSONObject response) {
                     if (!running) return;
                     if (!LocalRemoteControlSwitch.isEnabled()) {
@@ -213,7 +218,7 @@ public final class RemoteCommandPoller {
         running = false;
         handler.removeCallbacks(pollTask);
         guard.failClosed();
-        relay.stop(pairingId, new RemoteControlRelayClient.Callback() {
+        source.stop(pairingId, new RemoteCommandSource.Callback() {
             @Override public void onResult(JSONObject ignored) { }
             @Override public void onError(String ignored) { }
         });
