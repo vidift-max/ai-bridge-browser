@@ -15,6 +15,14 @@ public class RemoteSessionGuardTest {
         assertTrue(guard.accept(ID, 1, 120, 100));
     }
 
+    @Test public void activeLeaseRequiresExactPairingAndExpires() {
+        RemoteSessionGuard guard = active();
+        assertTrue(guard.isActiveFor(ID, 150));
+        assertFalse(guard.isActiveFor("different", 150));
+        assertFalse(guard.isActiveFor(ID, 200));
+        assertEquals(RemoteSessionGuard.State.EXPIRED, guard.state());
+    }
+
     @Test public void rejectsReplayAndOutOfOrderCommands() {
         RemoteSessionGuard guard = active();
         assertTrue(guard.accept(ID, 1, 120, 100));
