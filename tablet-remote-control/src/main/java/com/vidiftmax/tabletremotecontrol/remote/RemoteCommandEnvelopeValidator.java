@@ -2,9 +2,38 @@ package com.vidiftmax.tabletremotecontrol.remote;
 
 import org.json.JSONObject;
 
+import java.util.regex.Pattern;
+
 /** Fail-closed validation matching relay protocol v1 command payload shapes. */
 public final class RemoteCommandEnvelopeValidator {
+    private static final Pattern UUID = Pattern.compile(
+            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
+
     private RemoteCommandEnvelopeValidator() {}
+
+    /** Validates the complete command envelope, not only its action payload. */
+    public static boolean validEnvelope(JSONObject command) {
+        if (command == null || !exactKeys(command, "commandId", "type", "sequence",
+                "issuedAt", "expiresAt", "expired", "payload")) return false;
+        Object id = command.opt("commandId");
+        Object type = command.opt("type");
+        Object sequence = command.opt("sequence");
+        Object issuedAt = command.opt("issuedAt");
+        Object expiresAt = command.opt("expiresAt");
+        Object expired = command.opt("expired");
+        Object payload = command.opt("payload");
+        if (!(id instanceof String) || !UUID.matcher((String) id).matches()
+                || !(type instanceof String)
+                || !positiveInteger(sequence)
+                || !nonNegativeInteger(issuedAt)
+                || !positiveInteger(expiresAt)
+                || !(expired instanceof Boolean) || (Boolean) expired
+                || !(payload instanceof JSONObject)) return false;
+        long issued = ((Number) issuedAt).longValue();
+        long expiry = ((Number) expiresAt).longValue();
+        return expiry > issued && expiry - issued <= 30
+                && valid((String) type, (JSONObject) payload);
+    }
 
     public static boolean valid(String type, JSONObject payload) {
         if (type == null || payload == null) return false;
@@ -27,6 +56,16 @@ public final class RemoteCommandEnvelopeValidator {
                 && payload.length() == 0;
     }
 
+    private static boolean positiveInteger(Object value) {
+        return (value instanceof Integer || value instanceof Long)
+                && ((Number) value).longValue() > 0;
+    }
+
+    private static boolean nonNegativeInteger(Object value) {
+        return (value instanceof Integer || value instanceof Long)
+                && ((Number) value).longValue() >= 0;
+    }
+
     private static boolean coordinate(Object value) {
         if (!(value instanceof Number)) return false;
         double number = ((Number) value).doubleValue();
@@ -34,7 +73,7 @@ public final class RemoteCommandEnvelopeValidator {
     }
 
     private static boolean exactKeys(JSONObject object, String... keys) {
-        if (object.length() != keys.length) return false;
+        if (object == null || object.length() != keys.length) return false;
         for (String key : keys) if (!object.has(key)) return false;
         return true;
     }
