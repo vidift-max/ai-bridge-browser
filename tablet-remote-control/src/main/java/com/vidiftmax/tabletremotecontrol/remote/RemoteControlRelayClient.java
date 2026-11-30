@@ -113,9 +113,9 @@ public final class RemoteControlRelayClient {
         EXECUTOR.execute(() -> {
             HttpURLConnection connection = null;
             try {
+                String bearer = credentials.getBearerToken();
                 if (!RelayBearerTokenPolicy.isValid(bearer)) {
                     throw new IllegalStateException("Credential unavailable");
-                }
                 }
                 URL endpoint = new URL(baseUrl + path);
                 connection = (HttpURLConnection) endpoint.openConnection();
