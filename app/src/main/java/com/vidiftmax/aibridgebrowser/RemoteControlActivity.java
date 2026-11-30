@@ -315,17 +315,7 @@ public final class RemoteControlActivity extends Activity {
     }
 
     private String validateRelayUrl(String value) {
-        if (value == null || value.trim().isEmpty()) throw new IllegalArgumentException("URL do relay obrigatória.");
-        String candidate = value.trim();
-        final java.net.URI uri;
-        try { uri = new java.net.URI(candidate); }
-        catch (Exception invalid) { throw new IllegalArgumentException("URL inválida."); }
-        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
-                || uri.getUserInfo() != null || uri.getQuery() != null || uri.getFragment() != null) {
-            throw new IllegalArgumentException("Use uma URL HTTPS válida, sem credenciais ou parâmetros.");
-        }
-        while (candidate.endsWith("/")) candidate = candidate.substring(0, candidate.length() - 1);
-        return candidate;
+        return com.vidiftmax.aibridgebrowser.remote.RemoteControlRelayConfig.normalizeHttpsBaseUrl(value);
     }
 
     private String safeMessage(Exception error) {
