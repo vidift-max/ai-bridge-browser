@@ -39,6 +39,21 @@ This is a standalone Android application, separate from AI Bridge Browser.
 | 09 | Local pairing, lease, expiry, sequence and replay guard | PASS in source; unit tests present |
 | 10 | Run standalone module unit tests and build its APK in CI | CI workflow corrected to run both app and standalone test tasks; fresh run pending |
 
+## FM-04 — credential storage hardening
+
+| Round | Scope | Result |
+|---|---|---|
+| 01 | Add Android Keystore AES-256-GCM credential storage | PASS in source; Android device verification pending |
+| 02 | Centralize printable-ASCII bearer token policy | PASS in source |
+| 03 | Reject control characters, whitespace, non-ASCII and out-of-range tokens | PASS in source tests; CI pending |
+| 04 | Verify encrypted payload shape and GCM authentication on read | PASS in source; device tamper test pending |
+| 05 | Clear malformed or unauthentic stored credential fail-closed | PASS in source |
+| 06 | Require successful preference removal before key deletion | PASS in source |
+| 07 | Validate credential again immediately before HTTP Authorization header use | PASS in source |
+| 08 | Ensure no credential values appear in errors or logs | PASS by source inspection; runtime log audit pending |
+| 09 | Keep provisioning out of the app until authenticated owner UI exists | PASS; intentionally not provisioned |
+| 10 | Rebuild both APK modules and execute unit tests | PENDING fresh CI after FM-04 commits |
+
 ## Remaining release blockers — do not represent as complete
 
 1. The relay Worker is not deployed; D1 migration is not applied; no real relay URL is configured.
