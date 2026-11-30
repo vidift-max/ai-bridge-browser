@@ -39,6 +39,7 @@ public final class OperatorAudioActivity extends Activity {
     private WebRtcAudioCall call;
     private boolean muted;
     private boolean checkingApprovalForStart;
+    private boolean activityResumed;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -181,7 +182,7 @@ public final class OperatorAudioActivity extends Activity {
         client.getStatus(pairingId, new RemoteControlRelayClient.Callback() {
             @Override public void onResult(JSONObject response) {
                 checkingApprovalForStart = false;
-                if (isFinishing() || isDestroyed()) return;
+                if (!activityResumed || isFinishing() || isDestroyed()) return;
                 String state = response.optString("state", "UNKNOWN");
                 long expiresAt = response.optLong("expiresAt", 0L) * 1000L;
                 if (!com.vidiftmax.aibridgebrowser.remote.RemoteAudioSignalPolicy
@@ -203,7 +204,7 @@ public final class OperatorAudioActivity extends Activity {
             @Override public void onError(String message) {
                 checkingApprovalForStart = false;
                 serverExpiresAtMillis = 0L;
-                if (!isFinishing() && !isDestroyed()) {
+                if (activityResumed && !isFinishing() && !isDestroyed()) {
                     statusView.setText("Microfone bloqueado: não foi possível confirmar a aprovação atual. " + message);
                 }
             }
@@ -285,8 +286,16 @@ public final class OperatorAudioActivity extends Activity {
     }
 
     @Override protected void onStop() {
+        activityResumed = false;
+        checkingApprovalForStart = false;
+        serverExpiresAtMillis = 0L;
         endCall();
         super.onStop();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        activityResumed = true;
     }
 
     @Override protected void onDestroy() {
