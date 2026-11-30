@@ -88,6 +88,7 @@ public final class RemoteCommandPoller {
         running = false;
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
+        guard.stop();
     }
 
     private final Runnable pollTask = new Runnable() {
