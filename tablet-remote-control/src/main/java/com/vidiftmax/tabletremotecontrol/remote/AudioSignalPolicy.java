@@ -37,8 +37,8 @@ public final class AudioSignalPolicy {
             int line = payload.optInt("sdpMLineIndex", -1);
             if (candidate.isEmpty() || candidate.length() > MAX_CANDIDATE_LENGTH
                     || !candidate.startsWith("candidate:") || hasControlCharacters(candidate)
-                    || !(mid == JSONObject.NULL || mid instanceof String && ((String) mid).length() <= 64)
-                    || line < 0 || line > 32) return false;
+                    || !(mid == JSONObject.NULL || "audio".equals(mid) || "0".equals(mid))
+                    || line != 0) return false;
             if (extendedKeys) {
                 Object usernameFragment = payload.opt("usernameFragment");
                 return usernameFragment instanceof String && ((String) usernameFragment).length() <= 256;
