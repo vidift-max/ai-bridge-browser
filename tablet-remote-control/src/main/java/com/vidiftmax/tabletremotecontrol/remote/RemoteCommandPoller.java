@@ -77,7 +77,6 @@ public final class RemoteCommandPoller {
     private final Runnable pollTask = new Runnable() {
         @Override public void run() {
             if (!running) return;
-            long now = estimatedServerTimeSeconds();
             if (SystemClock.elapsedRealtime() >= leaseDeadlineElapsedMillis) {
                 fail("Prazo da sessão expirou. Execução remota encerrada.");
                 return;
@@ -125,7 +124,7 @@ public final class RemoteCommandPoller {
         long sequence = command.optLong("sequence", -1);
         long issuedAt = command.optLong("issuedAt", -1);
         long expiresAt = command.optLong("expiresAt", -1);
-        long now = System.currentTimeMillis() / 1000L;
+        long now = estimatedServerTimeSeconds();
         JSONObject payload = command.optJSONObject("payload");
 
         if (!UUID.matcher(commandId).matches() || command.optBoolean("expired", true)
