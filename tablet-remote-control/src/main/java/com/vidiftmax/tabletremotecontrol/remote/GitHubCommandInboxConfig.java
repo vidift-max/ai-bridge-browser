@@ -20,12 +20,8 @@ public final class GitHubCommandInboxConfig {
         requireSegment(repository, "repository");
         requireSegment(branch, "branch");
         requirePath(path);
-        if (bearerToken == null || bearerToken.trim().isEmpty()) {
-            throw new IllegalArgumentException("github bearer token required");
-        }
-        if (bearerToken.indexOf(' ') >= 0 || bearerToken.indexOf('\n') >= 0
-                || bearerToken.indexOf('\r') >= 0) {
-            throw new IllegalArgumentException("github bearer token contains whitespace");
+        if (bearerToken == null || !bearerToken.matches("[A-Za-z0-9_-]{20,512}")) {
+            throw new IllegalArgumentException("github bearer token invalid");
         }
         this.owner = owner;
         this.repository = repository;
