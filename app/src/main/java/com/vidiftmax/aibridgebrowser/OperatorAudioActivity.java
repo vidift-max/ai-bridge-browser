@@ -236,6 +236,7 @@ public final class OperatorAudioActivity extends Activity {
             call = new WebRtcAudioCall(this, localSession, pairingId, signaling,
                     new WebRtcAudioCall.Listener() {
                         @Override public void onState(String state) {
+                            if ("AUDIO_FOCUS_LOST_MIC_MUTED".equals(state)) muted = true;
                             statusView.setText("Chamada: " + state + " · sem gravação");
                             if ("REMOTE_SESSION_ENDED".equals(state)) serverExpiresAtMillis = 0L;
                             if ("ENDED".equals(state) || "FAILED".equals(state)) call = null;
