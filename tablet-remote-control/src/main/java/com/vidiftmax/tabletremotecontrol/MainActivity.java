@@ -2,6 +2,7 @@ package com.vidiftmax.tabletremotecontrol;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
@@ -25,6 +26,7 @@ import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuardRegistry;
 import com.vidiftmax.tabletremotecontrol.remote.RelaySetupStore;
+import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
 
 import org.json.JSONObject;
 
@@ -34,6 +36,7 @@ import org.json.JSONObject;
  */
 public final class MainActivity extends Activity {
     private static final int REQUEST_SCREEN_CAPTURE = 7101;
+    private static final int REQUEST_OWNER_APPROVAL_AUTH = 7102;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView status;
     private EditText relayUrlInput;
@@ -294,38 +297,71 @@ public final class MainActivity extends Activity {
                         + "Aprove somente se você iniciou este pareamento e reconhece o operador.")
                 .setCancelable(false)
                 .setNegativeButton("RECUSAR", (dialog, which) -> revokePairing())
-                .setPositiveButton("APROVAR", (dialog, which) -> {
-                    if (relayClient == null || pairingId == null) return;
-                    relayClient.approveAfterLocalConfirmation(pairingId,
-                            new RemoteControlRelayClient.Callback() {
-                        @Override public void onResult(JSONObject response) {
-                            polling = false;
-                            long expiresAt = response.optLong("expiresAt", 0);
-                            long expiresInSeconds = response.optLong("expiresInSeconds", 0);
-                            sessionExpiresAt = expiresAt;
-                            sessionExpiresIn = expiresInSeconds;
-                            commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
-                                    new RemoteCommandPoller.Listener() {
-                                @Override public void onStatus(String message) { status.setText(message); }
-                                @Override public void onStopped(String reason) {
-                                    stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
-                                    stopService(new Intent(MainActivity.this, ScreenVideoService.class));
-                                    status.setText(reason + " Captura/transmissão encerrada.");
-                                }
-                                @Override public void onFailure(String safeMessage) {
-                                    stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
-                                    stopService(new Intent(MainActivity.this, ScreenVideoService.class));
-                                    status.setText(safeMessage + " Captura/transmissão encerrada.");
-                                }
-                            });
-                            if (commandPoller.start(expiresAt, expiresInSeconds)) {
-                                status.setText("Sessão aprovada. Monitoramento de comandos ativo por prazo limitado. "
-                                        + "O vídeo da tela ainda não é transmitido.");
-                            }
-                        }
-                        @Override public void onError(String safeMessage) { status.setText(safeMessage); }
-                    });
-                }).show();
+                .setPositiveButton("APROVAR", (dialog, which) -> requestOwnerApprovalAuthentication())
+                .show();
+    }
+
+    /** Requires the Android device lock to confirm the owner's approval action. */
+    private void requestOwnerApprovalAuthentication() {
+        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
+        if (keyguard == null || !keyguard.isDeviceSecure()) {
+            status.setText("Aprovação bloqueada: configure um bloqueio de tela seguro no Android.");
+            approvalPromptShown = false;
+            return;
+        }
+        Intent confirmation = keyguard.createConfirmDeviceCredentialIntent(
+                "Aprovar sessão remota", "Confirme sua identidade para autorizar este operador.");
+        if (confirmation == null) {
+            status.setText("Aprovação bloqueada: autenticação local indisponível.");
+            approvalPromptShown = false;
+            return;
+        }
+        startActivityForResult(confirmation, REQUEST_OWNER_APPROVAL_AUTH);
+    }
+
+    /** Called only after successful Android device-credential confirmation. */
+    private void approveCurrentPairing() {
+        if (relayClient == null || pairingId == null) {
+            status.setText("Aprovação cancelada: pareamento indisponível.");
+            return;
+        }
+        if (!LocalRemoteControlSwitch.isEnabled()
+                || RemoteAccessibilityService.getConnectedInstance() == null) {
+            status.setText("Aprovação bloqueada: ative o controle local e confirme a disponibilidade do serviço de Acessibilidade antes de aprovar.");
+            approvalPromptShown = false;
+            return;
+        }
+        relayClient.approveAfterLocalConfirmation(pairingId,
+                new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                polling = false;
+                long expiresAt = response.optLong("expiresAt", 0);
+                long expiresInSeconds = response.optLong("expiresInSeconds", 0);
+                sessionExpiresAt = expiresAt;
+                sessionExpiresIn = expiresInSeconds;
+                commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
+                        new RemoteCommandPoller.Listener() {
+                    @Override public void onStatus(String message) { status.setText(message); }
+                    @Override public void onStopped(String reason) {
+                        stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                        stopService(new Intent(MainActivity.this, ScreenVideoService.class));
+                        status.setText(reason + " Captura/transmissão encerrada.");
+                    }
+                    @Override public void onFailure(String safeMessage) {
+                        stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                        stopService(new Intent(MainActivity.this, ScreenVideoService.class));
+                        status.setText(safeMessage + " Captura/transmissão encerrada.");
+                    }
+                });
+                if (commandPoller.start(expiresAt, expiresInSeconds)) {
+                    status.setText("Sessão aprovada após autenticação local. Monitoramento limitado ativo. O vídeo ainda não é transmitido.");
+                }
+            }
+            @Override public void onError(String safeMessage) {
+                status.setText(safeMessage);
+                approvalPromptShown = false;
+            }
+        });
     }
 
     private void stopRemote() {
@@ -405,6 +441,15 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_OWNER_APPROVAL_AUTH) {
+            if (resultCode == RESULT_OK) {
+                approveCurrentPairing();
+            } else {
+                approvalPromptShown = false;
+                status.setText("Aprovação cancelada ou não confirmada. Nenhuma sessão foi autorizada.");
+            }
+            return;
+        }
         if (requestCode != REQUEST_SCREEN_CAPTURE) return;
         if (resultCode != RESULT_OK || data == null) {
             status.setText("Captura não autorizada. Nenhuma tela foi capturada.");
