@@ -90,10 +90,14 @@ export async function handleAudioSignal(
       "SELECT signal_id AS signalId,sender_ai_id AS senderAiId,sender_sequence AS sequence,signal_type AS type,payload_json AS payloadJson,created_at AS createdAt,expires_at AS expiresAt " +
       "FROM remote_audio_signals WHERE pairing_id=? AND signal_id>? AND sender_ai_id<>? AND expires_at>? ORDER BY signal_id LIMIT 50",
     ).bind(pairing.pairing_id, after, principal.aiId, now).all<Record<string, unknown>>();
-    return response(200, { pairingId: pairing.pairing_id, signals: rows.results.map(row => ({
-      signalId: row.signalId, senderAiId: row.senderAiId, sequence: row.sequence, type: row.type,
-      payload: JSON.parse(String(row.payloadJson)), createdAt: row.createdAt, expiresAt: row.expiresAt,
-    })) });
+    const own = await env.DB.prepare(
+      "SELECT COALESCE(MAX(sender_sequence),0)+1 AS nextSequence FROM remote_audio_signals WHERE pairing_id=? AND sender_ai_id=?",
+    ).bind(pairing.pairing_id, principal.aiId).first<{ nextSequence: number }>();
+    return response(200, { pairingId: pairing.pairing_id, nextSenderSequence: own?.nextSequence || 1,
+      signals: rows.results.map(row => ({
+        signalId: row.signalId, senderAiId: row.senderAiId, sequence: row.sequence, type: row.type,
+        payload: JSON.parse(String(row.payloadJson)), createdAt: row.createdAt, expiresAt: row.expiresAt,
+      })) });
   }
   return error(405, "method_not_allowed");
 }
