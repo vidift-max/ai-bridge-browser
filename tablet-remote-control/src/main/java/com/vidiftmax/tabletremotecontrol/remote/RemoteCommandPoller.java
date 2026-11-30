@@ -100,44 +100,51 @@ public final class RemoteCommandPoller {
             }
             source.getCommands(pairingId, guard.lastSequence(), new RemoteCommandSource.Callback() {
                 @Override public void onResult(JSONObject response) {
-                    if (!running) return;
-                    if (!LocalRemoteControlSwitch.isEnabled()) {
-                        fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
-                        return;
-                    }
-                    if (response == null) {
-                        fail("Fonte de comandos retornou resposta vazia. Sessão encerrada.");
-                        return;
-                    }
-                    String state = response.optString("state", "UNKNOWN");
-                    if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
-                        fail("Fonte de comandos informou estado inválido. Sessão local encerrada.");
-                        return;
-                    }
-                    JSONArray commands = response.optJSONArray("commands");
-                    if (commands == null) {
-                        fail("Resposta da fonte de comandos inválida. Sessão encerrada.");
-                        return;
-                    }
-                    for (int i = 0; i < commands.length(); i++) {
-                        JSONObject command = commands.optJSONObject(i);
-                        if (command == null || !execute(command)) return;
-                        if (!running) return;
-                    }
-                    if ("STOPPED".equals(state)) {
-                        stopLocal("Fonte de comandos sinalizou STOPPED.");
-                        return;
-                    }
-                    if (running) handler.postDelayed(pollTask, POLL_INTERVAL_MS);
+                    handler.post(() -> handleResponse(response));
                 }
 
                 @Override public void onError(String safeMessage) {
-                    if (running) fail("Falha na fonte de comandos. " + safeMessage
-                            + " Sessão encerrada por segurança.");
+                    handler.post(() -> {
+                        if (running) fail("Falha na fonte de comandos. " + safeMessage
+                                + " Sessão encerrada por segurança.");
+                    });
                 }
             });
         }
     };
+
+    /** All command validation and Accessibility dispatch runs on the Android main thread. */
+    private void handleResponse(JSONObject response) {
+        if (!running) return;
+        if (!LocalRemoteControlSwitch.isEnabled()) {
+            fail("Controle remoto desativado pelo botão flutuante. Sessão encerrada.");
+            return;
+        }
+        if (response == null) {
+            fail("Fonte de comandos retornou resposta vazia. Sessão encerrada.");
+            return;
+        }
+        String state = response.optString("state", "UNKNOWN");
+        if (!"ACTIVE".equals(state) && !"STOPPED".equals(state)) {
+            fail("Fonte de comandos informou estado inválido. Sessão local encerrada.");
+            return;
+        }
+        JSONArray commands = response.optJSONArray("commands");
+        if (commands == null || ("STOPPED".equals(state) && commands.length() != 0)) {
+            fail("Resposta da fonte de comandos inválida. Sessão encerrada.");
+            return;
+        }
+        for (int i = 0; i < commands.length(); i++) {
+            JSONObject command = commands.optJSONObject(i);
+            if (command == null || !execute(command)) return;
+            if (!running) return;
+        }
+        if ("STOPPED".equals(state)) {
+            stopLocal("Fonte de comandos sinalizou STOPPED.");
+            return;
+        }
+        if (running) handler.postDelayed(pollTask, POLL_INTERVAL_MS);
+    }
 
     private boolean execute(JSONObject command) {
         String commandId = command.optString("commandId", "");
