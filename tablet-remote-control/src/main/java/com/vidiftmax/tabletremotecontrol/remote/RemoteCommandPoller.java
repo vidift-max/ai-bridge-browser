@@ -280,7 +280,7 @@ public final class RemoteCommandPoller {
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
         if (activeInstance == this) activeInstance = null;
-        LocalRemoteControlSwitch.setEnabled(false);
+        LocalRemoteControlSwitch.disableForSafety();
         stopLocalAndroidExecution();
         guard.stop();
         listener.onStopped(reason);
@@ -298,7 +298,7 @@ public final class RemoteCommandPoller {
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
         if (activeInstance == this) activeInstance = null;
-        LocalRemoteControlSwitch.setEnabled(false);
+        LocalRemoteControlSwitch.disableForSafety();
         stopLocalAndroidExecution();
         guard.failClosed();
         try {
