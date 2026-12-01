@@ -59,8 +59,8 @@ public final class LocalControlReadinessActivity extends Activity {
                 + "O pareamento GitHub agora possui uma tela própria com aprovação local pelo bloqueio "
                 + "de tela do Android. O polling só começa após essa aprovação e a configuração "
                 + "dos dois repositórios privados. O primeiro comando permitido é GET_DEVICE_STATUS.\n\n"
-                + "Nenhuma sessão remota está ativa. Não informe tokens fora das telas locais "
-                + "de configuração. A Cloudflare não é utilizada como transporte."
+                + "A permissão Accessibility permite ao Android fornecer a árvore da janela ativa para localizar o campo editável em foco e executar rolagem. O app não lê nem envia o texto já exibido; TYPE envia somente o texto recebido em comando permitido.\n\n"
+                + "O vídeo WebRTC e o inbox GitHub ainda são fluxos separados nesta versão; a captura desta tela é PNG única. Nenhuma sessão remota está ativa. Não informe tokens fora das telas locais de configuração. A Cloudflare não é utilizada como transporte do inbox."
         );
         explanation.setTextColor(Color.rgb(205, 211, 222));
         explanation.setTextSize(15);
