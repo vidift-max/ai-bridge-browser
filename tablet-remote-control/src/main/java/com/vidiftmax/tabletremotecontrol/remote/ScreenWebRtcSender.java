@@ -332,11 +332,18 @@ public final class ScreenWebRtcSender implements AutoCloseable {
         }
     }
 
-    /** Stops capture and best-effort notifies the paired operator. */
+    /** Stops local capture first, then best-effort notifies the paired operator. */
     public void stop() {
-        if (!closed.get()) {
-            signaling.send("SCREEN_STOP", new JSONObject(), signalingCallback());
-            close();
+        if (closed.compareAndSet(false, true)) {
+            releaseResources();
+            try {
+                signaling.send("SCREEN_STOP", new JSONObject(), new RemoteScreenSignalingClient.Callback() {
+                    @Override public void onResult(JSONObject response) { }
+                    @Override public void onError(String ignored) { }
+                });
+            } catch (RuntimeException ignored) {
+                // Local capture has already stopped; network notification is best-effort only.
+            }
         }
     }
 
