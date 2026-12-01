@@ -169,3 +169,34 @@ Após receber e comparar os três valores locais, planejar a primeira release as
 ### Limites respeitados
 
 Nenhum APK foi instalado; nenhum app foi desinstalado; nenhum dado foi limpo; nenhum identificador foi alterado; nenhuma chave foi criada/trocada; nenhum merge, deploy, reset ou force-push ocorreu; nenhum serviço pago foi ativado; nenhuma ação física no tablet foi alegada.
+
+
+## Correção de contexto do produto — AI Phone integrado ao AI Bridge Browser
+
+**Correção registrada após esclarecimento do proprietário.**
+
+O AI Phone não deve ser tratado nesta auditoria como um aplicativo Android independente a ser localizado no App Manager. A experiência AI Phone agora está integrada ao aplicativo AI Bridge Browser, acessível pela tela **Configurações**. Portanto, a identidade Android que precisa ser comparada com o APK de atualização é a identidade do pacote instalado **AI Bridge Browser**, que contém a integração AI Phone.
+
+Evidências verificadas no código da branch:
+
+- `app/build.gradle.kts` define o pacote principal `com.vidiftmax.aibridgebrowser`.
+- `AndroidManifest.xml` define o rótulo `AI Bridge Browser`, com `MainActivity` como launcher e `SettingsActivity` como tela interna.
+- `MainActivity` abre `SettingsActivity` pelo menu "Configurações".
+- `SettingsActivity` contém as seções de integração **AI PHONE** e **AI MESSENGER**, controles de habilitação, revalidação de identidade/conexão e configuração de credenciais.
+- `AiPhoneCredentialVault` armazena o token cifrado AES/GCM em SharedPreferences, usando chave mantida no Android Keystore.
+- `HomeActivity` permanece declarada como atividade interna e contém uma tela AI-PHONE anterior/alternativa, mas não é o launcher atual. A presença dessa classe não significa que exista um segundo pacote AI Phone instalado.
+- `tablet-remote-control/build.gradle.kts` define o pacote separado `com.vidiftmax.tabletremotecontrol`. Esse aplicativo independente é o Tablet Remote Control e não é o AI Phone integrado.
+
+### Correção da evidência local solicitada
+
+A solicitação anterior para abrir no App Manager um aplicativo chamado "AI Phone" foi imprecisa e fica substituída por esta instrução:
+
+No App Manager, abrir os detalhes do aplicativo **AI Bridge Browser** instalado e obter somente:
+
+1. Package Name / applicationId.
+2. Version Code ou versão instalada.
+3. SHA-256 do certificado de assinatura.
+
+O valor esperado no código-fonte para Package Name é `com.vidiftmax.aibridgebrowser`, mas ainda precisa ser confirmado contra o pacote realmente instalado. Não assumir que o instalado corresponde ao HEAD atual, pois o usuário ainda não instalou a atualização de APK anteriormente analisada.
+
+Nenhuma alteração no código, pacote, launcher, assinatura ou instalação foi feita por esta correção. O resultado geral permanece **BLOCKED para atualização**, até comparar os dados públicos do AI Bridge Browser instalado com um release assinado e compatível.
