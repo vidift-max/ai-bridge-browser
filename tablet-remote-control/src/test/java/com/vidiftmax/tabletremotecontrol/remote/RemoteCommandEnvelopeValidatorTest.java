@@ -113,6 +113,18 @@ public class RemoteCommandEnvelopeValidatorTest {
                 new JSONObject().put("direction", "FORWARD").put("amount", 2)));
     }
 
+    @Test public void acceptsRemoteStopWithEmptyPayload() throws Exception {
+        JSONObject stop = validTap()
+                .put("type", "STOP")
+                .put("payload", new JSONObject());
+        assertTrue(RemoteCommandEnvelopeValidator.validEnvelope(stop));
+    }
+
+    @Test public void rejectsRemoteStopWithUnexpectedPayload() throws Exception {
+        assertFalse(RemoteCommandEnvelopeValidator.valid("STOP",
+                new JSONObject().put("force", true)));
+    }
+
     @Test public void systemCommandsRequireEmptyPayload() throws Exception {
         assertTrue(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject()));
         assertFalse(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject("{\"x\":0}")));
