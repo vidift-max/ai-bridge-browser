@@ -93,6 +93,7 @@ public final class RemoteCommandPoller {
         running = false;
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
+        stopLocalAndroidExecution();
         guard.stop();
     }
 
@@ -187,7 +188,6 @@ public final class RemoteCommandPoller {
         if ("STOP".equals(type)) {
             listener.onCommandResult(command.optString("commandId"), sequence,
                     "STOPPED", "REMOTE_STOP");
-            guard.stop();
             stopLocal("STOP recebido do operador.");
             return false;
         }
@@ -262,8 +262,15 @@ public final class RemoteCommandPoller {
         running = false;
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
+        stopLocalAndroidExecution();
         guard.stop();
         listener.onStopped(reason);
+    }
+
+    /** Local fail-closed shutdown; deliberately independent of the GitHub transport. */
+    private void stopLocalAndroidExecution() {
+        RemoteAccessibilityService.cancelPendingGestures();
+        com.vidiftmax.tabletremotecontrol.ScreenCaptureService.stopActiveCapture();
     }
 
     private void fail(String safeMessage) {
@@ -271,6 +278,7 @@ public final class RemoteCommandPoller {
         running = false;
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
+        stopLocalAndroidExecution();
         guard.failClosed();
         try {
             source.stop(pairingId, new RemoteCommandSource.Callback() {
