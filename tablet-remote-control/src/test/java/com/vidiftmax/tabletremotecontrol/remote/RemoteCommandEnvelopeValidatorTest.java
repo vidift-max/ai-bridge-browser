@@ -74,9 +74,9 @@ public class RemoteCommandEnvelopeValidatorTest {
     @Test public void validatesSwipeDurationBounds() throws Exception {
         String prefix = "{\"x1\":0,\"y1\":0,\"x2\":1,\"y2\":1,\"duration_ms\":";
         assertTrue(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "50}")));
-        assertTrue(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "10000}")));
+        assertTrue(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "2000}")));
         assertFalse(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "49}")));
-        assertFalse(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "10001}")));
+        assertFalse(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "2001}")));
         assertFalse(RemoteCommandEnvelopeValidator.valid("SWIPE", new JSONObject(prefix + "50.5}")));
     }
 
