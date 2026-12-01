@@ -105,3 +105,60 @@ Android's public `AccessibilityService` API does not expose a dedicated `cancelA
 ### CI status
 
 The Android Build, Remote Control Relay Validation, and Cloudflare Worker Typecheck workflows were automatically queued for the latest implementation commits. Their final conclusions must be read from the corresponding run IDs before this report can claim success. Earlier Android Build #2723 passed on the previous HEAD only; that result does not certify these later changes.
+
+## Mission 551–560 implementation update (2026-12-01)
+
+### CI reconciliation
+
+- Branch HEAD at start of mission: `9591d2687f5966a1270de04aafd2ad49fadb5e2a`.
+- PR #268 remains open, Draft, unmerged; base branch remains `feat/standalone-tablet-remote-control-apk`.
+- On that HEAD, Android Build (PR), Remote Control Relay Validation, and Cloudflare Worker Typecheck all completed successfully.
+- A separate push-triggered Android Build failed before compilation/tests because Maven Central returned no artifact for `io.github.webrtc-sdk:android:150.7871.09`. The same commit's PR build succeeded. No dependency version was changed because the artifact is listed in Maven Central and a PR build resolved it; treat the push failure as a transient repository/propagation failure unless it recurs.
+- The passing PR build produced debug and unsigned-release-audit artifacts. The report's `GITHUB_SHA` is the PR merge ref SHA, not the source branch HEAD; do not conflate the two.
+
+### Artifact evidence from the passing PR run
+
+- Workflow run: `46580171592`.
+- Debug artifact ID: `15455040819`.
+- Unsigned release audit artifact ID: `15453709875`.
+- Debug APK SHA-256: `e2819e93c5eb161241b35c48cd7ead5461c715afcf206893e86e57810d9f807f`.
+- Unsigned release APK SHA-256: `06bf5c760fba29dbd76c808915c79c046a427bd4a7aeb9207709f975157a75c4`.
+- Package: `com.vidiftmax.tabletremotecontrol`; version `0.1.0`, code `1`; minSdk 29, targetSdk 35; native ABIs arm64-v8a and armeabi-v7a.
+- Debug APK uses APK Signature Scheme v2 and an ephemeral Android Debug certificate with SHA-256 `fbca9f755b9e3319acd6ce06ef3df14fcadcaf489d011d3c90dfc1f5b039469b`.
+- The prior #2723 debug APK had a different debug certificate SHA-256 `a4ecb2f9bcc43aca04f7345a03cd1fddfcfe110d29d0f487257397b07a4398a5`. Therefore the new CI debug APK is not a safe in-place update to that earlier debug installation. Debug artifacts are test-only.
+- Release audit is unsigned and not installable. No signed release APK exists from this run.
+
+### Release certificate pinning
+
+- The workflow now reads the optional public repository Actions variable `TABLET_RELEASE_CERT_SHA256`.
+- If present, the workflow compares the normalized 64-hex fingerprint to the actual APK signer certificate SHA-256. A mismatch fails the job.
+- If absent, the workflow labels any signed artifact `UNPINNED-NOT-FOR-INSTALL`; this is inspection-only and cannot be mistaken for a verified compatible update.
+- Existing protected secrets remain `TABLET_RELEASE_KEYSTORE_BASE64`, `TABLET_RELEASE_STORE_PASSWORD`, `TABLET_RELEASE_KEY_ALIAS`, and `TABLET_RELEASE_KEY_PASSWORD`.
+- GitHub connector access does not expose secret values or confirm whether they are configured. Their presence remains unknown. No keystore or secret was created or committed by this mission.
+
+### STOP hardening
+
+- Remote STOP now performs local session shutdown before invoking receipt publication.
+- Session shutdown removes pending poll callbacks, ends the session generation, closes the local lease guard, stops the one-shot capture service, and requests shutdown of the WebRTC screen-video service.
+- The screen-video service now has an in-process stop hook. WebRTC sender releases local capture/peer resources before attempting best-effort remote STOP signaling.
+- Screen-capture and screen-video stop hooks execute synchronously when already on Android's main thread; they do not wait for network acknowledgment.
+- Maximum remote SWIPE duration was reduced from 10,000 ms to 2,000 ms in both validator and executor. This bounds an in-progress swipe but does not create an Android API for cancelling a dispatched gesture immediately.
+- Added/updated validator test for the 2,000 ms maximum.
+
+### Android Accessibility disclosure
+
+- The service configuration now sets `canRetrieveWindowContent=true`, because TYPE and SCROLL call `getRootInActiveWindow()`; with the previous false value those actions could not reliably work.
+- The app disclosure now explains that Android provides the active window node tree only to locate the focused editable field and perform scrolling. The implementation does not read back or transmit existing displayed text; TYPE supplies only the text included in an allowed command.
+- This is a sensitive Accessibility capability and may affect Play Protect review. It must not be hidden or described as a disability accessibility tool.
+
+### Remaining architectural blockers
+
+- The GitHub Inbox session coordinator starts the GitHub command poller and private receipt path, but it does not start the WebRTC screen-video service.
+- The WebRTC video sender/viewer are currently composed through the separate relay/MainActivity/OperatorActivity path. The launcher readiness screen still provides a one-shot PNG capture, not a live video view attached to the GitHub Inbox session.
+- Consequently, GitHub Inbox command execution and live screen viewing are not yet a single proven GPT-6 ↔ tablet session. The relay credentials/configuration and signaling channel would need to be explicitly composed with the approved GitHub session, or a separate approved screenshot request/receipt protocol would need to be implemented.
+- The command envelope still has structural validation, pairing/device binding, monotonic sequence, UUID, expiry and lease checks, but no individual owner signature. Cryptographic signing is not complete. It requires a versioned protocol and a signer available to the command publisher; placing a private signing key in the Android APK or a GitHub repository is prohibited.
+- The owner-installed certificate cannot be queried remotely by the current tooling. Compatibility remains unconfirmed until the tablet reports the installed package signer fingerprint and version.
+
+### Next validation
+
+The latest commits automatically queued new Android Build, Relay Validation and Cloudflare Typecheck workflows. Their results must be checked against the final branch HEAD before this mission can claim CI completion.
