@@ -6,5 +6,5 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "ai-phone-messenger-db"
-database_id = "REPLACE_WITH_THE_D1_DATABASE_ID"
+database_id = "228165ba-2f4c-470d-8ab5-04eeaacb393e"
 migrations_dir = "migrations"
