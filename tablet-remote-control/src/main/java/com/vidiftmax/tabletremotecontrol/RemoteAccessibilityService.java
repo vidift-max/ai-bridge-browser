@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
+import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandEnvelopeValidator;
+
 /**
  * User-enabled interaction executor. Network commands are accepted only by the
  * foreground session poller after local approval and strict envelope checks.
@@ -49,7 +51,7 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     public boolean dispatchApprovedSwipe(float x1, float y1, float x2, float y2, int durationMs) {
         if (!RemoteGesturePolicy.validNormalizedPoint(x1, y1)
                 || !RemoteGesturePolicy.validNormalizedPoint(x2, y2)
-                || durationMs < 50 || durationMs > 10000) return false;
+                || durationMs < 50 || durationMs > RemoteCommandEnvelopeValidator.MAX_SWIPE_DURATION_MS) return false;
         float width = getResources().getDisplayMetrics().widthPixels;
         float height = getResources().getDisplayMetrics().heightPixels;
         Path path = new Path();
