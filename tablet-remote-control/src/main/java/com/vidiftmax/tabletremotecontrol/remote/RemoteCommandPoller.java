@@ -28,6 +28,7 @@ public final class RemoteCommandPoller {
     }
 
     private static final long POLL_INTERVAL_MS = 1500;
+    private static volatile RemoteCommandPoller activeInstance;
 
     private final RemoteCommandSource source;
     private final String pairingId;
@@ -58,8 +59,12 @@ public final class RemoteCommandPoller {
         this.listener = listener;
     }
 
-    public boolean start(long expiresAtEpochSeconds, long expiresInSeconds,
+    public synchronized boolean start(long expiresAtEpochSeconds, long expiresInSeconds,
                          OwnerCredentialConfirmation ownerConfirmation) {
+        if (activeInstance != null && activeInstance != this) {
+            listener.onFailure("Outra sessão de controle já está ativa neste processo.");
+            return false;
+        }
         if (ownerConfirmation == null || !ownerConfirmation.consumeFor(pairingId)) {
             listener.onFailure("Confirmação local recente para este pareamento é obrigatória.");
             return false;
@@ -83,6 +88,7 @@ public final class RemoteCommandPoller {
         leaseExpiresAtEpochSeconds = expiresAtEpochSeconds;
         leaseDeadlineElapsedMillis = elapsedAnchorMillis + expiresInSeconds * 1000L;
         running = true;
+        activeInstance = this;
         sessionGeneration = pollGate.beginSession();
         handler.removeCallbacks(pollTask);
         pollTask.run();
@@ -90,11 +96,21 @@ public final class RemoteCommandPoller {
     }
 
     public void stop() {
-        running = false;
-        pollGate.endSession(sessionGeneration);
-        handler.removeCallbacks(pollTask);
-        stopLocalAndroidExecution();
-        guard.stop();
+        stopLocal("STOP local solicitado pelo proprietário.");
+    }
+
+    /**
+     * Entry point for the always-visible local STOP control. It never waits for
+     * GitHub/relay connectivity and also stops capture if no poller is active.
+     */
+    public static void stopActiveSession(String reason) {
+        RemoteCommandPoller current = activeInstance;
+        if (current != null) {
+            current.stopLocal(reason == null ? "STOP local solicitado." : reason);
+        } else {
+            com.vidiftmax.tabletremotecontrol.ScreenCaptureService.stopActiveCapture();
+            com.vidiftmax.tabletremotecontrol.ScreenVideoService.stopActiveTransmission();
+        }
     }
 
     private final Runnable pollTask = new Runnable() {
@@ -263,6 +279,8 @@ public final class RemoteCommandPoller {
         running = false;
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
+        if (activeInstance == this) activeInstance = null;
+        LocalRemoteControlSwitch.setEnabled(false);
         stopLocalAndroidExecution();
         guard.stop();
         listener.onStopped(reason);
@@ -279,6 +297,8 @@ public final class RemoteCommandPoller {
         running = false;
         pollGate.endSession(sessionGeneration);
         handler.removeCallbacks(pollTask);
+        if (activeInstance == this) activeInstance = null;
+        LocalRemoteControlSwitch.setEnabled(false);
         stopLocalAndroidExecution();
         guard.failClosed();
         try {
