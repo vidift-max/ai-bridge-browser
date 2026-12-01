@@ -23,7 +23,6 @@ public final class RemoteCommandPoller {
         void onStatus(String message);
         void onStopped(String reason);
         void onFailure(String safeMessage);
-        /** Optional structured event for a separate receipt transport. */
         default void onCommandResult(String commandId, long sequence,
                                      String result, String errorCode) { }
     }
@@ -61,15 +60,10 @@ public final class RemoteCommandPoller {
 
     public boolean start(long expiresAtEpochSeconds, long expiresInSeconds,
                          OwnerCredentialConfirmation ownerConfirmation) {
-        // The one-use proof is issued only by the owner Activity after the
-        // exact pairing's Android credential challenge returns RESULT_OK.
         if (ownerConfirmation == null || !ownerConfirmation.consumeFor(pairingId)) {
             listener.onFailure("Confirmação local recente para este pareamento é obrigatória.");
             return false;
         }
-        // Do not create an ACTIVE lease unless the owner has explicitly enabled
-        // the local master switch. Read-only status queries work without
-        // Accessibility; gesture dispatch checks the service at execution time.
         if (!LocalRemoteControlSwitch.isEnabled()) {
             listener.onFailure("O controle local não foi habilitado pelo proprietário. Sessão não iniciada.");
             return false;
@@ -115,7 +109,7 @@ public final class RemoteCommandPoller {
             }
             final long requestSession = sessionGeneration;
             final long requestId = pollGate.beginRequest(requestSession);
-            if (requestId < 0) return; // A previous bounded read is still in flight.
+            if (requestId < 0) return;
             try {
                 source.getCommands(pairingId, guard.lastSequence(), new RemoteCommandSource.Callback() {
                     @Override public void onResult(JSONObject response) {
@@ -128,8 +122,8 @@ public final class RemoteCommandPoller {
                     @Override public void onError(String safeMessage) {
                         handler.post(() -> {
                             if (!pollGate.complete(requestSession, requestId) || !running) return;
-                            fail("Falha na fonte de comandos. "
-                                    + safeMessage + " Sessão encerrada por segurança.");
+                            fail("Falha na fonte de comandos. " + safeMessage
+                                    + " Sessão encerrada por segurança.");
                         });
                     }
                 });
@@ -140,7 +134,6 @@ public final class RemoteCommandPoller {
         }
     };
 
-    /** All command validation and Accessibility dispatch runs on the Android main thread. */
     private void handleResponse(JSONObject response) {
         if (!running) return;
         if (!LocalRemoteControlSwitch.isEnabled()) {
@@ -200,8 +193,6 @@ public final class RemoteCommandPoller {
         }
 
         if ("GET_DEVICE_STATUS".equals(type)) {
-            // Read-only handshake: no screen contents, personal data, or secrets.
-            // Accessibility is intentionally not required for this command.
             listener.onCommandResult(command.optString("commandId"), sequence, "SUCCESS", null);
             listener.onStatus("GET_DEVICE_STATUS executado: pareamento ativo, lease válida, "
                     + "controle local habilitado; Accessibility "
@@ -231,6 +222,12 @@ public final class RemoteCommandPoller {
                         (float) payload.optDouble("y2", -1),
                         payload.optInt("duration_ms", -1));
                 break;
+            case "TYPE":
+                accepted = service.dispatchApprovedType(payload.optString("text", ""));
+                break;
+            case "SCROLL":
+                accepted = service.dispatchApprovedScroll(payload.optString("direction", ""));
+                break;
             case "BACK":
                 accepted = service.performApprovedGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);
                 break;
@@ -250,7 +247,8 @@ public final class RemoteCommandPoller {
             return false;
         }
         listener.onCommandResult(command.optString("commandId"), sequence, "SUCCESS", null);
-        listener.onStatus("Comando " + type + " validado e enviado ao Android (sequência " + sequence + ").");
+        listener.onStatus("Comando " + type + " validado e enviado ao Android (sequência "
+                + sequence + ").");
         return true;
     }
 
@@ -280,7 +278,6 @@ public final class RemoteCommandPoller {
                 @Override public void onError(String ignored) { }
             });
         } catch (RuntimeException ignored) {
-            // Local fail-closed state must not depend on transport shutdown.
         }
         listener.onFailure(safeMessage);
     }
