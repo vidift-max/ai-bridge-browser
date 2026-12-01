@@ -73,6 +73,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tablet-remote-control-debug-apk
-          path: tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk
+          path: |
+            tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk
+            tablet-remote-control-apk-security-report.txt
           if-no-files-found: error
           retention-days: 7
