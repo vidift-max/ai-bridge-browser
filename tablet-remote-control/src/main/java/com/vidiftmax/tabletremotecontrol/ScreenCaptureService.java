@@ -55,7 +55,8 @@ public final class ScreenCaptureService extends Service {
     public static void stopActiveCapture() {
         ScreenCaptureService service = activeInstance;
         if (service != null) {
-            service.mainHandler.post(service::stopCapture);
+            if (Looper.myLooper() == Looper.getMainLooper()) service.stopCapture();
+            else service.mainHandler.post(service::stopCapture);
         }
     }
 
