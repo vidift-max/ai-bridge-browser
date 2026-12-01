@@ -31,7 +31,11 @@ public final class ScreenVideoService extends Service {
     public static void stopActiveTransmission() {
         ScreenVideoService service = activeInstance;
         if (service != null) {
-            service.mainHandler.post(service::stopTransmissionLocally);
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                service.stopTransmissionLocally();
+            } else {
+                service.mainHandler.post(service::stopTransmissionLocally);
+            }
         }
     }
 
