@@ -38,13 +38,13 @@ In **Tablet Remote Control → Local Control Readiness**:
 1. Open **Configurar credencial de leitura do inbox**.
    - Owner: your GitHub owner login.
    - Repository: `ai-bridge-command-inbox`.
-   - Branch: `main`.
+   - Branch: `v2-saas-alpha`.
    - Path: `inbox/AI-01.json`.
    - Save the target and separately store the inbox read-only token.
 2. Open **Configurar canal privado de respostas**.
    - Owner: same GitHub owner login.
    - Repository: `ai-bridge-private-receipts`.
-   - Branch: `main`.
+   - Branch: `v2-saas-alpha`.
    - Root: `receipts`.
    - Device ID: choose a stable opaque ID, e.g. `tablet_ai01_001` (8–64 letters, digits, underscore or hyphen).
    - Save the target and separately store the receipt token.
@@ -56,20 +56,31 @@ Saving credentials alone does not start polling.
 
 ## 4. Exact first inbox document
 
-After the owner has configured the repositories and provided the Pairing ID to GPT-6, the command inbox file must have this JSON structure. Replace placeholders with the actual values; do not commit a sample command with fake identities.
+Before local approval, GPT-6 prepares only this preflight document using the actual values supplied from the tablet. The command list must remain empty:
 
 ```json
 {
   "state": "ACTIVE",
   "pairingId": "<PAIRING_ID_FROM_TABLET>",
   "deviceId": "<DEVICE_ID_CONFIGURED_ON_TABLET>",
+  "commands": []
+}
+```
+
+After the tablet shows the exact pairing as locally approved and the session as active, GPT-6 may publish the first command by replacing the empty list with exactly one command:
+
+```json
+{
+  "state": "ACTIVE",
+  "pairingId": "<APPROVED_PAIRING_ID>",
+  "deviceId": "<CONFIGURED_DEVICE_ID>",
   "commands": [
     {
       "commandId": "<UUID>",
       "type": "GET_DEVICE_STATUS",
       "sequence": 1,
-      "issuedAt": 1790000000,
-      "expiresAt": 1790000030,
+      "issuedAt": "<CURRENT_UNIX_EPOCH_SECONDS>",
+      "expiresAt": "<ISSUED_AT_PLUS_AT_MOST_30_SECONDS>",
       "expired": false,
       "payload": {}
     }
@@ -77,11 +88,11 @@ After the owner has configured the repositories and provided the Pairing ID to G
 }
 ```
 
-- `pairingId` must exactly match the locally approved pairing.
-- `deviceId` must exactly match the receipt destination's configured device ID.
+- `pairingId` must exactly match the pairing approved locally on the tablet.
+- `deviceId` must exactly match the receipt destination's configured logical device ID.
 - `commandId` must be a UUID.
 - `sequence` begins at 1 and increases by exactly one for each command in the session.
-- Timestamps are Unix epoch seconds. `expiresAt` must be after `issuedAt`, no more than 30 seconds after issuance, and within the approved lease.
+- Timestamps are real Unix epoch seconds. `expiresAt` must be after `issuedAt`, no more than 30 seconds after issuance, and within the approved lease. Never use example or fabricated timestamps in a live command.
 - `GET_DEVICE_STATUS` requires an empty payload.
 - The inbox document has exactly four top-level keys: `state`, `pairingId`, `deviceId`, `commands`.
 
