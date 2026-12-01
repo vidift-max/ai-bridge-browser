@@ -79,7 +79,7 @@ jobs:
           APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
           test -s "$APK"
           "$APKSIGNER" verify --verbose --print-certs "$APK" | tee /tmp/release-signature.txt
-          CERT_SHA256="$(awk -F': ' '/certificate SHA-256 digest:/{print tolower($2); exit}' /tmp/release-signature.txt | tr -d ':')"
+          CERT_SHA256="$(awk -F': ' '/certificate SHA-256 digest:/{print tolower($NF); exit}' /tmp/release-signature.txt | tr -d ':')"
           EXPECTED_CERT_SHA256="$(printf '%s' "${TABLET_RELEASE_EXPECTED_CERT_SHA256:-}" | tr -d ' :\r\n' | tr '[:upper:]' '[:lower:]')"
           if [[ -n "$EXPECTED_CERT_SHA256" ]]; then
             [[ "$EXPECTED_CERT_SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "TABLET_RELEASE_CERT_SHA256 must be a 64-character SHA-256 fingerprint." >&2; exit 1; }
