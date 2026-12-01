@@ -25,12 +25,45 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
+      - name: Run unit tests
+        run: gradle :app:testDebugUnitTest
       - name: Build debug APK
         run: gradle :app:assembleDebug
-      - name: Upload debug APK artifact
+      - name: Verify APK metadata, signature, and digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK_ROOT"
+          BUILD_TOOLS_DIR="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -n "$BUILD_TOOLS_DIR"
+          test -x "$BUILD_TOOLS_DIR/apksigner"
+          test -x "$BUILD_TOOLS_DIR/aapt"
+          mkdir -p validation
+          {
+            echo "APK=$APK"
+            echo "APK_SIZE_BYTES=$(stat -c%s "$APK")"
+            echo
+            echo "=== SHA-256 ==="
+            sha256sum "$APK"
+            echo
+            echo "=== SIGNATURE VERIFICATION ==="
+            "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$APK"
+            echo
+            echo "=== PACKAGE BADGING ==="
+            "$BUILD_TOOLS_DIR/aapt" dump badging "$APK"
+            echo
+            echo "=== DECLARED PERMISSIONS ==="
+            "$BUILD_TOOLS_DIR/aapt" dump permissions "$APK"
+          } | tee validation/apk-validation.txt
+      - name: Upload APK and validation evidence
         uses: actions/upload-artifact@v4
         with:
           name: ai-bridge-browser-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            validation/apk-validation.txt
           if-no-files-found: error
           retention-days: 7
