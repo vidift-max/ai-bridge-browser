@@ -18,6 +18,14 @@ public final class RemoteAccessibilityService extends AccessibilityService {
         return connectedInstance;
     }
 
+    /** Cancels any in-flight gesture as soon as the local or remote STOP is processed. */
+    public static void cancelPendingGestures() {
+        RemoteAccessibilityService service = connectedInstance;
+        if (service != null) {
+            service.cancelAllGestures();
+        }
+    }
+
     @Override public void onServiceConnected() {
         super.onServiceConnected();
         connectedInstance = this;
