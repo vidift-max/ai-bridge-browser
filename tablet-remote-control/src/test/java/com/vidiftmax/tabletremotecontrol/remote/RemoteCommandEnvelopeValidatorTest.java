@@ -92,6 +92,27 @@ public class RemoteCommandEnvelopeValidatorTest {
                 new JSONObject().put("includeScreen", true)));
     }
 
+    @Test public void acceptsTypeAndScrollPayloads() throws Exception {
+        assertTrue(RemoteCommandEnvelopeValidator.valid("TYPE",
+                new JSONObject().put("text", "Cloudflare")));
+        assertTrue(RemoteCommandEnvelopeValidator.valid("SCROLL",
+                new JSONObject().put("direction", "FORWARD")));
+        assertTrue(RemoteCommandEnvelopeValidator.valid("SCROLL",
+                new JSONObject().put("direction", "BACKWARD")));
+    }
+
+    @Test public void rejectsUnsafeTypeAndScrollPayloads() throws Exception {
+        assertFalse(RemoteCommandEnvelopeValidator.valid("TYPE", new JSONObject()));
+        assertFalse(RemoteCommandEnvelopeValidator.valid("TYPE",
+                new JSONObject().put("text", "").put("extra", true)));
+        assertFalse(RemoteCommandEnvelopeValidator.valid("TYPE",
+                new JSONObject().put("text", "x".repeat(2001))));
+        assertFalse(RemoteCommandEnvelopeValidator.valid("SCROLL",
+                new JSONObject().put("direction", "UP")));
+        assertFalse(RemoteCommandEnvelopeValidator.valid("SCROLL",
+                new JSONObject().put("direction", "FORWARD").put("amount", 2)));
+    }
+
     @Test public void systemCommandsRequireEmptyPayload() throws Exception {
         assertTrue(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject()));
         assertFalse(RemoteCommandEnvelopeValidator.valid("BACK", new JSONObject("{\"x\":0}")));
