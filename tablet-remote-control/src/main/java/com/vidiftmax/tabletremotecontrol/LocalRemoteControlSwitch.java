@@ -19,4 +19,9 @@ public final class LocalRemoteControlSwitch {
     static void setEnabled(boolean value) {
         enabled = value;
     }
+
+    /** Safety-only public transition: any component may disable, never enable, remote control. */
+    public static void disableForSafety() {
+        enabled = false;
+    }
 }
