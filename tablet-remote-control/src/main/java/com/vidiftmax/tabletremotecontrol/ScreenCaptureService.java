@@ -49,6 +49,21 @@ public final class ScreenCaptureService extends Service {
     private boolean uploadOneFrame;
     private OwnerApprovedScreenCapture captureConsent;
     private GitHubReceiptPublisher receiptPublisher;
+    private static volatile ScreenCaptureService activeInstance;
+
+    /** Stops the active MediaProjection capture without requiring network access. */
+    public static void stopActiveCapture() {
+        ScreenCaptureService service = activeInstance;
+        if (service != null) {
+            service.mainHandler.post(service::stopCapture);
+        }
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        activeInstance = this;
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -158,6 +173,7 @@ public final class ScreenCaptureService extends Service {
 
     @Override public void onDestroy() {
         stopCapture();
+        if (activeInstance == this) activeInstance = null;
         super.onDestroy();
     }
 
