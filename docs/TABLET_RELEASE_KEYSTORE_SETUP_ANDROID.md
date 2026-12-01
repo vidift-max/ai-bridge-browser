@@ -1,22 +1,18 @@
 # Configuração segura da chave de lançamento pelo Android
 
-Este procedimento é preparado para ser executado no próprio tablet, sem PC. **Não crie uma chave antes de verificar se o pacote `com.vidiftmax.tabletremotecontrol` já está instalado e qual certificado o assina.** Uma nova chave não consegue atualizar um aplicativo assinado por outro certificado.
+Este procedimento é preparado para ser executado no próprio tablet, sem PC.
 
-## 1. Verificação obrigatória antes de gerar
+## Estado confirmado do proprietário
 
-No tablet, use um gerenciador de aplicativos que mostre os detalhes de assinatura para verificar:
+O proprietário confirmou que o pacote `com.vidiftmax.tabletremotecontrol` **ainda não está instalado** no tablet. Portanto, não há certificado de instalação anterior desse pacote a preservar para a primeira instalação.
 
-- Package: `com.vidiftmax.tabletremotecontrol`
-- VersionName e VersionCode
-- SHA-256 do certificado de assinatura
+Isso não altera a regra de compatibilidade do AI Bridge Browser: seu package, dados e certificado existentes devem permanecer intactos. O Tablet Remote Control é um pacote separado.
 
-Se esse pacote não estiver instalado, registre isso. Se estiver instalado, guarde o fingerprint. Não desinstale, não limpe dados e não tente instalar APK com certificado diferente.
+## 1. Criar a primeira identidade de lançamento
 
-Os APKs debug do CI são assinados com chaves temporárias de runner. Os certificados mudaram entre os artefatos #2723 e #9591; esses APKs debug não são uma identidade de atualização estável.
+Antes de gerar a chave, confirme novamente no próprio tablet que o pacote `com.vidiftmax.tabletremotecontrol` continua ausente. Não é necessário procurar um certificado anterior para esse pacote enquanto ele não estiver instalado.
 
-## 2. Gerar uma única chave, somente se for seguro prosseguir
-
-Uma opção gratuita no Android é usar Termux e OpenJDK, sem enviar a chave a sites de terceiros:
+Use Termux e OpenJDK localmente, sem enviar a chave a sites de terceiros:
 
 1. Instale Termux de uma fonte oficial e abra o terminal.
 2. Instale as ferramentas:
@@ -34,7 +30,7 @@ Uma opção gratuita no Android é usar Termux e OpenJDK, sem enviar a chave a s
 
 Não gere outra chave em builds futuros. Perder o keystore significa perder a capacidade de atualizar o mesmo pacote com essa identidade.
 
-## 3. Configurar GitHub Actions sem revelar segredos
+## 2. Configurar GitHub Actions sem revelar segredos
 
 No GitHub, abra o repositório `vidift-max/ai-bridge-browser` e navegue para:
 
@@ -59,9 +55,9 @@ Crie também uma **Repository Variable** pública, não um secret:
 
 A variável pública permite ao workflow verificar que cada APK usa exatamente o certificado previamente conferido pelo proprietário.
 
-## 4. Executar e interpretar o workflow
+## 3. Executar e interpretar o workflow
 
-Somente depois de verificar a instalação existente, criar backup e configurar os valores, abra:
+Somente depois de criar e verificar o backup e configurar os valores, abra:
 
 **Actions → Tablet Remote Control Release → Run workflow**
 
@@ -69,10 +65,16 @@ Resultados esperados:
 
 - Sem os quatro secrets: somente auditoria release sem assinatura; não instalar.
 - Com secrets e sem fingerprint público: APK assinado, mas marcado UNPINNED — somente inspeção, não instalar.
-- Com secrets e fingerprint correspondente: artefato assinado com certificado fixado. Ainda é necessário comparar o certificado com o instalado, confirmar versionCode e realizar teste autorizado no tablet.
+- Com secrets e fingerprint correspondente: artefato assinado com certificado fixado. Ainda é necessário confirmar package, versionCode e realizar teste autorizado no tablet.
 - Fingerprint divergente: workflow deve falhar e não disponibilizar um artefato como instalável.
 
 O workflow não publica automaticamente uma release.
+
+## 4. Verificação depois da primeira instalação
+
+Depois da primeira instalação autorizada, registre o package, versionName, versionCode e fingerprint do certificado instalado. Em qualquer atualização futura, compare o fingerprint do APK novo com o certificado instalado antes de tentar atualizar.
+
+Nunca desinstale nem limpe dados para contornar incompatibilidade de assinatura.
 
 ## 5. Limites de segurança
 
@@ -80,5 +82,5 @@ O workflow não publica automaticamente uma release.
 - Nunca coloque keystore no Git.
 - Nunca use serviços online para gerar ou converter chaves privadas.
 - Não desative Play Protect nem force instalação.
-- Não instale o APK se o certificado não corresponder ao instalado.
-- Não conclua que uma assinatura válida garante aprovação do Play Protect.
+- Não instale o APK se o certificado não corresponder à identidade fixada pelo proprietário.
+- Uma assinatura válida não garante aprovação do Play Protect.
