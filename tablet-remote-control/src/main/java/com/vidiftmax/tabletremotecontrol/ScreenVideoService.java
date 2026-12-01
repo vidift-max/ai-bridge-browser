@@ -25,6 +25,32 @@ public final class ScreenVideoService extends Service {
 
     private ScreenWebRtcSender sender;
     private NotificationManager notifications;
+    private static volatile ScreenVideoService activeInstance;
+    private final android.os.Handler mainHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    public static void stopActiveTransmission() {
+        ScreenVideoService service = activeInstance;
+        if (service != null) {
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+                service.stopTransmissionLocally();
+            } else {
+                service.mainHandler.post(service::stopTransmissionLocally);
+            }
+        }
+    }
+
+    @Override public void onCreate() {
+        super.onCreate();
+        activeInstance = this;
+    }
+
+    private void stopTransmissionLocally() {
+        if (sender != null) {
+            sender.stop();
+            sender = null;
+        }
+        stopSelf();
+    }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) {
@@ -76,6 +102,7 @@ public final class ScreenVideoService extends Service {
             sender.stop();
             sender = null;
         }
+        if (activeInstance == this) activeInstance = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }

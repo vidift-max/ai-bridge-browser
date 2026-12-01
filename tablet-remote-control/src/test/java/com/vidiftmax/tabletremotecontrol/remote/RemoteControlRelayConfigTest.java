@@ -16,6 +16,16 @@ public class RemoteControlRelayConfigTest {
         assertInvalid("https://relay.example/#fragment");
     }
 
+    @Test public void rejectsKnownCloudflareHostedRelayDomains() {
+        assertInvalid("https://example.workers.dev");
+        assertInvalid("https://nested.example.pages.dev/");
+        assertInvalid("https://trycloudflare.com");
+        assertInvalid("https://cloudflare.com");
+        assertInvalid("https://relay.example.cloudflareaccess.com");
+        assertInvalid("https://tunnel.example.cfargotunnel.com");
+        assertInvalid("https://EXAMPLE.WORKERS.DEV.");
+    }
+
     private static void assertInvalid(String url) {
         try {
             RemoteControlRelayConfig.normalizeHttpsBaseUrl(url);

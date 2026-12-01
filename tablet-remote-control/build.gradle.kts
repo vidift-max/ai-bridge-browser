@@ -2,6 +2,15 @@ plugins {
     id("com.android.application")
 }
 
+val releaseStoreFile = providers.environmentVariable("TABLET_RELEASE_STORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("TABLET_RELEASE_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("TABLET_RELEASE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("TABLET_RELEASE_KEY_PASSWORD").orNull
+val releaseSigningReady = !releaseStoreFile.isNullOrBlank()
+        && !releaseStorePassword.isNullOrBlank()
+        && !releaseKeyAlias.isNullOrBlank()
+        && !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "com.vidiftmax.tabletremotecontrol"
     compileSdk = 37
@@ -14,6 +23,33 @@ android {
         versionName = "0.1.0"
         ndk {
             abiFilters += setOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    if (releaseSigningReady) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(requireNotNull(releaseStoreFile))
+                storePassword = requireNotNull(releaseStorePassword)
+                keyAlias = requireNotNull(releaseKeyAlias)
+                keyPassword = requireNotNull(releaseKeyPassword)
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            // Keep the existing debug variant behavior unchanged.
+        }
+        getByName("release") {
+            isDebuggable = false
+            // Keep shrinking disabled until WebRTC, Accessibility and MediaProjection
+            // have dedicated minification regression coverage.
+            isMinifyEnabled = false
+            isShrinkResources = false
+            if (releaseSigningReady) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

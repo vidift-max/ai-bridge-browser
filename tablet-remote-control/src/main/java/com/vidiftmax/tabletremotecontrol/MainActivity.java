@@ -2,6 +2,7 @@ package com.vidiftmax.tabletremotecontrol;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.KeyguardManager;
 import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
@@ -25,6 +26,8 @@ import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuard;
 import com.vidiftmax.tabletremotecontrol.remote.RemoteSessionGuardRegistry;
 import com.vidiftmax.tabletremotecontrol.remote.RelaySetupStore;
+import com.vidiftmax.tabletremotecontrol.LocalRemoteControlSwitch;
+import com.vidiftmax.tabletremotecontrol.OwnerCredentialConfirmation;
 
 import org.json.JSONObject;
 
@@ -34,6 +37,7 @@ import org.json.JSONObject;
  */
 public final class MainActivity extends Activity {
     private static final int REQUEST_SCREEN_CAPTURE = 7101;
+    private static final int REQUEST_OWNER_APPROVAL_AUTH = 7102;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView status;
     private EditText relayUrlInput;
@@ -50,12 +54,17 @@ public final class MainActivity extends Activity {
     private boolean polling;
     private boolean approvalPromptShown;
     private boolean floatingControlRequested;
+    private String pendingOwnerApprovalPairingId;
 
     private final Runnable approvalPoll = new Runnable() {
         @Override public void run() {
             if (!polling || relayClient == null || pairingId == null) return;
-            relayClient.pollApproval(pairingId, new RemoteControlRelayClient.Callback() {
+            final String requestedPairingId = pairingId;
+            relayClient.pollApproval(requestedPairingId, new RemoteControlRelayClient.Callback() {
                 @Override public void onResult(JSONObject response) {
+                    // Ignore late responses from an older pairing after local state changes.
+                    if (!requestedPairingId.equals(pairingId)
+                            || sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL) return;
                     String state = response.optString("state", "UNKNOWN");
                     if ("WAITING_FOR_LOCAL_APPROVAL".equals(state)) {
                         String fingerprint = response.optString("operatorFingerprint", "indisponível");
@@ -86,6 +95,8 @@ public final class MainActivity extends Activity {
                     }
                 }
                 @Override public void onError(String safeMessage) {
+                    if (!requestedPairingId.equals(pairingId)
+                            || sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL) return;
                     status.setText(safeMessage + " A sessão permanece bloqueada.");
                     if (polling) handler.postDelayed(approvalPoll, 5000);
                 }
@@ -251,16 +262,27 @@ public final class MainActivity extends Activity {
                     status.setText("Resposta de pareamento inválida. Nenhum comando será aceito.");
                     return;
                 }
+                final String createdPairingId = pairingId;
+                boolean localPairingClaimed = false;
                 try {
-                    setupStore.savePairingId(pairingId);
-                    sessionGuard.beginPairing(pairingId);
+                    // Claim local state before persisting; never overwrite a live/pending session.
+                    sessionGuard.beginPairing(createdPairingId);
+                    localPairingClaimed = true;
+                    setupStore.savePairingId(createdPairingId);
                     status.setText("CÓDIGO DE PAREAMENTO (válido por " + ttl + " segundos):\n\n"
                             + code + "\n\nCompartilhe este código somente com o operador pretendido. "
                             + "A sessão ainda depende de aprovação neste tablet.");
                     approvalPromptShown = false;
                     startApprovalPolling();
                 } catch (Exception failure) {
-                    status.setText("Não foi possível salvar a referência do pareamento. Revogue no relay se necessário.");
+                    // If beginPairing itself refused, preserve the existing local session state.
+                    if (localPairingClaimed) sessionGuard.failClosed();
+                    pairingId = setupStore.getPairingId();
+                    relayClient.revoke(createdPairingId, new RemoteControlRelayClient.Callback() {
+                        @Override public void onResult(JSONObject ignored) { }
+                        @Override public void onError(String ignored) { }
+                    });
+                    status.setText("Novo pareamento bloqueado ou não persistido. O pareamento remoto recém-criado foi revogado; a sessão anterior não foi substituída.");
                 }
             }
             @Override public void onError(String safeMessage) { status.setText(safeMessage); }
@@ -280,6 +302,9 @@ public final class MainActivity extends Activity {
                 status.setText("Referência de pareamento inválida. Gere um novo código.");
                 return;
             }
+        } else if (sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL) {
+            status.setText("Este pareamento já foi encerrado ou utilizado. Gere um novo código antes de solicitar aprovação.");
+            return;
         }
         handler.removeCallbacks(approvalPoll);
         polling = true;
@@ -294,38 +319,106 @@ public final class MainActivity extends Activity {
                         + "Aprove somente se você iniciou este pareamento e reconhece o operador.")
                 .setCancelable(false)
                 .setNegativeButton("RECUSAR", (dialog, which) -> revokePairing())
-                .setPositiveButton("APROVAR", (dialog, which) -> {
-                    if (relayClient == null || pairingId == null) return;
-                    relayClient.approveAfterLocalConfirmation(pairingId,
-                            new RemoteControlRelayClient.Callback() {
-                        @Override public void onResult(JSONObject response) {
-                            polling = false;
-                            long expiresAt = response.optLong("expiresAt", 0);
-                            long expiresInSeconds = response.optLong("expiresInSeconds", 0);
-                            sessionExpiresAt = expiresAt;
-                            sessionExpiresIn = expiresInSeconds;
-                            commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
-                                    new RemoteCommandPoller.Listener() {
-                                @Override public void onStatus(String message) { status.setText(message); }
-                                @Override public void onStopped(String reason) {
-                                    stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
-                                    stopService(new Intent(MainActivity.this, ScreenVideoService.class));
-                                    status.setText(reason + " Captura/transmissão encerrada.");
-                                }
-                                @Override public void onFailure(String safeMessage) {
-                                    stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
-                                    stopService(new Intent(MainActivity.this, ScreenVideoService.class));
-                                    status.setText(safeMessage + " Captura/transmissão encerrada.");
-                                }
-                            });
-                            if (commandPoller.start(expiresAt, expiresInSeconds)) {
-                                status.setText("Sessão aprovada. Monitoramento de comandos ativo por prazo limitado. "
-                                        + "O vídeo da tela ainda não é transmitido.");
-                            }
-                        }
-                        @Override public void onError(String safeMessage) { status.setText(safeMessage); }
+                .setPositiveButton("APROVAR", (dialog, which) -> requestOwnerApprovalAuthentication())
+                .show();
+    }
+
+    /** Requires the Android device lock to confirm the owner's approval action. */
+    private void requestOwnerApprovalAuthentication() {
+        KeyguardManager keyguard = getSystemService(KeyguardManager.class);
+        if (keyguard == null || !keyguard.isDeviceSecure()) {
+            status.setText("Aprovação bloqueada: configure um bloqueio de tela seguro no Android.");
+            approvalPromptShown = false;
+            return;
+        }
+        if (pairingId == null) {
+            status.setText("Aprovação bloqueada: pareamento não identificado.");
+            approvalPromptShown = false;
+            return;
+        }
+        pendingOwnerApprovalPairingId = pairingId;
+        Intent confirmation = keyguard.createConfirmDeviceCredentialIntent(
+                "Aprovar sessão remota",
+                "Confirme sua identidade para o pareamento terminado em "
+                        + pairingId.substring(Math.max(0, pairingId.length() - 6)) + ".");
+        if (confirmation == null) {
+            pendingOwnerApprovalPairingId = null;
+            status.setText("Aprovação bloqueada: autenticação local indisponível.");
+            approvalPromptShown = false;
+            return;
+        }
+        try {
+            startActivityForResult(confirmation, REQUEST_OWNER_APPROVAL_AUTH);
+        } catch (RuntimeException unavailable) {
+            pendingOwnerApprovalPairingId = null;
+            approvalPromptShown = false;
+            status.setText("Aprovação bloqueada: não foi possível abrir a confirmação segura do Android.");
+        }
+    }
+
+    /** Called only after successful Android device-credential confirmation. */
+    private void approveCurrentPairing() {
+        if (relayClient == null || pairingId == null
+                || sessionGuard.state() != RemoteSessionGuard.State.WAITING_APPROVAL
+                || pendingOwnerApprovalPairingId == null
+                || !pendingOwnerApprovalPairingId.equals(pairingId)) {
+            pendingOwnerApprovalPairingId = null;
+            status.setText("Aprovação cancelada: o pareamento mudou ou não está disponível.");
+            return;
+        }
+        if (!LocalRemoteControlSwitch.isEnabled()
+                || RemoteAccessibilityService.getConnectedInstance() == null) {
+            pendingOwnerApprovalPairingId = null;
+            status.setText("Aprovação bloqueada: ative o controle local e confirme a disponibilidade do serviço de Acessibilidade antes de aprovar.");
+            approvalPromptShown = false;
+            return;
+        }
+        final String approvedPairingId = pendingOwnerApprovalPairingId;
+        // This method is reached only from RESULT_OK for the explicit APPROVE
+        // dialog. The proof is exact-pairing-bound, one-use and short-lived.
+        final OwnerCredentialConfirmation ownerConfirmation =
+                OwnerCredentialConfirmation.issueAfterSuccessfulApproval(approvedPairingId);
+        pendingOwnerApprovalPairingId = null;
+        relayClient.approveAfterLocalConfirmation(approvedPairingId,
+                new RemoteControlRelayClient.Callback() {
+            @Override public void onResult(JSONObject response) {
+                polling = false;
+                long expiresAt = response.optLong("expiresAt", 0);
+                long expiresInSeconds = response.optLong("expiresInSeconds", 0);
+                sessionExpiresAt = expiresAt;
+                sessionExpiresIn = expiresInSeconds;
+                commandPoller = new RemoteCommandPoller(relayClient, pairingId, sessionGuard,
+                        new RemoteCommandPoller.Listener() {
+                    @Override public void onStatus(String message) { status.setText(message); }
+                    @Override public void onStopped(String reason) {
+                        stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                        stopService(new Intent(MainActivity.this, ScreenVideoService.class));
+                        status.setText(reason + " Captura/transmissão encerrada.");
+                    }
+                    @Override public void onFailure(String safeMessage) {
+                        stopService(new Intent(MainActivity.this, ScreenCaptureService.class));
+                        stopService(new Intent(MainActivity.this, ScreenVideoService.class));
+                        status.setText(safeMessage + " Captura/transmissão encerrada.");
+                    }
+                });
+                if (commandPoller.start(expiresAt, expiresInSeconds, ownerConfirmation)) {
+                    status.setText("Sessão aprovada após autenticação local. Monitoramento limitado ativo. O vídeo ainda não é transmitido.");
+                } else {
+                    // The relay may have approved just before a local prerequisite
+                    // changed. Immediately request remote STOP and keep local guard closed.
+                    sessionGuard.failClosed();
+                    relayClient.stop(approvedPairingId, new RemoteControlRelayClient.Callback() {
+                        @Override public void onResult(JSONObject ignored) { }
+                        @Override public void onError(String ignored) { }
                     });
-                }).show();
+                    status.setText("Pré-condição local mudou durante a aprovação. STOP solicitado; sessão não iniciada.");
+                }
+            }
+            @Override public void onError(String safeMessage) {
+                status.setText(safeMessage);
+                approvalPromptShown = false;
+            }
+        });
     }
 
     private void stopRemote() {
@@ -405,6 +498,16 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_OWNER_APPROVAL_AUTH) {
+            if (resultCode == RESULT_OK) {
+                approveCurrentPairing();
+            } else {
+                pendingOwnerApprovalPairingId = null;
+                approvalPromptShown = false;
+                status.setText("Aprovação cancelada ou não confirmada. Nenhuma sessão foi autorizada.");
+            }
+            return;
+        }
         if (requestCode != REQUEST_SCREEN_CAPTURE) return;
         if (resultCode != RESULT_OK || data == null) {
             status.setText("Captura não autorizada. Nenhuma tela foi capturada.");
@@ -422,6 +525,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        pendingOwnerApprovalPairingId = null;
         handler.removeCallbacks(approvalPoll);
         polling = false;
         if (commandPoller != null) commandPoller.stop();

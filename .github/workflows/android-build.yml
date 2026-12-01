@@ -2,9 +2,9 @@ name: Android Build
 
 on:
   push:
-    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation", "feat/android-audio-*", "feat/android-webrtc-*", "feat/tablet-remote-control-*", "feat/standalone-tablet-remote-control-apk" ]
+    branches: [ "v2-saas-alpha", "fix/agent-roster-policy-ci", "feat/luxury-settings-bridge-connectors", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/ai01-ai02-runtime-reconciliation", "feat/android-audio-*", "feat/android-webrtc-*", "feat/tablet-remote-control-*", "feat/tablet-local-control-foundation", "feat/standalone-tablet-remote-control-apk" ]
   pull_request:
-    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/remote-audio-signaling-contract", "feat/android-audio-signaling-client", "feat/tablet-remote-control-*" ]
+    branches: [ "v2-saas-alpha", "feat/collective-room-ai01-ai02-ui", "feat/reliable-message-outbox", "feat/remote-audio-signaling-contract", "feat/android-audio-signaling-client", "feat/tablet-remote-control-*", "feat/standalone-tablet-remote-control-apk" ]
   workflow_dispatch:
 
 permissions:
@@ -26,11 +26,94 @@ jobs:
         with:
           gradle-version: "9.6.0"
       - name: Run Android unit tests
-        run: gradle :app:testDebugUnitTest :tablet-remote-control:testDebugUnitTest
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            if gradle :app:testDebugUnitTest :tablet-remote-control:testDebugUnitTest 2>&1 | tee /tmp/android-unit-tests.log; then
+              exit 0
+            fi
+            if ! grep -Fq "Could not find io.github.webrtc-sdk:android:150.7871.09" /tmp/android-unit-tests.log; then
+              exit 1
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              echo "Maven Central artifact lookup is temporarily unavailable; retrying in $((attempt * 20)) seconds."
+              sleep $((attempt * 20))
+            fi
+          done
+          exit 1
       - name: Build AI Bridge Browser debug APK
         run: gradle :app:assembleDebug
       - name: Build standalone Tablet Remote Control debug APK
         run: gradle :tablet-remote-control:assembleDebug
+      - name: Build standalone Tablet Remote Control release audit APK (unsigned)
+        run: gradle :tablet-remote-control:assembleRelease
+      - name: Verify release audit is non-debuggable and explicitly unsigned
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find tablet-remote-control/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          test -s "$APK"
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          "$AAPT" dump badging "$APK" | tee /tmp/tablet-release-badging.txt
+          "$AAPT" dump permissions "$APK" | tee /tmp/tablet-release-permissions.txt
+          if grep -q "application-debuggable" /tmp/tablet-release-badging.txt; then
+            echo "Release audit unexpectedly declares application-debuggable." >&2
+            exit 1
+          fi
+          if "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
+            echo "Unsigned audit unexpectedly has a valid APK signature." >&2
+            exit 1
+          fi
+          {
+            echo "Status: UNSIGNED RELEASE AUDIT ONLY — NOT INSTALLABLE OR DISTRIBUTABLE."
+            echo "Commit: $GITHUB_SHA"
+            echo "Package: com.vidiftmax.tabletremotecontrol"
+            echo "Expected version: 0.1.0 (versionCode 1)"
+            echo
+            echo "SHA-256:"
+            sha256sum "$APK"
+            echo
+            echo "Manifest metadata:"
+            cat /tmp/tablet-release-badging.txt
+            echo
+            echo "Manifest permissions:"
+            cat /tmp/tablet-release-permissions.txt
+          } > tablet-remote-control-unsigned-release-audit.txt
+      - name: Verify standalone Tablet Remote Control APK identity and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk"
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          test -s "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee /tmp/tablet-apk-signature.txt
+          "$AAPT" dump badging "$APK" | tee /tmp/tablet-apk-badging.txt
+          "$AAPT" dump permissions "$APK" | tee /tmp/tablet-apk-permissions.txt
+          grep -F "package: name='com.vidiftmax.tabletremotecontrol' versionCode='1' versionName='0.1.0'" /tmp/tablet-apk-badging.txt
+          {
+            echo "Artifact: Tablet Remote Control debug APK"
+            echo "Commit: $GITHUB_SHA"
+            echo "Package: com.vidiftmax.tabletremotecontrol"
+            echo "Expected version: 0.1.0 (versionCode 1)"
+            echo
+            echo "APK SHA-256:"
+            sha256sum "$APK"
+            echo
+            echo "APK signing verification and certificate:"
+            cat /tmp/tablet-apk-signature.txt
+            echo
+            echo "Manifest package metadata:"
+            cat /tmp/tablet-apk-badging.txt
+            echo
+            echo "Manifest permissions:"
+            cat /tmp/tablet-apk-permissions.txt
+          } > tablet-remote-control-apk-security-report.txt
       - name: Upload AI Bridge Browser APK
         uses: actions/upload-artifact@v4
         with:
@@ -38,10 +121,21 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Upload unsigned release audit (not installable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tablet-remote-control-unsigned-release-audit-NOT-INSTALLABLE
+          path: |
+            tablet-remote-control/build/outputs/apk/release/*.apk
+            tablet-remote-control-unsigned-release-audit.txt
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload standalone Tablet Remote Control APK
         uses: actions/upload-artifact@v4
         with:
           name: tablet-remote-control-debug-apk
-          path: tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk
+          path: |
+            tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk
+            tablet-remote-control-apk-security-report.txt
           if-no-files-found: error
           retention-days: 7

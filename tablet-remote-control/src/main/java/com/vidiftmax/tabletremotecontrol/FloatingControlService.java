@@ -12,6 +12,8 @@ import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.widget.TextView;
 
+import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandPoller;
+
 /** User-controlled, draggable floating master switch. It never grants pairing or Android permissions. */
 public final class FloatingControlService extends Service {
     private WindowManager windowManager;
@@ -68,8 +70,9 @@ public final class FloatingControlService extends Service {
         boolean enable = !LocalRemoteControlSwitch.isEnabled();
         LocalRemoteControlSwitch.setEnabled(enable);
         if (!enable) {
-            // Immediately remove screen capture; the command poller observes the switch
-            // and sends relay STOP on its next main-loop turn.
+            // Local STOP is synchronous with the active poller's main-thread path;
+            // no relay response or next polling interval is required.
+            RemoteCommandPoller.stopActiveSession("STOP acionado pelo botão flutuante.");
             stopService(new Intent(this, ScreenCaptureService.class));
             stopService(new Intent(this, ScreenVideoService.class));
         }
@@ -90,6 +93,7 @@ public final class FloatingControlService extends Service {
 
     @Override public void onDestroy() {
         LocalRemoteControlSwitch.setEnabled(false);
+        RemoteCommandPoller.stopActiveSession("Serviço do botão flutuante encerrado.");
         if (button != null && windowManager != null) {
             try { windowManager.removeView(button); } catch (Exception ignored) { }
         }

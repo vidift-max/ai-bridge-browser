@@ -3,10 +3,14 @@ package com.vidiftmax.tabletremotecontrol;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.graphics.Path;
+import android.os.Bundle;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+
+import com.vidiftmax.tabletremotecontrol.remote.RemoteCommandEnvelopeValidator;
 
 /**
- * User-enabled gesture executor. Network commands are accepted only by the
+ * User-enabled interaction executor. Network commands are accepted only by the
  * foreground session poller after local approval and strict envelope checks.
  */
 public final class RemoteAccessibilityService extends AccessibilityService {
@@ -15,6 +19,7 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     public static RemoteAccessibilityService getConnectedInstance() {
         return connectedInstance;
     }
+
 
     @Override public void onServiceConnected() {
         super.onServiceConnected();
@@ -26,14 +31,15 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     }
 
     @Override public void onInterrupt() {
-        // The poller treats interruption as loss of the execution channel.
         connectedInstance = null;
     }
 
     public boolean dispatchApprovedTap(float normalizedX, float normalizedY) {
         if (!RemoteGesturePolicy.validNormalizedPoint(normalizedX, normalizedY)) return false;
-        float x = RemoteGesturePolicy.clampNormalized(normalizedX) * getResources().getDisplayMetrics().widthPixels;
-        float y = RemoteGesturePolicy.clampNormalized(normalizedY) * getResources().getDisplayMetrics().heightPixels;
+        float x = RemoteGesturePolicy.clampNormalized(normalizedX)
+                * getResources().getDisplayMetrics().widthPixels;
+        float y = RemoteGesturePolicy.clampNormalized(normalizedY)
+                * getResources().getDisplayMetrics().heightPixels;
         Path path = new Path();
         path.moveTo(x, y);
         GestureDescription gesture = new GestureDescription.Builder()
@@ -45,7 +51,7 @@ public final class RemoteAccessibilityService extends AccessibilityService {
     public boolean dispatchApprovedSwipe(float x1, float y1, float x2, float y2, int durationMs) {
         if (!RemoteGesturePolicy.validNormalizedPoint(x1, y1)
                 || !RemoteGesturePolicy.validNormalizedPoint(x2, y2)
-                || durationMs < 50 || durationMs > 10000) return false;
+                || durationMs < 50 || durationMs > RemoteCommandEnvelopeValidator.MAX_SWIPE_DURATION_MS) return false;
         float width = getResources().getDisplayMetrics().widthPixels;
         float height = getResources().getDisplayMetrics().heightPixels;
         Path path = new Path();
@@ -57,6 +63,42 @@ public final class RemoteAccessibilityService extends AccessibilityService {
                 .addStroke(new GestureDescription.StrokeDescription(path, 0, durationMs))
                 .build();
         return dispatchGesture(gesture, null, null);
+    }
+
+    /** Types only into the currently focused editable node; text is never logged or read back. */
+    public boolean dispatchApprovedType(String text) {
+        if (text == null || text.length() > 2000) return false;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return false;
+        AccessibilityNodeInfo focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+        if (focused == null || !focused.isEditable()) {
+            if (focused != null) focused.recycle();
+            root.recycle();
+            return false;
+        }
+        try {
+            Bundle args = new Bundle();
+            args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
+            return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
+        } finally {
+            focused.recycle();
+            root.recycle();
+        }
+    }
+
+    /** Scrolls the active accessibility view without inspecting its contents. */
+    public boolean dispatchApprovedScroll(String direction) {
+        if (!"FORWARD".equals(direction) && !"BACKWARD".equals(direction)) return false;
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return false;
+        try {
+            int action = "FORWARD".equals(direction)
+                    ? AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                    : AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
+            return root.performAction(action);
+        } finally {
+            root.recycle();
+        }
     }
 
     public boolean performApprovedGlobalAction(int action) {

@@ -1,3 +1,7 @@
+# AI Bridge Browser — Remote Control and Audio Relay (legacy source; NOT APPROVED for current tablet-control mission)
+
+> **Current project restriction (2026-11-30):** this Cloudflare Worker is retained as historical source/reference only. It must not be deployed, configured, or used as a command relay, signaling relay, tunnel, broker, screen transport, or storage path for the current tablet-control mission. The active Android relay URL validator rejects known Cloudflare-managed hostnames. A non-Cloudflare alternative and supported ChatGPT-side integration must be established first.
+
 # AI Bridge Browser — Remote Control and Audio Relay (pre-release)
 
 This directory contains the authenticated Cloudflare Worker relay and D1 schema for the standalone Android Tablet Remote Control APK. The relay is a control/signaling plane only; it does not proxy audio or screen media.
@@ -89,3 +93,4 @@ The script requires the explicit `--apply` flag, generates a random 256-bit base
 - The operator UI is human-operated. No ChatGPT Live integration exists, and GPT-6/ChatGPT runtime viewing/command compatibility is unproven.
 - No paid TURN, hosted voice, OpenAI API, or other paid service is enabled.
 - No Worker deployment, D1 migration, credential creation, Cloudflare resource change, merge, or paid service activation has been performed.
+
