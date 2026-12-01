@@ -41,7 +41,7 @@ android {
         getByName("debug") {
             // Keep the existing debug variant behavior unchanged.
         }
-        create("release") {
+        getByName("release") {
             isDebuggable = false
             // Keep shrinking disabled until WebRTC, Accessibility and MediaProjection
             // have dedicated minification regression coverage.
