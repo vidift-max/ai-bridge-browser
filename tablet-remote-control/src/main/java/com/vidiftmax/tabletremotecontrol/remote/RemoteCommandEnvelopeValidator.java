@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 public final class RemoteCommandEnvelopeValidator {
     private static final Pattern UUID = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
+    private static final int MAX_TYPE_TEXT_LENGTH = 2000;
 
     private RemoteCommandEnvelopeValidator() {}
 
@@ -50,6 +51,18 @@ public final class RemoteCommandEnvelopeValidator {
                     && ((Number) duration).doubleValue() == ((Number) duration).intValue()
                     && ((Number) duration).intValue() >= 50
                     && ((Number) duration).intValue() <= 10000;
+        }
+        if ("TYPE".equals(type)) {
+            Object text = payload.opt("text");
+            return exactKeys(payload, "text")
+                    && text instanceof String
+                    && !((String) text).isEmpty()
+                    && ((String) text).length() <= MAX_TYPE_TEXT_LENGTH;
+        }
+        if ("SCROLL".equals(type)) {
+            String direction = payload.optString("direction", "");
+            return exactKeys(payload, "direction")
+                    && ("FORWARD".equals(direction) || "BACKWARD".equals(direction));
         }
         return ("BACK".equals(type) || "HOME".equals(type)
                 || "RECENTS".equals(type) || "STOP".equals(type))
