@@ -186,9 +186,10 @@ public final class RemoteCommandPoller {
         }
 
         if ("STOP".equals(type)) {
+            // Stop local execution before any receipt/network callback is attempted.
+            stopLocal("STOP recebido do operador.");
             listener.onCommandResult(command.optString("commandId"), sequence,
                     "STOPPED", "REMOTE_STOP");
-            stopLocal("STOP recebido do operador.");
             return false;
         }
 
@@ -270,6 +271,7 @@ public final class RemoteCommandPoller {
     /** Local fail-closed shutdown; deliberately independent of the GitHub transport. */
     private void stopLocalAndroidExecution() {
         com.vidiftmax.tabletremotecontrol.ScreenCaptureService.stopActiveCapture();
+        com.vidiftmax.tabletremotecontrol.ScreenVideoService.stopActiveTransmission();
     }
 
     private void fail(String safeMessage) {
