@@ -31,6 +31,37 @@ jobs:
         run: gradle :app:assembleDebug
       - name: Build standalone Tablet Remote Control debug APK
         run: gradle :tablet-remote-control:assembleDebug
+      - name: Verify standalone Tablet Remote Control APK identity and signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="tablet-remote-control/build/outputs/apk/debug/tablet-remote-control-debug.apk"
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          test -s "$APK"
+          "$APKSIGNER" verify --verbose --print-certs "$APK" | tee /tmp/tablet-apk-signature.txt
+          "$AAPT" dump badging "$APK" | tee /tmp/tablet-apk-badging.txt
+          "$AAPT" dump permissions "$APK" | tee /tmp/tablet-apk-permissions.txt
+          grep -F "package: name='com.vidiftmax.tabletremotecontrol' versionCode='1' versionName='0.1.0'" /tmp/tablet-apk-badging.txt
+          {
+            echo "Artifact: Tablet Remote Control debug APK"
+            echo "Commit: $GITHUB_SHA"
+            echo "Package: com.vidiftmax.tabletremotecontrol"
+            echo "Expected version: 0.1.0 (versionCode 1)"
+            echo
+            echo "APK SHA-256:"
+            sha256sum "$APK"
+            echo
+            echo "APK signing verification and certificate:"
+            cat /tmp/tablet-apk-signature.txt
+            echo
+            echo "Manifest package metadata:"
+            cat /tmp/tablet-apk-badging.txt
+            echo
+            echo "Manifest permissions:"
+            cat /tmp/tablet-apk-permissions.txt
+          } > tablet-remote-control-apk-security-report.txt
       - name: Upload AI Bridge Browser APK
         uses: actions/upload-artifact@v4
         with:
