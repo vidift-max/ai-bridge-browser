@@ -269,7 +269,6 @@ public final class RemoteCommandPoller {
 
     /** Local fail-closed shutdown; deliberately independent of the GitHub transport. */
     private void stopLocalAndroidExecution() {
-        RemoteAccessibilityService.cancelPendingGestures();
         com.vidiftmax.tabletremotecontrol.ScreenCaptureService.stopActiveCapture();
     }
 
