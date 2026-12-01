@@ -81,3 +81,27 @@ A release certificate, v2/v3 signature, or `debuggable=false` does not remove th
 ## Truth boundary
 
 A successful CI build proves compilation/tests and the checks actually executed by CI. It does not prove that Play Protect approves the APK, that the tablet will accept an update, or that remote control works end-to-end on physical hardware.
+
+## Follow-up implementation — rounds 544–548 (2026-12-01)
+
+### STOP behavior tightened
+
+- The GitHub inbox adapter remains read-only. A valid, pairing-bound `STOP` envelope with an empty payload is accepted by the existing strict command validator; the inbox may also publish a `STOPPED` state with an empty command list.
+- On STOP, the poller ends the session generation, removes scheduled polling, stops the local lease guard, and ignores late callbacks from outstanding requests.
+- All local session shutdown and fail-closed paths now also request termination of the active MediaProjection service through an in-process service reference. This operation does not require Internet or a GitHub response.
+- Added validator tests for the STOP envelope shape.
+- A local STOP remains independent of the read-only GitHub transport; the tablet does not receive a GitHub write credential.
+
+### Explicit limitation — in-flight gestures
+
+Android's public `AccessibilityService` API does not expose a dedicated `cancelAllGestures()` method. The implementation therefore stops accepting/scheduling new commands but cannot truthfully guarantee instantaneous cancellation of a gesture already dispatched to Android. The current validator permits SWIPE durations up to 10 seconds. This must be narrowed or redesigned if strict sub-second cancellation is a release requirement; no synthetic touch gesture is dispatched as a supposed cancellation workaround.
+
+### Command authenticity and replay
+
+- Existing checks bind commands to the active pairing/device, require exact envelope and payload keys, UUID command IDs, strictly increasing sequence numbers, a maximum 30-second command lifetime, and a maximum 10-minute owner-approved lease.
+- These checks provide expiry and sequence-based replay resistance, but the GitHub JSON document is not individually signed by the owner. Private-repository access and HTTPS are not a substitute for a per-envelope cryptographic signature.
+- Do not claim cryptographic command authentication is complete. Migration requires a versioned envelope, owner-held signing key, public-key enrollment/pinning on the tablet, key rotation/revocation, and test vectors. No incompatible schema or key provisioning was silently introduced in this batch.
+
+### CI status
+
+The Android Build, Remote Control Relay Validation, and Cloudflare Worker Typecheck workflows were automatically queued for the latest implementation commits. Their final conclusions must be read from the corresponding run IDs before this report can claim success. Earlier Android Build #2723 passed on the previous HEAD only; that result does not certify these later changes.
