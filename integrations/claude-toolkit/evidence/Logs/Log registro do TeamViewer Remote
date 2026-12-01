@@ -1,0 +1,530 @@
+<html><head><title>TeamViewer Log</title>	<style type="text/css">@media (prefers-color-scheme: light) { body { background-color: white; }.D { color: #22C; }.I { color: #000; }.W { color: #F70; }.E { color: red; } } @media (prefers-color-scheme: dark) { body { background-color: black; }.D { color: #22C;}.I { color: #FFF; } .W { color: #F70; } .E { color: red; } } </style></head><body>
+<div class="I">2026/12/01 03:36:46.578 22910-22910 I/App startup TeamViewer startup</div>
+<div class="I">2026/12/01 03:36:46.594 22910-22910 I/ServiceManager verified</div>
+<div class="I">2026/12/01 03:36:46.594 22910-22910 I/NativeLibExt Loading QuickSupport</div>
+<div class="I">2026/12/01 03:36:46.594 22910-22910 I/NativeLibExt ReLinker: Beginning load of QuickSupport...</div>
+<div class="I">2026/12/01 03:36:47.200 22910-22910 I/NativeLibExt ReLinker: QuickSupport (null) was loaded normally!</div>
+<div class="I">2026/12/01 03:36:47.202 22910-22910 I/NativeLibExt <br /><br /><span style="color:rgb(0,0,240)">Contained libraries: <br />lib/arm64-v8a/libQuickSupport.so	31316264	657266742<br />lib/arm64-v8a/libandroidx.graphics.path.so	10096	2536815264<br />lib/arm64-v8a/libc++_shared.so	1374336	4144990011<br />lib/arm64-v8a/liblogging.so	38048	3686073020<br />lib/arm64-v8a/libsamsungrcclient14.so	18328	1670177395<br />lib/arm64-v8a/libsamsungrcclient24.so	18960	2640652412<br />lib/arm64-v8a/libsamsungrcclient27.so	18848	3732555546<br />lib/arm64-v8a/libscrcopy.so	459168	2988285972<br />lib/arm64-v8a/libsentry-android.so	20024	4264541428<br />lib/arm64-v8a/libsentry.so	853584	2220937901<br />lib/armeabi-v7a/libQuickSupport.so	21457484	1009682586<br />lib/armeabi-v7a/libandroidx.graphics.path.so	7252	2591116602<br />lib/armeabi-v7a/libc++_shared.so	963028	1581870371<br />lib/armeabi-v7a/liblogging.so	10848	3892132678<br />lib/armeabi-v7a/libsamsungrcclient14.so	13632	3642134908<br />lib/armeabi-v7a/libsamsungrcclient24.so	14100	1634853035<br />lib/armeabi-v7a/libsamsungrcclient27.so	14020	3857590194<br />lib/armeabi-v7a/libscrcopy.so	414340	4263438478<br />lib/armeabi-v7a/libsentry-android.so	14300	4275741620<br />lib/armeabi-v7a/libsentry.so	560916	2799245345<br />lib/x86/libQuickSupport.so	30387552	1845947214<br />lib/x86/libandroidx.graphics.path.so	9284	1033567334<br />lib/x86/libc++_shared.so	1255932	258872120<br />lib/x86/liblogging.so	32652	488517135<br />lib/x86/libscrcopy.so	662748	3816702380<br />lib/x86/libsentry-android.so	17492	11102124<br />lib/x86/libsentry.so	883288	2603897323<br />lib/x86_64/libQuickSupport.so	30966752	106232894<br />lib/x86_64/libandroidx.graphics.path.so	10760	2176682158<br />lib/x86_64/libc++_shared.so	1337488	6322771<br />lib/x86_64/liblogging.so	37272	2258690359<br />lib/x86_64/libscrcopy.so	618624	248579623<br />lib/x86_64/libsentry-android.so	19464	983796871<br />lib/x86_64/libsentry.so	838024	1441462663<br /><br /></div>
+<div class="I">2026/12/01 03:36:47.332 22910-22910 I/TeamViewer Using configuration file: /data/user/0/com.teamviewer.quicksupport.market/files/global.conf</div>
+<div class="I">2026/12/01 03:36:47.373 22910-22910 I/TeamViewer Using configuration file: /data/user/0/com.teamviewer.quicksupport.market/files/client.conf</div>
+<div class="E">2026/12/01 03:36:47.380 22910-22910 E/TeamViewer ParseTextfile: Cannot read settings file.</div>
+<div class="E">2026/12/01 03:36:47.397 22910-22910 E/TeamViewer ParseTextfile: Cannot read settings file.</div>
+<div class="I">2026/12/01 03:36:47.405 22910-22910 I/TeamViewer InterProcessConfigurationHub::SendToConfigurationHandler(): IPC not available, could not send command: CC=1 CT=110</div>
+<div class="I">2026/12/01 03:36:47.406 22910-22910 I/TeamViewer InterProcessBase::SecureNetwork created</div>
+<div class="I">2026/12/01 03:36:47.426 22910-22910 I/TeamViewer DeviceDataAndroid::Init: Manufacturer: samsung SystemFamily: gta4lwifixx ModelName: SM-T500</div>
+<div class="W">2026/12/01 03:36:47.426 22910-22910 W/TeamViewer OptOutManager::[]ResultCB: Send message result 0</div>
+<div class="I">2026/12/01 03:36:47.474 22910-22910 I/TeamViewer MIDHandlingAndroidV1::Setup mac:000000000000 imei:0000000</div>
+<div class="I">2026/12/01 03:36:47.475 22910-22910 I/TeamViewer tvnetworkgui::TVNetworkGui::Create: Initializing network globals</div>
+<div class="I">2026/12/01 03:36:47.485 22910-22910 I/TeamViewer Generating new RSA private/public key pair</div>
+<div class="I">2026/12/01 03:36:48.117 22910-22910 I/TeamViewer BYOC::Initialize: ClientCertificateAuthentication feature is deactivated</div>
+<div class="I">2026/12/01 03:36:48.118 22910-22910 I/TeamViewer SingleUserSessionDesignator: New active session: 10478</div>
+<div class="I">2026/12/01 03:36:48.118 22910-22910 I/TeamViewer NATIVELIBTVEXT: startup dyngate</div>
+<div class="I">2026/12/01 03:36:48.119 22910-22910 I/TeamViewer tvnetworkgui::TVNetworkGui::Start: Starting network</div>
+<div class="I">2026/12/01 03:36:48.119 22910-22910 I/TeamViewer mid v0: 0x768_000000000000_0000000</div>
+<div class="W">2026/12/01 03:36:48.120 22910-22910 W/TeamViewer mid v1 fill: 000000000000</div>
+<div class="I">2026/12/01 03:36:48.125 22910-22910 I/TeamViewer MIDHandlingAndroidV1::GenerateMID mid:m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 03:36:48.125 22910-22910 I/TeamViewer MIDHandlingAndroidV2::GenerateMID mid:na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 03:36:48.125 22910-22910 I/TeamViewer MIDHandlingAndroidV2::GenerateMID mid:na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 03:36:48.127 22910-22910 I/TeamViewer LanguageControl: device language is 'pt'</div>
+<div class="I">2026/12/01 03:36:48.128 22910-22910 I/TeamViewer Starting intra process connection</div>
+<div class="I">2026/12/01 03:36:48.137 22910-23024 I/TeamViewer IpcInitConnection::Received_Control_InitIPC: Connecting process: 22910, custom secret used: 0</div>
+<div class="I">2026/12/01 03:36:48.140 22910-23024 I/TeamViewer IpcInitConnection::SendInitIPCResponse: Send InitIPC_Response to process: 22910</div>
+<div class="I">2026/12/01 03:36:48.141 22910-23023 I/TeamViewer Received Control_InitIPC_Response processtype=1</div>
+<div class="I">2026/12/01 03:36:48.141 22910-23023 I/TeamViewer Received Control_InitIPC_Response runningProcesses=3</div>
+<div class="I">2026/12/01 03:36:48.144 22910-23028 I/TeamViewer IPCConnection: all processes 3 completely initialized</div>
+<div class="I">2026/12/01 03:36:48.145 22910-22910 I/NativeLibExt Initializing tvext succeeded.</div>
+<div class="I">2026/12/01 03:36:48.182 22910-22910 I/Settings version: 15.83.285 QS</div>
+<div class="E">2026/12/01 03:36:48.634 22910-22910 E/FileManager readEncryptedData file doesn't exist: v2CRASH_REPORTING_CONFIGURATION</div>
+<div class="I">2026/12/01 03:36:48.642 22910-22910 I/SettingsRestrictionsManager Retrieving custom configurations.</div>
+<div class="I">2026/12/01 03:36:48.660 22910-22910 I/SettingsRestrictionsManager Registering listener for custom configuration changes.</div>
+<div class="I">2026/12/01 03:36:48.705 22910-22910 I/VersionInfo: <br /><br /><br /><span style="color:rgb(0,0,240)">  TeamViewer start: 2026/12/01 03:36:48.183<br />  Version: 15.83.285 QS(285)<br />  ID:      0<br />  License: 10000<br />  OS:      And12<br />  Arch:    aarch64<br />  Abis:    arm64-v8a armeabi-v7a armeabi <br /><br />  Device:  <br />  Model:	  SM-T500<br />  Release:  12<br />  Board:	  bengal<br />  Brand:	  samsung<br />  Device:	  gta4lwifi<br />  Display:	  SP1A.210812.016.T500XXS8CXG3<br />  Fingerprint: samsung/gta4lwifixx/gta4lwifi:12/SP1A.210812.016/T500XXS8CXG3:user/release-keys<br />  Host:	      21DKGA19<br />  ID:	      SP1A.210812.016<br />  Product:	  gta4lwifixx<br />  Tags:	      release-keys<br />  Time:	      2024/07/10 18:33:42.000<br />  Type:	      user<br /><br />  APK Flavour:	      website<br />  Build Type:	      release<br />  Signed by TeamViewer:	      Yes<br />  </span><br /><br /><br /></div>
+<div class="E">2026/12/01 03:36:48.706 22910-22910 E/Memory Info  -Device------------------</div>
+<div class="E">2026/12/01 03:36:48.707 22910-22910 E/Memory Info  -Available memory:498032</div>
+<div class="E">2026/12/01 03:36:48.707 22910-22910 E/Memory Info  -Threshold memory:180684</div>
+<div class="E">2026/12/01 03:36:48.707 22910-22910 E/Memory Info  -App memory limit:196608</div>
+<div class="E">2026/12/01 03:36:48.707 22910-22910 E/Memory Info  -VM memory limit:524288</div>
+<div class="E">2026/12/01 03:36:48.707 22910-22910 E/Memory Info  -Low memory:false</div>
+<div class="W">2026/12/01 03:36:48.708 22910-22910 W/TVApplication Forcing MID version update</div>
+<div class="I">2026/12/01 03:36:48.709 22910-22910 I/App startup Network startup</div>
+<div class="I">2026/12/01 03:36:48.715 22910-22910 I/LocalConstraints Display is 1200x2000</div>
+<div class="I">2026/12/01 03:36:48.722 22910-22910 I/LocalConstraints ScreenDiagonal is 10.09058781935011</div>
+<div class="I">2026/12/01 03:36:48.722 22910-22910 I/LocalConstraints DPI is 225.2775</div>
+<div class="I">2026/12/01 03:36:48.729 22910-22910 I/LocalConstraints HardwareMenuButton is false</div>
+<div class="I">2026/12/01 03:36:48.732 22910-22910 I/LocalConstraints AndroidTV is false</div>
+<div class="I">2026/12/01 03:36:48.747 22910-22910 I/LocalConstraints NavigationBar is true</div>
+<div class="I">2026/12/01 03:36:48.751 22910-22910 I/LocalConstraints RecentApps is Yes</div>
+<div class="I">2026/12/01 03:36:48.816 22910-22910 I/SessionManager starting session manager</div>
+<div class="E">2026/12/01 03:36:48.863 22910-22910 E/Connectivity  ------------------- Initial connection info ------------------- </div>
+<div class="E">2026/12/01 03:36:48.863 22910-22910 E/Connectivity   -</div>
+<div class="E">2026/12/01 03:36:48.863 22910-22910 E/Connectivity  - Active network - </div>
+<div class="E">2026/12/01 03:36:48.864 22910-22910 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:36:48.864 22910-22910 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:36:48.864 22910-22910 E/Connectivity  - Roaming: false</div>
+<div class="E">2026/12/01 03:36:48.864 22910-22910 E/Connectivity   -</div>
+<div class="E">2026/12/01 03:36:48.864 22910-22910 E/Connectivity  ------------------- Initial connection info ------------------- </div>
+<div class="I">2026/12/01 03:36:48.868 22910-22910 I/TeamViewer NETWORK INTERFACE: init hf</div>
+<div class="I">2026/12/01 03:36:48.871 22910-22910 I/TeamViewer InterProcessBase::SetReadyToProcessCommands(1)</div>
+<div class="I">2026/12/01 03:36:48.872 22910-22910 I/TeamViewer NETWORK INTERFACE: Initializing statistics</div>
+<div class="I">2026/12/01 03:36:48.872 22910-22910 I/TeamViewer DeviceDataAndroid::Init: Manufacturer: samsung SystemFamily: gta4lwifixx ModelName: SM-T500</div>
+<div class="W">2026/12/01 03:36:48.873 22910-22910 W/TeamViewer OptOutManager::[]ResultCB: Send message result 0</div>
+<div class="I">2026/12/01 03:36:48.875 22910-22910 I/TeamViewer NETWORK INTERFACE: startup dyngate - done!</div>
+<div class="I">2026/12/01 03:36:48.927 22910-22910 I/PackageSignatureInfo System signature: serial=1670c2687f3 version=3 issuerDN='CN=Samsung Platform Key for non-Galaxy devices, OU=Mobile Communications Business, O=Samsung Electronics Co. Ltd., L=Suwon City, ST=Republic of Korea, C=KR' subjectDN='CN=Samsung Platform Key for non-Galaxy devices, OU=Mobile Communications Business, O=Samsung Electronics Co. Ltd., L=Suwon City, ST=Republic of Korea, C=KR' signatureHash=0A012131B1BDF9E80EF97D37F3B48362BE363A464C8445ECF83627EBE8493A1E</div>
+<div class="I">2026/12/01 03:36:49.691 22910-22910 I/ActivityManager activityStarted com.teamviewer.quicksupport.ui.QSActivity@5a166a3</div>
+<div class="I">2026/12/01 03:36:49.692 22910-22910 I/NetworkControllerQS Going online</div>
+<div class="E">2026/12/01 03:36:49.692 22910-22910 E/NetworkControllerQS Deferring startNetwork call since Network has been disabled.</div>
+<div class="I">2026/12/01 03:36:49.718 22910-22910 I/ActivityManager activityResumed com.teamviewer.quicksupport.ui.QSActivity@5a166a3</div>
+<div class="I">2026/12/01 03:36:54.114 22910-22910 I/NetworkControllerQS Start network.</div>
+<div class="I">2026/12/01 03:36:54.185 22910-23026 I/TeamViewer TeamViewer is going online!</div>
+<div class="I">2026/12/01 03:36:54.202 22910-23026 I/TeamViewer CKeepAliveClientClient::DoReconnectInternal: doing nothing, state = 0</div>
+<div class="I">2026/12/01 03:36:54.229 22910-23026 I/TeamViewer CKeepAliveClientClient::StartConnect(): Protocol 8 proxy -- IP router11.teamviewer.com</div>
+<div class="I">2026/12/01 03:36:54.282 22910-23026 I/TeamViewer Activating Router Carrier</div>
+<div class="I">2026/12/01 03:36:54.365 22910-23023 I/TeamViewer CTcpConnectionBase[1]::HandleResolveSuccess(): Connecting to router11.teamviewer.com</div>
+<div class="I">2026/12/01 03:36:54.377 22910-23023 I/TeamViewer TcpConnectorv6[1]::ConnectEndpoint(): Connecting to endpoint 2803:ad80:69:351:131:100:1:166:5938</div>
+<div class="I">2026/12/01 03:36:54.383 22910-23023 I/TeamViewer TcpConnectorv4[1]::ConnectEndpoint(): Connecting to endpoint 37.252.251.199:5938</div>
+<div class="E">2026/12/01 03:36:54.400 22910-22910 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 03:36:54.400 22910-22910 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:36:54.400 22910-22910 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:36:54.400 22910-22910 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 03:36:54.400 22910-22910 I/Connectivity Default network available.</div>
+<div class="I">2026/12/01 03:36:54.405 22910-22910 I/KeepAlive Start</div>
+<div class="I">2026/12/01 03:36:54.405 22910-22910 I/KeepAlive Connecting</div>
+<div class="E">2026/12/01 03:36:54.407 22910-22910 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 03:36:54.407 22910-22910 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:36:54.407 22910-22910 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:36:54.407 22910-22910 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 03:36:54.407 22910-23028 I/TeamViewer CKeepAliveClientClient::HandleStartKeepAlive: doing nothing, state = 1 usedProtocol = 8</div>
+<div class="I">2026/12/01 03:36:54.515 22910-23022 I/TeamViewer KeepAliveSessionOutgoing::ConnectSuccessHandler(): KeepAliveConnect to router11.teamviewer.com successful</div>
+<div class="I">2026/12/01 03:36:54.518 22910-23022 I/TeamViewer KeepAliveSessionOutgoing::KeepAliveChannelInitialized(): KeepAliveConnection to router11.teamviewer.com initialized</div>
+<div class="I">2026/12/01 03:36:54.521 22910-23022 I/TeamViewer KeepAliveSession::KeepAliveChannelInitialized(): KeepAlive-Connection initialized with ID 0 (IP: 37.252.251.199), SendQueue 0 (0 Bytes), SendIndex 0, AckIndex 0, RemoteSessionID 1</div>
+<div class="I">2026/12/01 03:36:54.636 22910-23022 I/TeamViewer IdentifyRequest: ID = 0, IC = -791824039, IsTemporaryID = 0, InitiativeGUID = 66d4b841-6932-4cfe-9770-d64d8b1e5185, CanStoreGUID = 1, MIDHistory = {0x768_000000000000_0000000|m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|android03a25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199}, MIDv = 0, MaxSupportedMIDv = 3, RebootHash = {8efdbb6f-8c94-44d6-b303-19273170d987}, MIDFlags = 32, MIDForceUpdateFlags = 1, AttractionGUID = 00000000-0000-0000-0000-000000000000, TerminalServerIDsInToken = 0</div>
+<div class="I">2026/12/01 03:36:55.003 22910-23027 I/TeamViewer TVRouterClock: received router time: 20261201T063655.778226</div>
+<div class="I">2026/12/01 03:36:55.004 22910-23027 I/TeamViewer TVRouterClock Schedule next request in 43200s seconds</div>
+<div class="I">2026/12/01 03:36:58.917 22910-23024 I/TeamViewer SelfSignedCertificateManager::CallbackWithCertificateData: created new 4096 bit RSA private key with fingerprint SHA256:2coteNZQ7ciUZsLjVcgTDQmC4274jLN/+KnGN14/zoY</div>
+<div class="I">2026/12/01 03:37:00.024 22910-22910 I/RemoteDesktopClient Found Knox API level 35</div>
+<div class="I">2026/12/01 03:37:00.025 22910-22910 I/RemoteDesktopClient ReLinker: Beginning load of samsungrcclient27...</div>
+<div class="I">2026/12/01 03:37:00.031 22910-22910 I/RemoteDesktopClient ReLinker: samsungrcclient27 (null) was loaded normally!</div>
+<div class="I">2026/12/01 03:37:00.081 22910-23027 I/TeamViewer Login::Identify::ManageLogin(): ID: 143749785 IC -791824039 MIDv2</div>
+<div class="I">2026/12/01 03:37:00.082 22910-23027 I/TeamViewer NetWatchdog: Internet is now connected</div>
+<div class="I">2026/12/01 03:37:00.083 22910-23027 I/TeamViewer CKeepAliveClientClient::OnKeepAliveSucceeded(): Protocol 8 proxy -- IP 37.252.251.199</div>
+<div class="I">2026/12/01 03:37:00.085 22910-23027 I/TeamViewer TeamViewerIDTracker::UpdateMachineID: New machineID = 143749785</div>
+<div class="I">2026/12/01 03:37:00.088 22910-23020 I/TeamViewer tvsecurenetworkimpl::CertificateManager::RequestCertificate: starting new certificate request</div>
+<div class="I">2026/12/01 03:37:00.112 22910-22910 I/RcMethodManager Executing method activation</div>
+<div class="I">2026/12/01 03:37:00.113 22910-22910 I/RcMethodSamsungKnoxActivation Executing...</div>
+<div class="I">2026/12/01 03:37:00.136 22910-23020 I/TeamViewer tvsecurenetworkimpl::CertificateManager::StartNewCertificateRequest: sending CA sign request (retry: 1)</div>
+<div class="I">2026/12/01 03:37:00.841 22910-22910 I/RemoteControlApiActivationActivity Requesting key.</div>
+<div class="I">2026/12/01 03:37:00.844 22910-22910 I/ActivityManager activityStarted com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@4a57730</div>
+<div class="I">2026/12/01 03:37:00.855 22910-22910 I/ActivityManager activityResumed com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@4a57730</div>
+<div class="I">2026/12/01 03:37:01.395 22910-23028 I/TeamViewer tvsecurenetworkimpl::CertificateManager::ReceivedNewCertificate: success</div>
+<div class="I">2026/12/01 03:37:01.395 22910-23028 I/TeamViewer tvsecurenetworkimpl::CertificateManager::RequestRevocationCheck: starting new revocation check request</div>
+<div class="I">2026/12/01 03:37:01.396 22910-23028 I/TeamViewer tvsecurenetworkimpl::CertificateManager::StartNewRevocationRequest: sending revocation check request (retry: 1)</div>
+<div class="I">2026/12/01 03:37:01.761 22910-23021 I/TeamViewer tvsecurenetworkimpl::CertificateManager::ReceivedNewRevocationCheck: success</div>
+<div class="I">2026/12/01 03:37:03.403 22910-23021 I/KeepAlive Online</div>
+<div class="I">2026/12/01 03:37:03.408 22910-23021 I/ApiKeyFetcher Starting request</div>
+<div class="I">2026/12/01 03:37:03.413 22910-23021 I/TeamViewer Client logged in and online</div>
+<div class="I">2026/12/01 03:37:03.591 22910-23703 I/ho --> GET https://download.teamviewer.com/api/Version/mobile/quicksupport?deviceId=143749785&version=15.83.285&osName=android&osVersion=12&languageCode=pt&type=0&androidSdkVersion=31</div>
+<div class="I">2026/12/01 03:37:03.902 22910-23027 I/TeamViewer RequestIPAddress::RequestResult: Client country code: BR</div>
+<div class="I">2026/12/01 03:37:04.076 22910-23021 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:37:04.176 22910-23024 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:37:04.238 22910-23028 I/ApiKeyFetcher Success</div>
+<div class="I">2026/12/01 03:37:04.242 22910-23026 I/TeamViewer Sending Android App Config stats.</div>
+<div class="I">2026/12/01 03:37:04.256 22910-23023 I/TeamViewer tvoneapigateway::WpsBridgeConfigurationAdapter::LogConfig: Gateway-Host: hapi.teamviewer.com</div>
+<div class="I">2026/12/01 03:37:04.258 22910-23023 I/TeamViewer tvoneapigateway::WpsBridgeConfigurationAdapter::LogConfig: Request-Timeout: 60s seconds</div>
+<div class="I">2026/12/01 03:37:04.279 22910-23026 I/TeamViewer Sending Android start stats.</div>
+<div class="I">2026/12/01 03:37:04.299 22910-23028 I/TeamViewer IpcRouterClock: received router time: 20261201T063705.073226</div>
+<div class="I">2026/12/01 03:37:04.302 22910-22910 I/RemoteControlApiActivationActivity Got positive result.</div>
+<div class="I">2026/12/01 03:37:04.304 22910-22910 I/RemoteControlApiActivationActivity Starting license activation</div>
+<div class="I">2026/12/01 03:37:04.406 22910-23026 I/TeamViewer VideoCodecConfiguration: Decoder OMX.qcom.video.decoder.avc supports H264Baseline, level 0x4000, color format 19, low-latency 0, HW</div>
+<div class="I">2026/12/01 03:37:04.407 22910-23026 I/TeamViewer VideoCodecConfiguration: Decoder OMX.qcom.video.decoder.avc supports H264Main, level 0x4000, color format 19, low-latency 0, HW</div>
+<div class="I">2026/12/01 03:37:04.410 22910-23026 I/TeamViewer VideoCodecConfiguration: Decoder c2.android.av1-dav1d.decoder supports AV1, level 0x8000, color format 19, low-latency 1, SW</div>
+<div class="I">2026/12/01 03:37:04.412 22910-23020 I/TeamViewer VideoCodecConfiguration: Encoder OMX.qcom.video.encoder.avc supports H264Baseline, level 0x4000, color format 21, HW</div>
+<div class="I">2026/12/01 03:37:04.413 22910-23020 I/TeamViewer VideoCodecConfiguration: Encoder OMX.qcom.video.encoder.avc supports H264Main, level 0x4000, color format 21, HW</div>
+<div class="I">2026/12/01 03:37:04.468 22910-23703 I/ho <-- 200 https://download.teamviewer.com/api/Version/mobile/quicksupport?deviceId=143749785&version=15.83.285&osName=android&osVersion=12&languageCode=pt&type=0&androidSdkVersion=31 (877ms, unknown-length body)</div>
+<div class="I">2026/12/01 03:37:04.587 22910-23020 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:37:04.719 22910-23024 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:37:05.404 22910-23702 I/NSDDiscoveryAPI Successfully registered to the network through NSD Discovery API</div>
+<div class="I">2026/12/01 03:37:06.185 22910-22910 I/ActivityManager activityStopped com.teamviewer.quicksupport.ui.QSActivity@5a166a3</div>
+<div class="I">2026/12/01 03:37:06.185 22910-22910 I/ActivityManager activityStopped: isFinishing: false</div>
+<div class="I">2026/12/01 03:37:06.201 22910-22910 I/ActivityManager activityStopped com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@4a57730</div>
+<div class="I">2026/12/01 03:37:06.201 22910-22910 I/ActivityManager activityStopped: isFinishing: false</div>
+<div class="I">2026/12/01 03:37:06.203 22910-22910 I/NetworkControllerQS Going offline</div>
+<div class="I">2026/12/01 03:37:06.203 22910-22910 I/NetworkControllerQS Stop network.</div>
+<div class="I">2026/12/01 03:37:06.203 22910-22910 I/Connectivity Unregister default network callback</div>
+<div class="I">2026/12/01 03:37:06.214 22910-23020 I/TeamViewer TeamViewer is going offline!</div>
+<div class="I">2026/12/01 03:37:06.218 22910-23021 I/KeepAlive Offline</div>
+<div class="I">2026/12/01 03:37:06.271 22910-23702 I/NSDDiscoveryAPI Successfully unregistered to the network through NSD Discovery API</div>
+<div class="W">2026/12/01 03:37:06.379 22910-23022 W/TeamViewer KeepAliveSessionOutgoing::ConnectEndedHandler(): KeepAliveConnection[1] with router11.teamviewer.com ended</div>
+<div class="I">2026/12/01 03:39:55.726 24690-24690 I/App startup TeamViewer startup</div>
+<div class="I">2026/12/01 03:39:55.739 24690-24690 I/ServiceManager verified</div>
+<div class="I">2026/12/01 03:39:55.739 24690-24690 I/NativeLibExt Loading QuickSupport</div>
+<div class="I">2026/12/01 03:39:55.739 24690-24690 I/NativeLibExt ReLinker: Beginning load of QuickSupport...</div>
+<div class="I">2026/12/01 03:39:55.907 24690-24690 I/NativeLibExt ReLinker: QuickSupport (null) was loaded normally!</div>
+<div class="I">2026/12/01 03:39:55.908 24690-24690 I/NativeLibExt <br /><br /><span style="color:rgb(0,0,240)">Contained libraries: <br />lib/arm64-v8a/libQuickSupport.so	31316264	657266742<br />lib/arm64-v8a/libandroidx.graphics.path.so	10096	2536815264<br />lib/arm64-v8a/libc++_shared.so	1374336	4144990011<br />lib/arm64-v8a/liblogging.so	38048	3686073020<br />lib/arm64-v8a/libsamsungrcclient14.so	18328	1670177395<br />lib/arm64-v8a/libsamsungrcclient24.so	18960	2640652412<br />lib/arm64-v8a/libsamsungrcclient27.so	18848	3732555546<br />lib/arm64-v8a/libscrcopy.so	459168	2988285972<br />lib/arm64-v8a/libsentry-android.so	20024	4264541428<br />lib/arm64-v8a/libsentry.so	853584	2220937901<br />lib/armeabi-v7a/libQuickSupport.so	21457484	1009682586<br />lib/armeabi-v7a/libandroidx.graphics.path.so	7252	2591116602<br />lib/armeabi-v7a/libc++_shared.so	963028	1581870371<br />lib/armeabi-v7a/liblogging.so	10848	3892132678<br />lib/armeabi-v7a/libsamsungrcclient14.so	13632	3642134908<br />lib/armeabi-v7a/libsamsungrcclient24.so	14100	1634853035<br />lib/armeabi-v7a/libsamsungrcclient27.so	14020	3857590194<br />lib/armeabi-v7a/libscrcopy.so	414340	4263438478<br />lib/armeabi-v7a/libsentry-android.so	14300	4275741620<br />lib/armeabi-v7a/libsentry.so	560916	2799245345<br />lib/x86/libQuickSupport.so	30387552	1845947214<br />lib/x86/libandroidx.graphics.path.so	9284	1033567334<br />lib/x86/libc++_shared.so	1255932	258872120<br />lib/x86/liblogging.so	32652	488517135<br />lib/x86/libscrcopy.so	662748	3816702380<br />lib/x86/libsentry-android.so	17492	11102124<br />lib/x86/libsentry.so	883288	2603897323<br />lib/x86_64/libQuickSupport.so	30966752	106232894<br />lib/x86_64/libandroidx.graphics.path.so	10760	2176682158<br />lib/x86_64/libc++_shared.so	1337488	6322771<br />lib/x86_64/liblogging.so	37272	2258690359<br />lib/x86_64/libscrcopy.so	618624	248579623<br />lib/x86_64/libsentry-android.so	19464	983796871<br />lib/x86_64/libsentry.so	838024	1441462663<br /><br /></div>
+<div class="I">2026/12/01 03:39:55.932 24690-24690 I/TeamViewer Using configuration file: /data/user/0/com.teamviewer.quicksupport.market/files/global.conf</div>
+<div class="I">2026/12/01 03:39:55.933 24690-24690 I/TeamViewer Using configuration file: /data/user/0/com.teamviewer.quicksupport.market/files/client.conf</div>
+<div class="I">2026/12/01 03:39:55.952 24690-24690 I/TeamViewer InterProcessConfigurationHub::SendToConfigurationHandler(): IPC not available, could not send command: CC=1 CT=110</div>
+<div class="I">2026/12/01 03:39:55.953 24690-24690 I/TeamViewer InterProcessBase::SecureNetwork created</div>
+<div class="I">2026/12/01 03:39:55.960 24690-24690 I/TeamViewer DeviceDataAndroid::Init: Manufacturer: samsung SystemFamily: gta4lwifixx ModelName: SM-T500</div>
+<div class="W">2026/12/01 03:39:55.960 24690-24690 W/TeamViewer OptOutManager::[]ResultCB: Send message result 0</div>
+<div class="I">2026/12/01 03:39:55.973 24690-24690 I/TeamViewer MIDHandlingAndroidV1::Setup mac:000000000000 imei:0000000</div>
+<div class="I">2026/12/01 03:39:55.974 24690-24690 I/TeamViewer tvnetworkgui::TVNetworkGui::Create: Initializing network globals</div>
+<div class="I">2026/12/01 03:39:56.679 24690-24690 I/TeamViewer SecureNetwork::InitSecureNetwork: loaded 4096 bit RSA private key with fingerprint SHA256:2coteNZQ7ciUZsLjVcgTDQmC4274jLN/+KnGN14/zoY</div>
+<div class="I">2026/12/01 03:39:56.695 24690-24690 I/TeamViewer BYOC::Initialize: ClientCertificateAuthentication feature is deactivated</div>
+<div class="I">2026/12/01 03:39:56.696 24690-24690 I/TeamViewer SingleUserSessionDesignator: New active session: 10478</div>
+<div class="I">2026/12/01 03:39:56.696 24690-24690 I/TeamViewer NATIVELIBTVEXT: startup dyngate</div>
+<div class="I">2026/12/01 03:39:56.696 24690-24690 I/TeamViewer tvnetworkgui::TVNetworkGui::Start: Starting network</div>
+<div class="I">2026/12/01 03:39:56.696 24690-24690 I/TeamViewer mid v0: 0x768_000000000000_0000000</div>
+<div class="W">2026/12/01 03:39:56.696 24690-24690 W/TeamViewer mid v1 fill: 000000000000</div>
+<div class="I">2026/12/01 03:39:56.697 24690-24690 I/TeamViewer MIDHandlingAndroidV1::GenerateMID mid:m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 03:39:56.698 24690-24690 I/TeamViewer MIDHandlingAndroidV2::GenerateMID mid:na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 03:39:56.698 24690-24690 I/TeamViewer MIDHandlingAndroidV2::GenerateMID mid:na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 03:39:56.698 24690-24690 I/TeamViewer LanguageControl: device language is 'pt'</div>
+<div class="I">2026/12/01 03:39:56.698 24690-24690 I/TeamViewer Starting intra process connection</div>
+<div class="I">2026/12/01 03:39:56.700 24690-24727 I/TeamViewer IpcInitConnection::Received_Control_InitIPC: Connecting process: 24690, custom secret used: 0</div>
+<div class="I">2026/12/01 03:39:56.704 24690-24727 I/TeamViewer IpcInitConnection::SendInitIPCResponse: Send InitIPC_Response to process: 24690</div>
+<div class="I">2026/12/01 03:39:56.704 24690-24722 I/TeamViewer Received Control_InitIPC_Response processtype=1</div>
+<div class="I">2026/12/01 03:39:56.704 24690-24722 I/TeamViewer Received Control_InitIPC_Response runningProcesses=3</div>
+<div class="I">2026/12/01 03:39:56.705 24690-24728 I/TeamViewer IPCConnection: all processes 3 completely initialized</div>
+<div class="I">2026/12/01 03:39:56.705 24690-24690 I/NativeLibExt Initializing tvext succeeded.</div>
+<div class="I">2026/12/01 03:39:56.709 24690-24690 I/Settings version: 15.83.285 QS</div>
+<div class="I">2026/12/01 03:39:56.793 24690-24690 I/SettingsRestrictionsManager Retrieving custom configurations.</div>
+<div class="I">2026/12/01 03:39:56.799 24690-24690 I/SettingsRestrictionsManager Registering listener for custom configuration changes.</div>
+<div class="I">2026/12/01 03:39:56.807 24690-24690 I/VersionInfo: <br /><br /><br /><span style="color:rgb(0,0,240)">  TeamViewer start: 2026/12/01 03:39:56.710<br />  Version: 15.83.285 QS(285)<br />  ID:      143749785<br />  License: 10000<br />  OS:      And12<br />  Arch:    aarch64<br />  Abis:    arm64-v8a armeabi-v7a armeabi <br /><br />  Device:  <br />  Model:	  SM-T500<br />  Release:  12<br />  Board:	  bengal<br />  Brand:	  samsung<br />  Device:	  gta4lwifi<br />  Display:	  SP1A.210812.016.T500XXS8CXG3<br />  Fingerprint: samsung/gta4lwifixx/gta4lwifi:12/SP1A.210812.016/T500XXS8CXG3:user/release-keys<br />  Host:	      21DKGA19<br />  ID:	      SP1A.210812.016<br />  Product:	  gta4lwifixx<br />  Tags:	      release-keys<br />  Time:	      2024/07/10 18:33:42.000<br />  Type:	      user<br /><br />  APK Flavour:	      website<br />  Build Type:	      release<br />  Signed by TeamViewer:	      Yes<br />  </span><br /><br /><br /></div>
+<div class="E">2026/12/01 03:39:56.807 24690-24690 E/Memory Info  -Device------------------</div>
+<div class="E">2026/12/01 03:39:56.807 24690-24690 E/Memory Info  -Available memory:502608</div>
+<div class="E">2026/12/01 03:39:56.807 24690-24690 E/Memory Info  -Threshold memory:180684</div>
+<div class="E">2026/12/01 03:39:56.807 24690-24690 E/Memory Info  -App memory limit:196608</div>
+<div class="E">2026/12/01 03:39:56.807 24690-24690 E/Memory Info  -VM memory limit:524288</div>
+<div class="E">2026/12/01 03:39:56.807 24690-24690 E/Memory Info  -Low memory:false</div>
+<div class="I">2026/12/01 03:39:56.808 24690-24690 I/App startup Network startup</div>
+<div class="I">2026/12/01 03:39:56.810 24690-24690 I/LocalConstraints Display is 1200x2000</div>
+<div class="I">2026/12/01 03:39:56.810 24690-24690 I/LocalConstraints ScreenDiagonal is 10.09058781935011</div>
+<div class="I">2026/12/01 03:39:56.810 24690-24690 I/LocalConstraints DPI is 225.2775</div>
+<div class="I">2026/12/01 03:39:56.811 24690-24690 I/LocalConstraints HardwareMenuButton is false</div>
+<div class="I">2026/12/01 03:39:56.811 24690-24690 I/LocalConstraints AndroidTV is false</div>
+<div class="I">2026/12/01 03:39:56.813 24690-24690 I/LocalConstraints NavigationBar is true</div>
+<div class="I">2026/12/01 03:39:56.813 24690-24690 I/LocalConstraints RecentApps is Yes</div>
+<div class="I">2026/12/01 03:39:56.815 24690-24690 I/SessionManager starting session manager</div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity  ------------------- Initial connection info ------------------- </div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity   -</div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity  - Active network - </div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity  - Roaming: false</div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity   -</div>
+<div class="E">2026/12/01 03:39:56.816 24690-24690 E/Connectivity  ------------------- Initial connection info ------------------- </div>
+<div class="I">2026/12/01 03:39:56.817 24690-24690 I/TeamViewer NETWORK INTERFACE: init hf</div>
+<div class="I">2026/12/01 03:39:56.817 24690-24690 I/TeamViewer InterProcessBase::SetReadyToProcessCommands(1)</div>
+<div class="I">2026/12/01 03:39:56.817 24690-24690 I/TeamViewer NETWORK INTERFACE: Initializing statistics</div>
+<div class="I">2026/12/01 03:39:56.817 24690-24690 I/TeamViewer DeviceDataAndroid::Init: Manufacturer: samsung SystemFamily: gta4lwifixx ModelName: SM-T500</div>
+<div class="W">2026/12/01 03:39:56.817 24690-24690 W/TeamViewer OptOutManager::[]ResultCB: Send message result 0</div>
+<div class="I">2026/12/01 03:39:56.818 24690-24690 I/TeamViewer NETWORK INTERFACE: startup dyngate - done!</div>
+<div class="I">2026/12/01 03:39:56.825 24690-24690 I/PackageSignatureInfo System signature: serial=1670c2687f3 version=3 issuerDN='CN=Samsung Platform Key for non-Galaxy devices, OU=Mobile Communications Business, O=Samsung Electronics Co. Ltd., L=Suwon City, ST=Republic of Korea, C=KR' subjectDN='CN=Samsung Platform Key for non-Galaxy devices, OU=Mobile Communications Business, O=Samsung Electronics Co. Ltd., L=Suwon City, ST=Republic of Korea, C=KR' signatureHash=0A012131B1BDF9E80EF97D37F3B48362BE363A464C8445ECF83627EBE8493A1E</div>
+<div class="I">2026/12/01 03:39:56.879 24690-24690 I/ActivityManager activityStarted com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 03:39:56.879 24690-24690 I/NetworkControllerQS Going online</div>
+<div class="I">2026/12/01 03:39:56.879 24690-24690 I/NetworkControllerQS Start network.</div>
+<div class="I">2026/12/01 03:39:56.888 24690-24726 I/TeamViewer TeamViewer is going online!</div>
+<div class="I">2026/12/01 03:39:56.888 24690-24726 I/TeamViewer CKeepAliveClientClient::DoReconnectInternal: doing nothing, state = 0</div>
+<div class="I">2026/12/01 03:39:56.889 24690-24726 I/TeamViewer CKeepAliveClientClient::StartConnect(): Protocol 8 proxy -- IP router15.teamviewer.com</div>
+<div class="I">2026/12/01 03:39:56.890 24690-24726 I/TeamViewer Activating Router Carrier</div>
+<div class="I">2026/12/01 03:39:56.899 24690-24690 I/ActivityManager activityResumed com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 03:39:56.922 24690-24724 I/TeamViewer CTcpConnectionBase[1]::HandleResolveSuccess(): Connecting to router15.teamviewer.com</div>
+<div class="I">2026/12/01 03:39:56.923 24690-24724 I/TeamViewer TcpConnectorv6[1]::ConnectEndpoint(): Connecting to endpoint 2803:ad80:16:351:188:172:252:71:5938</div>
+<div class="I">2026/12/01 03:39:56.924 24690-24724 I/TeamViewer TcpConnectorv4[1]::ConnectEndpoint(): Connecting to endpoint 188.172.252.71:5938</div>
+<div class="E">2026/12/01 03:39:57.050 24690-24690 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 03:39:57.050 24690-24690 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:39:57.050 24690-24690 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:39:57.050 24690-24690 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 03:39:57.050 24690-24690 I/Connectivity Default network available.</div>
+<div class="I">2026/12/01 03:39:57.050 24690-24690 I/KeepAlive Start</div>
+<div class="I">2026/12/01 03:39:57.050 24690-24690 I/KeepAlive Connecting</div>
+<div class="E">2026/12/01 03:39:57.051 24690-24690 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 03:39:57.051 24690-24690 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:39:57.051 24690-24690 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:39:57.051 24690-24690 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 03:39:57.051 24690-24722 I/TeamViewer CKeepAliveClientClient::HandleStartKeepAlive: doing nothing, state = 1 usedProtocol = 8</div>
+<div class="I">2026/12/01 03:39:57.073 24690-24723 I/TeamViewer KeepAliveSessionOutgoing::ConnectSuccessHandler(): KeepAliveConnect to router15.teamviewer.com successful</div>
+<div class="I">2026/12/01 03:39:57.074 24690-24723 I/TeamViewer KeepAliveSessionOutgoing::KeepAliveChannelInitialized(): KeepAliveConnection to router15.teamviewer.com initialized</div>
+<div class="I">2026/12/01 03:39:57.074 24690-24723 I/TeamViewer KeepAliveSession::KeepAliveChannelInitialized(): KeepAlive-Connection initialized with ID 0 (IP: 188.172.252.71), SendQueue 0 (0 Bytes), SendIndex 0, AckIndex 0, RemoteSessionID 1</div>
+<div class="I">2026/12/01 03:39:57.075 24690-24723 I/TeamViewer IdentifyRequest: ID = 143749785, IC = -791824039, IsTemporaryID = 0, InitiativeGUID = 66d4b841-6932-4cfe-9770-d64d8b1e5185, CanStoreGUID = 1, MIDHistory = {0x768_000000000000_0000000|m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|android03a25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199}, MIDv = 2, MaxSupportedMIDv = 3, RebootHash = {3fa5e669-dfbc-4894-bd6e-485ca1973fbd}, MIDFlags = 32, MIDForceUpdateFlags = 0, AttractionGUID = 00000000-0000-0000-0000-000000000000, TerminalServerIDsInToken = 0</div>
+<div class="I">2026/12/01 03:39:57.083 24690-24690 I/RemoteDesktopClient Found Knox API level 35</div>
+<div class="I">2026/12/01 03:39:57.083 24690-24690 I/RemoteDesktopClient ReLinker: Beginning load of samsungrcclient27...</div>
+<div class="I">2026/12/01 03:39:57.086 24690-24690 I/RemoteDesktopClient ReLinker: samsungrcclient27 (null) was loaded normally!</div>
+<div class="I">2026/12/01 03:39:57.091 24690-24690 I/RcMethodManager Executing method activation</div>
+<div class="I">2026/12/01 03:39:57.091 24690-24690 I/RcMethodSamsungKnoxActivation Executing...</div>
+<div class="I">2026/12/01 03:39:57.227 24690-24690 I/RemoteControlApiActivationActivity Requesting key.</div>
+<div class="I">2026/12/01 03:39:57.228 24690-24690 I/ActivityManager activityStarted com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@cb5c9bc</div>
+<div class="I">2026/12/01 03:39:57.229 24690-24690 I/ActivityManager activityResumed com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@cb5c9bc</div>
+<div class="I">2026/12/01 03:39:57.258 24690-24723 I/TeamViewer TVRouterClock: received router time: 20261201T063958.064959</div>
+<div class="I">2026/12/01 03:39:57.258 24690-24723 I/TeamViewer TVRouterClock Schedule next request in 43200s seconds</div>
+<div class="I">2026/12/01 03:39:58.332 24690-24726 I/TeamViewer Login::Identify::ManageLogin(): ID: 143749785 IC -791824039 MIDv2</div>
+<div class="I">2026/12/01 03:39:58.332 24690-24726 I/TeamViewer NetWatchdog: Internet is now connected</div>
+<div class="I">2026/12/01 03:39:58.332 24690-24726 I/TeamViewer CKeepAliveClientClient::OnKeepAliveSucceeded(): Protocol 8 proxy -- IP 188.172.252.71</div>
+<div class="I">2026/12/01 03:39:58.333 24690-24726 I/TeamViewer TeamViewerIDTracker::UpdateMachineID: New machineID = 143749785</div>
+<div class="I">2026/12/01 03:39:58.334 24690-24724 I/TeamViewer tvsecurenetworkimpl::CertificateManager::RequestRevocationCheck: starting new revocation check request</div>
+<div class="I">2026/12/01 03:39:58.334 24690-24724 I/TeamViewer tvsecurenetworkimpl::CertificateManager::StartNewRevocationRequest: sending revocation check request (retry: 1)</div>
+<div class="I">2026/12/01 03:39:59.630 24690-24723 I/TeamViewer tvsecurenetworkimpl::CertificateManager::ReceivedNewRevocationCheck: success</div>
+<div class="I">2026/12/01 03:40:00.948 24690-24728 I/KeepAlive Online</div>
+<div class="I">2026/12/01 03:40:00.951 24690-24728 I/ApiKeyFetcher Starting request</div>
+<div class="I">2026/12/01 03:40:00.952 24690-24728 I/TeamViewer Client logged in and online</div>
+<div class="I">2026/12/01 03:40:01.037 24690-24793 I/ho --> GET https://download.teamviewer.com/api/Version/mobile/quicksupport?deviceId=143749785&version=15.83.285&osName=android&osVersion=12&languageCode=pt&type=0&androidSdkVersion=31</div>
+<div class="I">2026/12/01 03:40:01.587 24690-24793 I/ho <-- 200 https://download.teamviewer.com/api/Version/mobile/quicksupport?deviceId=143749785&version=15.83.285&osName=android&osVersion=12&languageCode=pt&type=0&androidSdkVersion=31 (550ms, unknown-length body)</div>
+<div class="I">2026/12/01 03:40:01.666 24690-24725 I/TeamViewer RequestIPAddress::RequestResult: Client country code: BR</div>
+<div class="I">2026/12/01 03:40:01.799 24690-24721 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:40:01.991 24690-24723 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:40:02.010 24690-24725 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:40:02.139 24690-24792 I/NSDDiscoveryAPI Successfully registered to the network through NSD Discovery API</div>
+<div class="I">2026/12/01 03:40:02.366 24690-24725 I/ApiKeyFetcher Success</div>
+<div class="I">2026/12/01 03:40:02.371 24690-24723 I/TeamViewer Sending Android App Config stats.</div>
+<div class="I">2026/12/01 03:40:02.374 24690-24726 I/TeamViewer tvoneapigateway::WpsBridgeConfigurationAdapter::LogConfig: Gateway-Host: hapi.teamviewer.com</div>
+<div class="I">2026/12/01 03:40:02.374 24690-24726 I/TeamViewer tvoneapigateway::WpsBridgeConfigurationAdapter::LogConfig: Request-Timeout: 60s seconds</div>
+<div class="I">2026/12/01 03:40:02.378 24690-24723 I/TeamViewer Sending Android start stats.</div>
+<div class="I">2026/12/01 03:40:02.389 24690-24721 I/TeamViewer IpcRouterClock: received router time: 20261201T064003.194959</div>
+<div class="I">2026/12/01 03:40:02.389 24690-24690 I/RemoteControlApiActivationActivity Got positive result.</div>
+<div class="I">2026/12/01 03:40:02.390 24690-24690 I/RemoteControlApiActivationActivity Starting license activation</div>
+<div class="I">2026/12/01 03:40:02.490 24690-24723 I/TeamViewer VideoCodecConfiguration: Decoder OMX.qcom.video.decoder.avc supports H264Baseline, level 0x4000, color format 19, low-latency 0, HW</div>
+<div class="I">2026/12/01 03:40:02.491 24690-24723 I/TeamViewer VideoCodecConfiguration: Decoder OMX.qcom.video.decoder.avc supports H264Main, level 0x4000, color format 19, low-latency 0, HW</div>
+<div class="I">2026/12/01 03:40:02.491 24690-24723 I/TeamViewer VideoCodecConfiguration: Decoder c2.android.av1-dav1d.decoder supports AV1, level 0x8000, color format 19, low-latency 1, SW</div>
+<div class="I">2026/12/01 03:40:02.492 24690-24725 I/TeamViewer VideoCodecConfiguration: Encoder OMX.qcom.video.encoder.avc supports H264Baseline, level 0x4000, color format 21, HW</div>
+<div class="I">2026/12/01 03:40:02.493 24690-24725 I/TeamViewer VideoCodecConfiguration: Encoder OMX.qcom.video.encoder.avc supports H264Main, level 0x4000, color format 21, HW</div>
+<div class="I">2026/12/01 03:40:02.754 24690-24725 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:40:02.848 24690-24724 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:40:03.338 24690-24690 I/ActivityManager activityStopped com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 03:40:03.339 24690-24690 I/ActivityManager activityStopped: isFinishing: false</div>
+<div class="I">2026/12/01 03:40:03.352 24690-24690 I/ActivityManager activityStopped com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@cb5c9bc</div>
+<div class="I">2026/12/01 03:40:03.352 24690-24690 I/ActivityManager activityStopped: isFinishing: false</div>
+<div class="I">2026/12/01 03:40:03.352 24690-24690 I/NetworkControllerQS Going offline</div>
+<div class="I">2026/12/01 03:40:03.352 24690-24690 I/NetworkControllerQS Stop network.</div>
+<div class="I">2026/12/01 03:40:03.352 24690-24690 I/Connectivity Unregister default network callback</div>
+<div class="I">2026/12/01 03:40:03.356 24690-24722 I/TeamViewer TeamViewer is going offline!</div>
+<div class="I">2026/12/01 03:40:03.357 24690-24722 I/KeepAlive Offline</div>
+<div class="I">2026/12/01 03:40:03.379 24690-24792 I/NSDDiscoveryAPI Successfully unregistered to the network through NSD Discovery API</div>
+<div class="W">2026/12/01 03:40:03.448 24690-24722 W/TeamViewer KeepAliveSessionOutgoing::ConnectEndedHandler(): KeepAliveConnection[1] with router15.teamviewer.com ended</div>
+<div class="I">2026/12/01 03:40:03.598 24690-24725 I/TeamViewer IConnection[1]::~IConnection(): Count: 0</div>
+<div class="I">2026/12/01 03:51:00.407 24690-24690 I/ActivityManager activityStarted com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 03:51:00.407 24690-24690 I/NetworkControllerQS Going online</div>
+<div class="I">2026/12/01 03:51:00.407 24690-24690 I/NetworkControllerQS Start network.</div>
+<div class="I">2026/12/01 03:51:00.410 24690-24722 I/TeamViewer TeamViewer is going online!</div>
+<div class="I">2026/12/01 03:51:00.411 24690-24722 I/TeamViewer CKeepAliveClientClient::DoReconnectInternal: doing nothing, state = 0</div>
+<div class="I">2026/12/01 03:51:00.413 24690-24721 I/TeamViewer CKeepAliveClientClient::StartConnect(): Protocol 8 proxy -- IP router10.teamviewer.com</div>
+<div class="I">2026/12/01 03:51:00.415 24690-24721 I/TeamViewer Activating Router Carrier</div>
+<div class="I">2026/12/01 03:51:00.426 24690-24690 I/ActivityManager activityStarted com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@cb5c9bc</div>
+<div class="I">2026/12/01 03:51:00.433 24690-24690 I/ActivityManager activityResumed com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@cb5c9bc</div>
+<div class="I">2026/12/01 03:51:00.449 24690-24721 I/TeamViewer CTcpConnectionBase[2]::HandleResolveSuccess(): Connecting to router10.teamviewer.com</div>
+<div class="I">2026/12/01 03:51:00.449 24690-24721 I/TeamViewer TcpConnectorv6[2]::ConnectEndpoint(): Connecting to endpoint 2a00:11c0:10:351:188:172:216:76:5938</div>
+<div class="I">2026/12/01 03:51:00.451 24690-24721 I/TeamViewer TcpConnectorv4[2]::ConnectEndpoint(): Connecting to endpoint 188.172.244.143:5938</div>
+<div class="I">2026/12/01 03:51:00.467 24690-24723 I/TeamViewer KeepAliveSessionOutgoing::ConnectSuccessHandler(): KeepAliveConnect to router10.teamviewer.com successful</div>
+<div class="I">2026/12/01 03:51:00.467 24690-24723 I/TeamViewer KeepAliveSessionOutgoing::KeepAliveChannelInitialized(): KeepAliveConnection to router10.teamviewer.com initialized</div>
+<div class="I">2026/12/01 03:51:00.467 24690-24723 I/TeamViewer KeepAliveSession::KeepAliveChannelInitialized(): KeepAlive-Connection initialized with ID 0 (IP: 188.172.244.143), SendQueue 0 (0 Bytes), SendIndex 0, AckIndex 0, RemoteSessionID 2</div>
+<div class="I">2026/12/01 03:51:00.468 24690-24723 I/TeamViewer IdentifyRequest: ID = 143749785, IC = -791824039, IsTemporaryID = 0, InitiativeGUID = 66d4b841-6932-4cfe-9770-d64d8b1e5185, CanStoreGUID = 1, MIDHistory = {0x768_000000000000_0000000|m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|android03a25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199}, MIDv = 2, MaxSupportedMIDv = 3, RebootHash = {3fa5e669-dfbc-4894-bd6e-485ca1973fbd}, MIDFlags = 32, MIDForceUpdateFlags = 0, AttractionGUID = 00000000-0000-0000-0000-000000000000, TerminalServerIDsInToken = 0</div>
+<div class="I">2026/12/01 03:51:00.489 24690-24724 I/TeamViewer TVRouterClock: received router time: 20261201T065101.337139</div>
+<div class="I">2026/12/01 03:51:00.491 24690-24724 I/TeamViewer TVRouterClock Schedule next request in 43200s seconds</div>
+<div class="I">2026/12/01 03:51:00.492 24690-24724 I/TeamViewer IpcRouterClock: received router time: 20261201T065101.337139</div>
+<div class="E">2026/12/01 03:51:00.561 24690-24690 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 03:51:00.561 24690-24690 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:51:00.561 24690-24690 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:51:00.561 24690-24690 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 03:51:00.561 24690-24690 I/Connectivity Default network available.</div>
+<div class="I">2026/12/01 03:51:00.561 24690-24690 I/KeepAlive Start</div>
+<div class="I">2026/12/01 03:51:00.561 24690-24690 I/KeepAlive Connecting</div>
+<div class="I">2026/12/01 03:51:00.565 24690-24722 I/TeamViewer CKeepAliveClientClient::HandleStartKeepAlive: doing nothing, state = 4 usedProtocol = 8</div>
+<div class="E">2026/12/01 03:51:00.565 24690-24690 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 03:51:00.565 24690-24690 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 03:51:00.565 24690-24690 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 03:51:00.565 24690-24690 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 03:51:01.608 24690-24726 I/TeamViewer Login::Identify::ManageLogin(): ID: 143749785 IC -791824039 MIDv2</div>
+<div class="I">2026/12/01 03:51:01.609 24690-24726 I/TeamViewer CKeepAliveClientClient::OnKeepAliveSucceeded(): Protocol 8 proxy -- IP 188.172.244.143</div>
+<div class="I">2026/12/01 03:51:02.914 24690-24721 I/KeepAlive Online</div>
+<div class="I">2026/12/01 03:51:02.923 24690-24721 I/TeamViewer Client logged in and online</div>
+<div class="I">2026/12/01 03:51:02.996 24690-25361 I/ho --> GET https://download.teamviewer.com/api/Version/mobile/quicksupport?deviceId=143749785&version=15.83.285&osName=android&osVersion=12&languageCode=pt&type=0&androidSdkVersion=31</div>
+<div class="I">2026/12/01 03:51:03.235 24690-24725 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 03:51:03.505 24690-25361 I/ho <-- 200 https://download.teamviewer.com/api/Version/mobile/quicksupport?deviceId=143749785&version=15.83.285&osName=android&osVersion=12&languageCode=pt&type=0&androidSdkVersion=31 (508ms, unknown-length body)</div>
+<div class="I">2026/12/01 03:51:04.109 24690-24792 I/NSDDiscoveryAPI Successfully registered to the network through NSD Discovery API</div>
+<div class="I">2026/12/01 03:52:16.754 24690-24690 I/KnoxLicenseReceiver Activating KPE license succeeded.</div>
+<div class="I">2026/12/01 03:52:16.760 24690-24690 I/RemoteControlApiActivationActivity Activation finished with result true</div>
+<div class="I">2026/12/01 03:52:17.314 24690-24690 I/ActivityManager activityResumed com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 03:52:17.506 24690-24690 I/ActivityManager activityStopped com.teamviewer.incomingremotecontrolsamsunglib.RemoteControlApiActivationActivity@cb5c9bc</div>
+<div class="I">2026/12/01 03:52:17.506 24690-24690 I/ActivityManager activityStopped: isFinishing: true</div>
+<div class="I">2026/12/01 06:43:50.292 24690-24690 I/BasePermissionsViewModel Overlay permission not granted</div>
+<div class="I">2026/12/01 06:43:50.425 24690-24690 I/BasePermissionsViewModel Overlay permission not granted</div>
+<div class="I">2026/12/01 06:43:58.411 24690-24690 I/BasePermissionsViewModel Overlay permission not granted</div>
+<div class="I">2026/12/01 06:43:58.544 24690-24690 I/BasePermissionsViewModel Overlay permission not granted</div>
+<div class="D">2026/12/01 06:44:06.514 24690-24690 D/TeamViewer BCommandWriter::SendQueue(): Send Statistic to provider</div>
+<div class="I">2026/12/01 06:44:12.126 24690-24690 I/ActivityManager activityStopped com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 06:44:12.126 24690-24690 I/ActivityManager activityStopped: isFinishing: false</div>
+<div class="I">2026/12/01 06:44:12.126 24690-24690 I/NetworkControllerQS Going offline</div>
+<div class="I">2026/12/01 06:44:12.126 24690-24690 I/NetworkControllerQS Stop network.</div>
+<div class="I">2026/12/01 06:44:12.126 24690-24690 I/Connectivity Unregister default network callback</div>
+<div class="I">2026/12/01 06:44:12.130 24690-24722 I/TeamViewer TeamViewer is going offline!</div>
+<div class="I">2026/12/01 06:44:12.135 24690-24722 I/KeepAlive Offline</div>
+<div class="I">2026/12/01 06:44:12.164 24690-24792 I/NSDDiscoveryAPI Successfully unregistered to the network through NSD Discovery API</div>
+<div class="W">2026/12/01 06:44:12.181 24690-24722 W/TeamViewer KeepAliveSessionOutgoing::ConnectEndedHandler(): KeepAliveConnection[2] with router10.teamviewer.com ended</div>
+<div class="I">2026/12/01 06:57:20.622 20664-20664 I/App startup TeamViewer startup</div>
+<div class="I">2026/12/01 06:57:20.656 20664-20664 I/ServiceManager verified</div>
+<div class="I">2026/12/01 06:57:20.656 20664-20664 I/NativeLibExt Loading QuickSupport</div>
+<div class="I">2026/12/01 06:57:20.656 20664-20664 I/NativeLibExt ReLinker: Beginning load of QuickSupport...</div>
+<div class="I">2026/12/01 06:57:20.896 20664-20664 I/NativeLibExt ReLinker: QuickSupport (null) was loaded normally!</div>
+<div class="I">2026/12/01 06:57:20.897 20664-20664 I/NativeLibExt <br /><br /><span style="color:rgb(0,0,240)">Contained libraries: <br />lib/arm64-v8a/libQuickSupport.so	31316264	657266742<br />lib/arm64-v8a/libandroidx.graphics.path.so	10096	2536815264<br />lib/arm64-v8a/libc++_shared.so	1374336	4144990011<br />lib/arm64-v8a/liblogging.so	38048	3686073020<br />lib/arm64-v8a/libsamsungrcclient14.so	18328	1670177395<br />lib/arm64-v8a/libsamsungrcclient24.so	18960	2640652412<br />lib/arm64-v8a/libsamsungrcclient27.so	18848	3732555546<br />lib/arm64-v8a/libscrcopy.so	459168	2988285972<br />lib/arm64-v8a/libsentry-android.so	20024	4264541428<br />lib/arm64-v8a/libsentry.so	853584	2220937901<br />lib/armeabi-v7a/libQuickSupport.so	21457484	1009682586<br />lib/armeabi-v7a/libandroidx.graphics.path.so	7252	2591116602<br />lib/armeabi-v7a/libc++_shared.so	963028	1581870371<br />lib/armeabi-v7a/liblogging.so	10848	3892132678<br />lib/armeabi-v7a/libsamsungrcclient14.so	13632	3642134908<br />lib/armeabi-v7a/libsamsungrcclient24.so	14100	1634853035<br />lib/armeabi-v7a/libsamsungrcclient27.so	14020	3857590194<br />lib/armeabi-v7a/libscrcopy.so	414340	4263438478<br />lib/armeabi-v7a/libsentry-android.so	14300	4275741620<br />lib/armeabi-v7a/libsentry.so	560916	2799245345<br />lib/x86/libQuickSupport.so	30387552	1845947214<br />lib/x86/libandroidx.graphics.path.so	9284	1033567334<br />lib/x86/libc++_shared.so	1255932	258872120<br />lib/x86/liblogging.so	32652	488517135<br />lib/x86/libscrcopy.so	662748	3816702380<br />lib/x86/libsentry-android.so	17492	11102124<br />lib/x86/libsentry.so	883288	2603897323<br />lib/x86_64/libQuickSupport.so	30966752	106232894<br />lib/x86_64/libandroidx.graphics.path.so	10760	2176682158<br />lib/x86_64/libc++_shared.so	1337488	6322771<br />lib/x86_64/liblogging.so	37272	2258690359<br />lib/x86_64/libscrcopy.so	618624	248579623<br />lib/x86_64/libsentry-android.so	19464	983796871<br />lib/x86_64/libsentry.so	838024	1441462663<br /><br /></div>
+<div class="I">2026/12/01 06:57:20.962 20664-20664 I/TeamViewer Using configuration file: /data/user/0/com.teamviewer.quicksupport.market/files/global.conf</div>
+<div class="I">2026/12/01 06:57:20.962 20664-20664 I/TeamViewer Using configuration file: /data/user/0/com.teamviewer.quicksupport.market/files/client.conf</div>
+<div class="I">2026/12/01 06:57:20.983 20664-20664 I/TeamViewer InterProcessConfigurationHub::SendToConfigurationHandler(): IPC not available, could not send command: CC=1 CT=110</div>
+<div class="I">2026/12/01 06:57:20.983 20664-20664 I/TeamViewer InterProcessBase::SecureNetwork created</div>
+<div class="I">2026/12/01 06:57:20.991 20664-20664 I/TeamViewer DeviceDataAndroid::Init: Manufacturer: samsung SystemFamily: gta4lwifixx ModelName: SM-T500</div>
+<div class="W">2026/12/01 06:57:20.991 20664-20664 W/TeamViewer OptOutManager::[]ResultCB: Send message result 0</div>
+<div class="I">2026/12/01 06:57:21.010 20664-20664 I/TeamViewer MIDHandlingAndroidV1::Setup mac:000000000000 imei:0000000</div>
+<div class="I">2026/12/01 06:57:21.010 20664-20664 I/TeamViewer tvnetworkgui::TVNetworkGui::Create: Initializing network globals</div>
+<div class="I">2026/12/01 06:57:21.785 20664-20664 I/TeamViewer SecureNetwork::InitSecureNetwork: loaded 4096 bit RSA private key with fingerprint SHA256:2coteNZQ7ciUZsLjVcgTDQmC4274jLN/+KnGN14/zoY</div>
+<div class="I">2026/12/01 06:57:21.810 20664-20664 I/TeamViewer BYOC::Initialize: ClientCertificateAuthentication feature is deactivated</div>
+<div class="I">2026/12/01 06:57:21.810 20664-20664 I/TeamViewer SingleUserSessionDesignator: New active session: 10478</div>
+<div class="I">2026/12/01 06:57:21.810 20664-20664 I/TeamViewer NATIVELIBTVEXT: startup dyngate</div>
+<div class="I">2026/12/01 06:57:21.810 20664-20664 I/TeamViewer tvnetworkgui::TVNetworkGui::Start: Starting network</div>
+<div class="I">2026/12/01 06:57:21.811 20664-20664 I/TeamViewer mid v0: 0x768_000000000000_0000000</div>
+<div class="W">2026/12/01 06:57:21.811 20664-20664 W/TeamViewer mid v1 fill: 000000000000</div>
+<div class="I">2026/12/01 06:57:21.811 20664-20664 I/TeamViewer MIDHandlingAndroidV1::GenerateMID mid:m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 06:57:21.812 20664-20664 I/TeamViewer MIDHandlingAndroidV2::GenerateMID mid:na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 06:57:21.812 20664-20664 I/TeamViewer MIDHandlingAndroidV2::GenerateMID mid:na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199</div>
+<div class="I">2026/12/01 06:57:21.812 20664-20664 I/TeamViewer LanguageControl: device language is 'pt'</div>
+<div class="I">2026/12/01 06:57:21.812 20664-20664 I/TeamViewer Starting intra process connection</div>
+<div class="I">2026/12/01 06:57:21.813 20664-20700 I/TeamViewer IpcInitConnection::Received_Control_InitIPC: Connecting process: 20664, custom secret used: 0</div>
+<div class="I">2026/12/01 06:57:21.817 20664-20700 I/TeamViewer IpcInitConnection::SendInitIPCResponse: Send InitIPC_Response to process: 20664</div>
+<div class="I">2026/12/01 06:57:21.817 20664-20704 I/TeamViewer Received Control_InitIPC_Response processtype=1</div>
+<div class="I">2026/12/01 06:57:21.817 20664-20704 I/TeamViewer Received Control_InitIPC_Response runningProcesses=3</div>
+<div class="I">2026/12/01 06:57:21.817 20664-20705 I/TeamViewer IPCConnection: all processes 3 completely initialized</div>
+<div class="I">2026/12/01 06:57:21.818 20664-20664 I/NativeLibExt Initializing tvext succeeded.</div>
+<div class="I">2026/12/01 06:57:21.822 20664-20664 I/Settings version: 15.83.285 QS</div>
+<div class="I">2026/12/01 06:57:21.903 20664-20664 I/SettingsRestrictionsManager Retrieving custom configurations.</div>
+<div class="I">2026/12/01 06:57:21.911 20664-20664 I/SettingsRestrictionsManager Registering listener for custom configuration changes.</div>
+<div class="I">2026/12/01 06:57:21.931 20664-20664 I/VersionInfo: <br /><br /><br /><span style="color:rgb(0,0,240)">  TeamViewer start: 2026/12/01 06:57:21.822<br />  Version: 15.83.285 QS(285)<br />  ID:      143749785<br />  License: 10000<br />  OS:      And12<br />  Arch:    aarch64<br />  Abis:    arm64-v8a armeabi-v7a armeabi <br /><br />  Device:  <br />  Model:	  SM-T500<br />  Release:  12<br />  Board:	  bengal<br />  Brand:	  samsung<br />  Device:	  gta4lwifi<br />  Display:	  SP1A.210812.016.T500XXS8CXG3<br />  Fingerprint: samsung/gta4lwifixx/gta4lwifi:12/SP1A.210812.016/T500XXS8CXG3:user/release-keys<br />  Host:	      21DKGA19<br />  ID:	      SP1A.210812.016<br />  Product:	  gta4lwifixx<br />  Tags:	      release-keys<br />  Time:	      2024/07/10 18:33:42.000<br />  Type:	      user<br /><br />  APK Flavour:	      website<br />  Build Type:	      release<br />  Signed by TeamViewer:	      Yes<br />  </span><br /><br /><br /></div>
+<div class="E">2026/12/01 06:57:21.932 20664-20664 E/Memory Info  -Device------------------</div>
+<div class="E">2026/12/01 06:57:21.932 20664-20664 E/Memory Info  -Available memory:491624</div>
+<div class="E">2026/12/01 06:57:21.932 20664-20664 E/Memory Info  -Threshold memory:180684</div>
+<div class="E">2026/12/01 06:57:21.932 20664-20664 E/Memory Info  -App memory limit:196608</div>
+<div class="E">2026/12/01 06:57:21.932 20664-20664 E/Memory Info  -VM memory limit:524288</div>
+<div class="E">2026/12/01 06:57:21.932 20664-20664 E/Memory Info  -Low memory:false</div>
+<div class="I">2026/12/01 06:57:21.932 20664-20664 I/App startup Network startup</div>
+<div class="I">2026/12/01 06:57:21.934 20664-20664 I/LocalConstraints Display is 1200x2000</div>
+<div class="I">2026/12/01 06:57:21.934 20664-20664 I/LocalConstraints ScreenDiagonal is 10.09058781935011</div>
+<div class="I">2026/12/01 06:57:21.934 20664-20664 I/LocalConstraints DPI is 225.2775</div>
+<div class="I">2026/12/01 06:57:21.935 20664-20664 I/LocalConstraints HardwareMenuButton is false</div>
+<div class="I">2026/12/01 06:57:21.947 20664-20664 I/LocalConstraints AndroidTV is false</div>
+<div class="I">2026/12/01 06:57:21.954 20664-20664 I/LocalConstraints NavigationBar is true</div>
+<div class="I">2026/12/01 06:57:21.954 20664-20664 I/LocalConstraints RecentApps is Yes</div>
+<div class="I">2026/12/01 06:57:21.999 20664-20664 I/SessionManager starting session manager</div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity  ------------------- Initial connection info ------------------- </div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity   -</div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity  - Active network - </div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity  - Roaming: false</div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity   -</div>
+<div class="E">2026/12/01 06:57:22.001 20664-20664 E/Connectivity  ------------------- Initial connection info ------------------- </div>
+<div class="I">2026/12/01 06:57:22.001 20664-20664 I/TeamViewer NETWORK INTERFACE: init hf</div>
+<div class="I">2026/12/01 06:57:22.001 20664-20664 I/TeamViewer InterProcessBase::SetReadyToProcessCommands(1)</div>
+<div class="I">2026/12/01 06:57:22.001 20664-20664 I/TeamViewer NETWORK INTERFACE: Initializing statistics</div>
+<div class="I">2026/12/01 06:57:22.002 20664-20664 I/TeamViewer DeviceDataAndroid::Init: Manufacturer: samsung SystemFamily: gta4lwifixx ModelName: SM-T500</div>
+<div class="W">2026/12/01 06:57:22.002 20664-20664 W/TeamViewer OptOutManager::[]ResultCB: Send message result 0</div>
+<div class="I">2026/12/01 06:57:22.002 20664-20664 I/TeamViewer NETWORK INTERFACE: startup dyngate - done!</div>
+<div class="I">2026/12/01 06:57:22.014 20664-20664 I/PackageSignatureInfo System signature: serial=1670c2687f3 version=3 issuerDN='CN=Samsung Platform Key for non-Galaxy devices, OU=Mobile Communications Business, O=Samsung Electronics Co. Ltd., L=Suwon City, ST=Republic of Korea, C=KR' subjectDN='CN=Samsung Platform Key for non-Galaxy devices, OU=Mobile Communications Business, O=Samsung Electronics Co. Ltd., L=Suwon City, ST=Republic of Korea, C=KR' signatureHash=0A012131B1BDF9E80EF97D37F3B48362BE363A464C8445ECF83627EBE8493A1E</div>
+<div class="I">2026/12/01 06:57:22.122 20664-20664 I/ActivityManager activityStarted com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 06:57:22.122 20664-20664 I/NetworkControllerQS Going online</div>
+<div class="I">2026/12/01 06:57:22.122 20664-20664 I/NetworkControllerQS Start network.</div>
+<div class="I">2026/12/01 06:57:22.131 20664-20705 I/TeamViewer TeamViewer is going online!</div>
+<div class="I">2026/12/01 06:57:22.131 20664-20705 I/TeamViewer CKeepAliveClientClient::DoReconnectInternal: doing nothing, state = 0</div>
+<div class="I">2026/12/01 06:57:22.132 20664-20705 I/TeamViewer CKeepAliveClientClient::StartConnect(): Protocol 8 proxy -- IP router3.teamviewer.com</div>
+<div class="I">2026/12/01 06:57:22.133 20664-20705 I/TeamViewer Activating Router Carrier</div>
+<div class="I">2026/12/01 06:57:22.147 20664-20664 I/ActivityManager activityResumed com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 06:57:22.181 20664-20699 I/TeamViewer CTcpConnectionBase[1]::HandleResolveSuccess(): Connecting to router3.teamviewer.com</div>
+<div class="I">2026/12/01 06:57:22.182 20664-20699 I/TeamViewer TcpConnectorv6[1]::ConnectEndpoint(): Connecting to endpoint 2803:ad80:69:351:131:100:1:170:5938</div>
+<div class="I">2026/12/01 06:57:22.184 20664-20699 I/TeamViewer TcpConnectorv4[1]::ConnectEndpoint(): Connecting to endpoint 188.172.216.81:5938</div>
+<div class="I">2026/12/01 06:57:22.191 20664-20704 I/TeamViewer KeepAliveSessionOutgoing::ConnectSuccessHandler(): KeepAliveConnect to router3.teamviewer.com successful</div>
+<div class="I">2026/12/01 06:57:22.192 20664-20704 I/TeamViewer KeepAliveSessionOutgoing::KeepAliveChannelInitialized(): KeepAliveConnection to router3.teamviewer.com initialized</div>
+<div class="I">2026/12/01 06:57:22.192 20664-20704 I/TeamViewer KeepAliveSession::KeepAliveChannelInitialized(): KeepAlive-Connection initialized with ID 0 (IP: 188.172.216.81), SendQueue 0 (0 Bytes), SendIndex 0, AckIndex 0, RemoteSessionID 1</div>
+<div class="I">2026/12/01 06:57:22.192 20664-20704 I/TeamViewer IdentifyRequest: ID = 143749785, IC = -791824039, IsTemporaryID = 0, InitiativeGUID = 66d4b841-6932-4cfe-9770-d64d8b1e5185, CanStoreGUID = 1, MIDHistory = {0x768_000000000000_0000000|m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|android03a25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199}, MIDv = 2, MaxSupportedMIDv = 3, RebootHash = {7c91f278-38ab-45c5-9151-452a9d2ccfe2}, MIDFlags = 32, MIDForceUpdateFlags = 0, AttractionGUID = 00000000-0000-0000-0000-000000000000, TerminalServerIDsInToken = 0</div>
+<div class="I">2026/12/01 06:57:22.200 20664-20700 I/TeamViewer TVRouterClock: received router time: 20261201T095723.070311</div>
+<div class="I">2026/12/01 06:57:22.200 20664-20700 I/TeamViewer TVRouterClock Schedule next request in 43200s seconds</div>
+<div class="I">2026/12/01 06:57:22.304 20664-20664 I/TeamViewer VideoCodecConfiguration: Encoder OMX.qcom.video.encoder.avc supports H264Baseline, level 0x4000, color format 21, HW</div>
+<div class="E">2026/12/01 06:57:22.514 20664-20664 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 06:57:22.514 20664-20664 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 06:57:22.514 20664-20664 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 06:57:22.514 20664-20664 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 06:57:22.514 20664-20664 I/Connectivity Default network available.</div>
+<div class="I">2026/12/01 06:57:22.514 20664-20664 I/KeepAlive Start</div>
+<div class="I">2026/12/01 06:57:22.514 20664-20664 I/KeepAlive Connecting</div>
+<div class="E">2026/12/01 06:57:22.515 20664-20664 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 06:57:22.515 20664-20664 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 06:57:22.515 20664-20664 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 06:57:22.515 20664-20664 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 06:57:22.516 20664-20703 I/TeamViewer CKeepAliveClientClient::HandleStartKeepAlive: doing nothing, state = 4 usedProtocol = 8</div>
+<div class="I">2026/12/01 06:57:23.257 20664-20701 I/TeamViewer Login::Identify::ManageLogin(): ID: 143749785 IC -791824039 MIDv2</div>
+<div class="I">2026/12/01 06:57:23.257 20664-20701 I/TeamViewer NetWatchdog: Internet is now connected</div>
+<div class="I">2026/12/01 06:57:23.257 20664-20701 I/TeamViewer CKeepAliveClientClient::OnKeepAliveSucceeded(): Protocol 8 proxy -- IP 188.172.216.81</div>
+<div class="I">2026/12/01 06:57:23.258 20664-20701 I/TeamViewer TeamViewerIDTracker::UpdateMachineID: New machineID = 143749785</div>
+<div class="I">2026/12/01 06:57:23.259 20664-20700 I/TeamViewer tvsecurenetworkimpl::CertificateManager::RequestRevocationCheck: starting new revocation check request</div>
+<div class="I">2026/12/01 06:57:23.260 20664-20700 I/TeamViewer tvsecurenetworkimpl::CertificateManager::StartNewRevocationRequest: sending revocation check request (retry: 1)</div>
+<div class="I">2026/12/01 06:57:24.181 20664-20699 I/TeamViewer tvsecurenetworkimpl::CertificateManager::ReceivedNewRevocationCheck: success</div>
+<div class="I">2026/12/01 06:57:25.160 20664-20698 I/KeepAlive Online</div>
+<div class="I">2026/12/01 06:57:25.166 20664-20698 I/TeamViewer Client logged in and online</div>
+<div class="I">2026/12/01 06:57:25.455 20664-20701 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 06:57:25.457 20664-20702 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 06:57:25.459 20664-20703 I/TeamViewer RequestIPAddress::RequestResult: Client country code: BR</div>
+<div class="I">2026/12/01 06:57:25.470 20664-20698 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 06:57:25.473 20664-20704 I/TeamViewer Sending Android App Config stats.</div>
+<div class="I">2026/12/01 06:57:25.484 20664-20698 I/TeamViewer tvoneapigateway::WpsBridgeConfigurationAdapter::LogConfig: Gateway-Host: hapi.teamviewer.com</div>
+<div class="I">2026/12/01 06:57:25.485 20664-20698 I/TeamViewer tvoneapigateway::WpsBridgeConfigurationAdapter::LogConfig: Request-Timeout: 60s seconds</div>
+<div class="I">2026/12/01 06:57:25.497 20664-20704 I/TeamViewer Sending Android start stats.</div>
+<div class="I">2026/12/01 06:57:25.500 20664-20704 I/TeamViewer VideoCodecConfiguration: Decoder OMX.qcom.video.decoder.avc supports H264Baseline, level 0x4000, color format 19, low-latency 0, HW</div>
+<div class="I">2026/12/01 06:57:25.500 20664-20704 I/TeamViewer VideoCodecConfiguration: Decoder OMX.qcom.video.decoder.avc supports H264Main, level 0x4000, color format 19, low-latency 0, HW</div>
+<div class="I">2026/12/01 06:57:25.501 20664-20704 I/TeamViewer VideoCodecConfiguration: Decoder c2.android.av1-dav1d.decoder supports AV1, level 0x8000, color format 19, low-latency 1, SW</div>
+<div class="I">2026/12/01 06:57:25.502 20664-20701 I/TeamViewer VideoCodecConfiguration: Encoder OMX.qcom.video.encoder.avc supports H264Main, level 0x4000, color format 21, HW</div>
+<div class="I">2026/12/01 06:57:25.505 20664-20703 I/TeamViewer IpcRouterClock: received router time: 20261201T095726.375311</div>
+<div class="I">2026/12/01 06:57:25.516 20664-20698 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 06:57:25.520 20664-20701 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 06:57:25.931 20664-20664 I/RemoteDesktopClient Found Knox API level 35</div>
+<div class="I">2026/12/01 06:57:25.931 20664-20664 I/RemoteDesktopClient ReLinker: Beginning load of samsungrcclient27...</div>
+<div class="I">2026/12/01 06:57:25.938 20664-20664 I/RemoteDesktopClient ReLinker: samsungrcclient27 (null) was loaded normally!</div>
+<div class="I">2026/12/01 06:57:26.337 20664-20927 I/NSDDiscoveryAPI Successfully registered to the network through NSD Discovery API</div>
+<div class="I">2026/12/01 06:57:30.270 20664-20702 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
+<div class="I">2026/12/01 06:57:45.326 20664-20664 I/ActivityManager activityStopped com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 06:57:45.327 20664-20664 I/ActivityManager activityStopped: isFinishing: false</div>
+<div class="I">2026/12/01 06:57:45.332 20664-20664 I/NetworkControllerQS Going offline</div>
+<div class="I">2026/12/01 06:57:45.332 20664-20664 I/NetworkControllerQS Stop network.</div>
+<div class="I">2026/12/01 06:57:45.332 20664-20664 I/Connectivity Unregister default network callback</div>
+<div class="I">2026/12/01 06:57:45.373 20664-20701 I/TeamViewer TeamViewer is going offline!</div>
+<div class="I">2026/12/01 06:57:45.420 20664-20699 I/KeepAlive Offline</div>
+<div class="W">2026/12/01 06:57:45.496 20664-20703 W/TeamViewer KeepAliveSessionOutgoing::ConnectEndedHandler(): KeepAliveConnection[1] with router3.teamviewer.com ended</div>
+<div class="I">2026/12/01 06:57:45.500 20664-20703 I/TeamViewer IConnection[1]::~IConnection(): Count: 0</div>
+<div class="I">2026/12/01 06:57:45.506 20664-20927 I/NSDDiscoveryAPI Successfully unregistered to the network through NSD Discovery API</div>
+<div class="I">2026/12/01 06:57:45.886 20664-20664 I/ActivityManager activityStarted com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 06:57:45.886 20664-20664 I/NetworkControllerQS Going online</div>
+<div class="I">2026/12/01 06:57:45.886 20664-20664 I/NetworkControllerQS Start network.</div>
+<div class="I">2026/12/01 06:57:45.889 20664-20702 I/TeamViewer TeamViewer is going online!</div>
+<div class="I">2026/12/01 06:57:45.892 20664-20702 I/TeamViewer CKeepAliveClientClient::DoReconnectInternal: doing nothing, state = 0</div>
+<div class="I">2026/12/01 06:57:45.900 20664-20702 I/TeamViewer CKeepAliveClientClient::StartConnect(): Protocol 8 proxy -- IP router10.teamviewer.com</div>
+<div class="I">2026/12/01 06:57:45.901 20664-20664 I/ActivityManager activityResumed com.teamviewer.quicksupport.ui.QSActivity@86f4ca8</div>
+<div class="I">2026/12/01 06:57:45.910 20664-20702 I/TeamViewer Activating Router Carrier</div>
+<div class="I">2026/12/01 06:57:45.992 20664-20700 I/TeamViewer CTcpConnectionBase[2]::HandleResolveSuccess(): Connecting to router10.teamviewer.com</div>
+<div class="I">2026/12/01 06:57:46.000 20664-20700 I/TeamViewer TcpConnectorv6[2]::ConnectEndpoint(): Connecting to endpoint 2803:ad80:69:351:131:100:1:173:5938</div>
+<div class="I">2026/12/01 06:57:46.010 20664-20700 I/TeamViewer TcpConnectorv4[2]::ConnectEndpoint(): Connecting to endpoint 217.146.28.137:5938</div>
+<div class="I">2026/12/01 06:57:46.058 20664-20705 I/TeamViewer KeepAliveSessionOutgoing::ConnectSuccessHandler(): KeepAliveConnect to router10.teamviewer.com successful</div>
+<div class="I">2026/12/01 06:57:46.058 20664-20705 I/TeamViewer KeepAliveSessionOutgoing::KeepAliveChannelInitialized(): KeepAliveConnection to router10.teamviewer.com initialized</div>
+<div class="I">2026/12/01 06:57:46.060 20664-20705 I/TeamViewer KeepAliveSession::KeepAliveChannelInitialized(): KeepAlive-Connection initialized with ID 0 (IP: 217.146.28.137), SendQueue 0 (0 Bytes), SendIndex 0, AckIndex 0, RemoteSessionID 2</div>
+<div class="I">2026/12/01 06:57:46.097 20664-20705 I/TeamViewer IdentifyRequest: ID = 143749785, IC = -791824039, IsTemporaryID = 0, InitiativeGUID = 66d4b841-6932-4cfe-9770-d64d8b1e5185, CanStoreGUID = 1, MIDHistory = {0x768_000000000000_0000000|m000000000000~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|na25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199|android03a25ea8354d300925~~~~~~~~~~~~~~~~<~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9be1cf3bc8df799342a6f8b60099d199}, MIDv = 2, MaxSupportedMIDv = 3, RebootHash = {7c91f278-38ab-45c5-9151-452a9d2ccfe2}, MIDFlags = 32, MIDForceUpdateFlags = 0, AttractionGUID = 00000000-0000-0000-0000-000000000000, TerminalServerIDsInToken = 0</div>
+<div class="E">2026/12/01 06:57:46.274 20664-20664 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 06:57:46.274 20664-20664 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 06:57:46.275 20664-20664 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 06:57:46.275 20664-20664 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 06:57:46.275 20664-20664 I/Connectivity Default network available.</div>
+<div class="I">2026/12/01 06:57:46.275 20664-20664 I/KeepAlive Start</div>
+<div class="I">2026/12/01 06:57:46.275 20664-20664 I/KeepAlive Connecting</div>
+<div class="I">2026/12/01 06:57:46.276 20664-20698 I/TeamViewer CKeepAliveClientClient::HandleStartKeepAlive: doing nothing, state = 4 usedProtocol = 8</div>
+<div class="E">2026/12/01 06:57:46.281 20664-20664 E/Connectivity  - Default network - </div>
+<div class="E">2026/12/01 06:57:46.281 20664-20664 E/Connectivity  - Transport: WIFI</div>
+<div class="E">2026/12/01 06:57:46.281 20664-20664 E/Connectivity  - Internet: true, Validated: true, Metered: false</div>
+<div class="E">2026/12/01 06:57:46.281 20664-20664 E/Connectivity  - Roaming: false</div>
+<div class="I">2026/12/01 06:57:46.282 20664-20704 I/TeamViewer TVRouterClock: received router time: 20261201T095747.122883</div>
+<div class="I">2026/12/01 06:57:46.284 20664-20704 I/TeamViewer TVRouterClock Schedule next request in 43200s seconds</div>
+<div class="I">2026/12/01 06:57:46.287 20664-20705 I/TeamViewer IpcRouterClock: received router time: 20261201T095747.122883</div>
+<div class="I">2026/12/01 06:57:47.503 20664-20705 I/TeamViewer Login::Identify::ManageLogin(): ID: 143749785 IC -791824039 MIDv2</div>
+<div class="I">2026/12/01 06:57:47.504 20664-20705 I/TeamViewer CKeepAliveClientClient::OnKeepAliveSucceeded(): Protocol 8 proxy -- IP 217.146.28.137</div>
+<div class="I">2026/12/01 06:57:48.669 20664-20699 I/KeepAlive Online</div>
+<div class="I">2026/12/01 06:57:48.671 20664-20699 I/TeamViewer Client logged in and online</div>
+<div class="I">2026/12/01 06:57:49.184 20664-20704 I/TeamViewer tvnetwork::SecureNetworkConfigurationAdapter::CacheSettings: Received SecureNetwork Configuration: TLSStatus = 1</div>
