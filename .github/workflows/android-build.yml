@@ -26,7 +26,22 @@ jobs:
         with:
           gradle-version: "9.6.0"
       - name: Run Android unit tests
-        run: gradle :app:testDebugUnitTest :tablet-remote-control:testDebugUnitTest
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            if gradle :app:testDebugUnitTest :tablet-remote-control:testDebugUnitTest 2>&1 | tee /tmp/android-unit-tests.log; then
+              exit 0
+            fi
+            if ! grep -Fq "Could not find io.github.webrtc-sdk:android:150.7871.09" /tmp/android-unit-tests.log; then
+              exit 1
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              echo "Maven Central artifact lookup is temporarily unavailable; retrying in $((attempt * 20)) seconds."
+              sleep $((attempt * 20))
+            fi
+          done
+          exit 1
       - name: Build AI Bridge Browser debug APK
         run: gradle :app:assembleDebug
       - name: Build standalone Tablet Remote Control debug APK
