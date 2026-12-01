@@ -9,6 +9,7 @@ public final class RemoteCommandEnvelopeValidator {
     private static final Pattern UUID = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}");
     private static final int MAX_TYPE_TEXT_LENGTH = 2000;
+    public static final int MAX_SWIPE_DURATION_MS = 2000;
 
     private RemoteCommandEnvelopeValidator() {}
 
@@ -50,7 +51,7 @@ public final class RemoteCommandEnvelopeValidator {
                     && duration instanceof Number
                     && ((Number) duration).doubleValue() == ((Number) duration).intValue()
                     && ((Number) duration).intValue() >= 50
-                    && ((Number) duration).intValue() <= 10000;
+                    && ((Number) duration).intValue() <= MAX_SWIPE_DURATION_MS;
         }
         if ("TYPE".equals(type)) {
             Object text = payload.opt("text");
