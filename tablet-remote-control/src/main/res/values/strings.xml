@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">Tablet Remote Control</string>
-    <string name="remote_accessibility_description">Permite gestos remotos somente após ativação manual pelo proprietário do tablet. O serviço não lê o conteúdo das janelas.</string>
+    <string name="remote_accessibility_description">Permite gestos remotos após ativação manual. O Android fornece a árvore da janela ativa apenas para localizar o campo editável em foco e executar rolagem; o aplicativo não lê nem transmite o texto já exibido.</string>
 </resources>
