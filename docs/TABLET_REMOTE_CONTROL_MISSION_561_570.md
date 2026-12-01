@@ -7,13 +7,13 @@
 
 ## Resultado da reconciliação (rodada 561)
 
-- O branch comparado com o HEAD de referência está idêntico: `ahead_by=0`, `behind_by=0`.
+- No início da missão, o branch comparado com o HEAD de referência estava idêntico: `ahead_by=0`, `behind_by=0`.
 - PR #268 continua sendo o PR de trabalho; não foi mesclado nem retargetado.
 - Android Build PR run `46584010109`: SUCCESS.
 - Remote Control Relay Validation run `46584010084`: SUCCESS.
 - Cloudflare Worker Typecheck run `46584010120`: SUCCESS.
 - O workflow de release exige quatro secrets protegidos e a variável pública `TABLET_RELEASE_CERT_SHA256`; o conector não permite inspecionar valores de secrets. A existência deles continua UNKNOWN.
-- A última comparação confirma que o branch ainda está exatamente no HEAD fornecido, não que um novo build tenha sido criado nesta missão.
+- As alterações desta missão foram documentais; não foi criado um novo APK nem repetido build Android sem alteração de código.
 
 ## Rodada 562 — vídeo + Command Inbox
 
@@ -61,6 +61,11 @@ Os três workflows conhecidos no HEAD de referência estão aprovados conforme a
 
 **Pendente.** Não houve instalação, concessão de Accessibility/MediaProjection nem execução de TAP/SWIPE/TYPE/STOP no dispositivo físico. O procedimento de teste continua sendo preparação, não evidência de sucesso.
 
+## Alterações documentais efetivamente realizadas
+
+1. Atualizado `docs/TABLET_RELEASE_KEYSTORE_SETUP_ANDROID.md` para refletir que o pacote Tablet Remote Control não está instalado e que esta será sua primeira identidade de assinatura; preservada a exigência de não tocar na identidade do AI Bridge Browser.
+2. Criado este relatório para registrar evidências, limites e dependências sem declarar integração ou testes que não aconteceram.
+
 ## Entrega e próximos bloqueios
 
 1. Implementar a composição explícita do consentimento MediaProjection com a sessão GitHub aprovada e o relay já existente; não iniciar captura automaticamente.
@@ -79,3 +84,11 @@ Os três workflows conhecidos no HEAD de referência estão aprovados conforme a
 - Nenhum bypass do Play Protect foi recomendado.
 - AI Bridge Browser não foi alterado nem desinstalado.
 - Não há alegação de controle remoto funcional de ponta a ponta.
+
+## Evidência final da missão
+
+- Commit de correção do guia Android: `e66f51756778f5fbae66a998897288bda892323c`.
+- Commit inicial do relatório: `77e34b76a4137d93fbb299ff739b24e3c41598ee`.
+- O branch foi comparado novamente ao HEAD de referência e ficou 2 commits à frente, 0 atrás; as duas alterações são documentação.
+- A consulta de workflow runs associadas ao commit do relatório retornou lista vazia; portanto, não há novo resultado de CI a declarar para esta atualização documental.
+- O PR não foi mesclado e não foi convertido para Ready for Review.
