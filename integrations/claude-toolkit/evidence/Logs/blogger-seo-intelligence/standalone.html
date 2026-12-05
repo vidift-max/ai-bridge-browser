@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f57c00">
+<title>Blogger SEO Intelligence — Protótipo</title>
+<!-- manifest omitido na versão autônoma -->
+
+<style>
+/* ============================================================
+   Blogger SEO Intelligence — Protótipo
+   CSS organizado por componentes
+   ============================================================ */
+
+:root {
+  --primary: #f57c00;
+  --primary-dark: #e65100;
+  --accent: #00796b;
+  --danger: #c62828;
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --text: #212121;
+  --text-muted: #757575;
+  --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,.12);
+  --radius: 12px;
+  --sidebar-w: 264px;
+  --topbar-h: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+  background: var(--surface); display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; box-shadow: var(--shadow); z-index: 40;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.logo-b {
+  background: var(--primary); color: #fff; font-weight: 700;
+  width: 34px; height: 34px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.brand-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #8d6e63;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.icon-btn {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.icon-btn:hover, .icon-btn:focus-visible { background: rgba(0,0,0,.08); outline: none; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 16px 12px; overflow-y: auto; z-index: 35;
+  transition: transform .22s ease;
+}
+.sidebar-head { display: flex; gap: 8px; align-items: center; color: var(--text-muted); margin-bottom: 12px; padding: 0 8px; }
+.blog-name { font-size: 17px; font-weight: 600; padding: 4px 8px; }
+.caret { color: var(--text-muted); font-size: 12px; }
+.demo-tag { font-size: 11px; color: var(--primary-dark); padding: 0 8px 10px; font-weight: 600; }
+
+.btn-new { margin: 6px 4px 16px; }
+.nav-list { list-style: none; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 12px 12px; border: none; background: none; cursor: pointer;
+  font-size: 15px; color: var(--text); text-align: left; border-radius: 0 24px 24px 0;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: rgba(0,0,0,.05); }
+.nav-item.active { background: rgba(245,124,0,.14); color: var(--primary-dark); font-weight: 600; }
+.nav-ico { width: 22px; text-align: center; }
+.has-sub .nav-item { justify-content: flex-start; }
+.has-sub .nav-item .caret { margin-left: auto; }
+.sub-nav { list-style: none; padding-left: 34px; }
+.sub-item {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  padding: 9px 12px; cursor: pointer; font-size: 14px; color: var(--text-muted);
+  border-radius: 0 20px 20px 0;
+}
+.sub-item:hover { background: rgba(0,0,0,.05); }
+.sub-item.active { color: var(--primary-dark); font-weight: 600; background: rgba(245,124,0,.12); }
+.sidebar-footer { margin-top: 28px; padding: 0 8px; font-size: 12px; color: var(--text-muted); }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30;
+}
+
+/* ---------- Main ---------- */
+.main { padding: calc(var(--topbar-h) + 20px) 24px 90px calc(var(--sidebar-w) + 24px); max-width: 1280px; }
+.view-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 12px; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; margin-top: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.card h2 { font-size: 16px; margin-bottom: 12px; }
+.card-grid { display: grid; gap: 12px; }
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
+.stat-card { text-align: left; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--primary-dark); }
+.stat-label { color: var(--text-muted); font-size: 13px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+.activity-list, .alert-list { list-style: none; }
+.activity-list li, .alert-list li {
+  padding: 10px 4px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start;
+}
+.activity-list li:last-child, .alert-list li:last-child { border-bottom: none; }
+.alert-list li::before { content: "⚠"; color: var(--danger); }
+.time-tag { margin-left: auto; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+
+.analysis-box { display: flex; flex-direction: column; gap: 10px; }
+.progress-track { background: #eceff1; border-radius: 8px; height: 10px; overflow: hidden; }
+.progress-fill { background: var(--accent); height: 100%; border-radius: 8px; transition: width .6s ease; }
+
+.shortcut-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: var(--primary); color: #fff; border: none; cursor: pointer;
+  padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 600;
+  letter-spacing: .4px; transition: background .15s; min-height: 44px;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline {
+  background: none; border: 1px solid var(--border); color: var(--primary-dark);
+  padding: 10px 18px; border-radius: 22px; cursor: pointer; font-size: 14px;
+  min-height: 44px; transition: background .15s;
+}
+.btn-outline:hover { background: rgba(245,124,0,.08); }
+
+/* ---------- Listas (Artigos / Páginas) ---------- */
+.list-header { display: flex; align-items: center; gap: 12px; }
+.count-pill { background: #eceff1; border-radius: 14px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+}
+.search-box {
+  flex: 1 1 220px; display: flex; align-items: center; gap: 8px;
+  background: #eceff1; border-radius: 22px; padding: 0 14px; min-height: 44px;
+}
+.search-box input { border: none; background: none; flex: 1; font-size: 15px; outline: none; min-height: 44px; }
+select {
+  min-height: 44px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; font-size: 14px; background: #fff; color: var(--text); cursor: pointer;
+}
+
+.item-list { display: flex; flex-direction: column; gap: 10px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.item-card:hover, .item-card:focus-visible { box-shadow: var(--shadow); transform: translateY(-1px); outline: none; }
+.item-thumb {
+  width: 62px; height: 62px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #fff; font-weight: 700;
+}
+.item-main { flex: 1; min-width: 0; }
+.item-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.item-meta { color: var(--text-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-block; border: 1px solid var(--border); border-radius: 14px;
+  padding: 2px 10px; font-size: 12px; color: var(--text-muted); margin: 2px 4px 2px 0;
+}
+.status-pill { font-weight: 600; }
+.status-Publicado { color: var(--accent); }
+.status-Rascunho { color: #8d6e63; }
+.status-Agendado { color: #1565c0; }
+.item-side { text-align: right; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.item-side .views { font-weight: 700; color: var(--text); font-size: 16px; }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); }
+
+/* ---------- Paginação ---------- */
+.pagination { display: flex; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+.pagination button {
+  min-width: 44px; min-height: 44px; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text);
+}
+.pagination button.current { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Tema ---------- */
+.theme-preview { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.tp-header { background: #37474f; color: #fff; padding: 10px; font-weight: 700; font-size: 13px; text-align: center; }
+.tp-body { display: flex; gap: 8px; padding: 10px; background: #eceff1; }
+.tp-post { flex: 2; height: 70px; background: #fff; border-radius: 4px; }
+.tp-sidebar { flex: 1; height: 70px; background: #cfd8dc; border-radius: 4px; }
+
+.layout-section { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.layout-section h3 { font-size: 14px; margin-bottom: 8px; }
+.gadget-chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+  border-radius: 16px; padding: 5px 12px; margin: 3px; font-size: 13px; background: #fafafa;
+}
+.gadget-chip.off { opacity: .5; }
+.gadget-grid { display: flex; flex-wrap: wrap; }
+
+.notice-card { border-left: 4px solid var(--primary); }
+
+/* ---------- Configurações ---------- */
+.setting-line {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 12px 4px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.setting-line:last-of-type { border-bottom: none; }
+
+/* ---------- SEO ---------- */
+.demo-banner {
+  background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00;
+  border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 14px;
+}
+.cluster-card { cursor: default; }
+.cluster-keywords { display: flex; flex-wrap: wrap; margin: 8px 0; }
+.kw-chip { background: #e3f2fd; color: #1565c0; }
+.severity-alta { border-left: 4px solid var(--danger); }
+.severity-media { border-left: 4px solid #f9a825; }
+.severity-baixa { border-left: 4px solid var(--accent); }
+.cluster-posts { list-style: none; margin-top: 8px; }
+.cluster-posts li { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.recommend-box { background: #f1f8e9; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 14px; }
+
+/* ---------- Backup ---------- */
+.backup-steps { list-style: none; counter-reset: step; }
+.backup-steps li {
+  padding: 14px 14px 14px 18px; border-left: 3px solid var(--border); margin-bottom: 4px;
+  color: var(--text-muted); transition: all .3s;
+}
+.backup-steps li.done { border-left-color: var(--accent); color: var(--text); background: #f1f8e9; border-radius: 0 8px 8px 0; }
+.backup-steps li.active { border-left-color: var(--primary); color: var(--text); background: #fff3e0; border-radius: 0 8px 8px 0; }
+.backup-progress { margin-top: 14px; font-size: 14px; min-height: 24px; }
+.spinner {
+  display: inline-block; width: 16px; height: 16px; border: 2px solid #ffe0b2;
+  border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- FAB ---------- */
+.fab {
+  position: fixed; right: 22px; bottom: 24px; width: 56px; height: 56px;
+  border-radius: 50%; border: none; background: var(--primary); color: #fff;
+  font-size: 26px; cursor: pointer; box-shadow: var(--shadow); z-index: 25;
+  transition: transform .15s;
+}
+.fab:hover { transform: scale(1.06); }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal {
+  background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 560px;
+  max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,.3);
+  animation: modalIn .18s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 18px; }
+.modal-body .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; flex-wrap: wrap; }
+.modal-body .detail-row span:first-child { color: var(--text-muted); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(80px);
+  background: #323232; color: #fff; padding: 12px 22px; border-radius: 22px;
+  font-size: 14px; z-index: 60; opacity: 0; transition: all .25s ease; pointer-events: none;
+  max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+  .main { padding: calc(var(--topbar-h) + 14px) 14px 90px 14px; }
+  .sidebar { transform: translateX(-100%); box-shadow: none; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .brand-name { display: none; }
+  .item-side { display: none; }
+}
+@media (min-width: 861px) {
+  .sidebar { transform: none !important; }
+  #btn-menu { display: none; }
+  .overlay { display: none !important; }
+}
+@media (max-width: 480px) {
+  .item-thumb { width: 46px; height: 46px; font-size: 18px; }
+  .toolbar select { flex: 1 1 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ======= TOPBAR ======= -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <div class="brand">
+      <span class="logo-b" aria-hidden="true">B</span>
+      <span class="brand-name">Blogger SEO Intelligence</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" aria-label="Ajuda (demonstração)">?</button>
+      <span class="avatar" aria-hidden="true">LS</span>
+    </div>
+  </header>
+
+  <!-- ======= SIDEBAR ======= -->
+  <div class="overlay" id="overlay" hidden></div>
+  <nav class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-head">
+      <span class="globe" aria-hidden="true">🌐</span>
+      <span>Público ›</span>
+    </div>
+    <div class="blog-name" id="blog-name">STATESIDE MONEY <span class="caret">▾</span></div>
+    <p class="demo-tag">Protótipo · dados fictícios</p>
+
+    <button class="btn-primary btn-new" id="btn-new-post">＋ NOVO ARTIGO</button>
+
+    <ul class="nav-list">
+      <li><button class="nav-item" data-view="dashboard"><span class="nav-ico">▦</span> Visão geral</button></li>
+      <li><button class="nav-item" data-view="posts"><span class="nav-ico">🗎</span> Artigos</button></li>
+      <li><button class="nav-item" data-view="pages"><span class="nav-ico">▤</span> Páginas</button></li>
+      <li><button class="nav-item" data-view="theme"><span class="nav-ico">🎨</span> Tema</button></li>
+      <li class="has-sub">
+        <button class="nav-item" data-view="settings" aria-expanded="false"><span class="nav-ico">⚙</span> Configurações <span class="caret">▾</span></button>
+        <ul class="sub-nav" id="sub-settings" hidden>
+          <li><button class="sub-item" data-view="settings-domain">Domínio</button></li>
+          <li><button class="sub-item" data-view="settings-adsense">AdSense</button></li>
+          <li><button class="sub-item" data-view="settings-seo">SEO e canibalização</button></li>
+          <li><button class="sub-item" data-view="settings-backup">Backup e recuperação</button></li>
+        </ul>
+      </li>
+    </ul>
+    <p class="sidebar-footer">Protótipo independente.<br>Nenhuma conexão com o Blogger real.</p>
+  </nav>
+
+  <!-- ======= MAIN ======= -->
+  <main class="main" id="main">
+
+    <!-- VISÃO GERAL -->
+    <section class="view" id="view-dashboard" aria-label="Visão geral">
+      <h1 class="view-title" id="dash-blog-title">STATESIDE MONEY</h1>
+      <p class="muted">Painel editorial · dados de demonstração</p>
+
+      <div class="card-grid stats-grid" id="dash-stats"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Atividade recente</h2>
+          <ul class="activity-list" id="dash-activity"></ul>
+        </div>
+        <div class="card">
+          <h2>Alertas editoriais</h2>
+          <ul class="alert-list" id="dash-alerts"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Estado da análise editorial</h2>
+        <div class="analysis-box" id="dash-analysis"></div>
+      </div>
+
+      <div class="card">
+        <h2>Atalhos</h2>
+        <div class="shortcut-row">
+          <button class="btn-outline" data-goto="posts">Ver artigos</button>
+          <button class="btn-outline" data-goto="settings-seo">Análise de canibalização</button>
+          <button class="btn-outline" data-goto="settings-backup">Fazer backup</button>
+          <button class="btn-outline" data-goto="theme">Personalizar tema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTIGOS -->
+    <section class="view" id="view-posts" hidden aria-label="Artigos">
+      <div class="list-header">
+        <h1 class="view-title">Artigos</h1>
+        <span class="count-pill" id="posts-count"></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="posts-search" placeholder="Pesquisar artigos" aria-label="Pesquisar artigos">
+        </div>
+        <select id="posts-category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+        <select id="posts-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+          <option value="Agendado">Agendado</option>
+        </select>
+        <select id="posts-sort" aria-label="Ordenar">
+          <option value="date-desc">Mais recentes</option>
+          <option value="date-asc">Mais antigos</option>
+          <option value="title">Título (A–Z)</option>
+          <option value="views">Mais visualizados</option>
+        </select>
+      </div>
+
+      <div class="item-list" id="posts-list"></div>
+      <nav class="pagination" id="posts-pagination" aria-label="Paginação de artigos"></nav>
+    </section>
+
+    <!-- PÁGINAS -->
+    <section class="view" id="view-pages" hidden aria-label="Páginas">
+      <div class="list-header">
+        <h1 class="view-title">Páginas</h1>
+        <span class="count-pill" id="pages-count"></span>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="pages-search" placeholder="Pesquisar páginas" aria-label="Pesquisar páginas">
+        </div>
+        <select id="pages-type" aria-label="Filtrar por tipo">
+          <option value="">Todos os tipos</option>
+          <option value="Ferramenta">Ferramenta</option>
+          <option value="Institucional">Institucional</option>
+          <option value="Conteúdo">Conteúdo</option>
+        </select>
+        <select id="pages-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+        </select>
+        <select id="pages-sort" aria-label="Ordenar páginas">
+          <option value="date-desc">Mais recentes</option>
+          <option value="title">Título (A–Z)</option>
+        </select>
+      </div>
+      <div class="item-list" id="pages-list"></div>
+      <nav class="pagination" id="pages-pagination" aria-label="Paginação de páginas"></nav>
+    </section>
+
+    <!-- TEMA -->
+    <section class="view" id="view-theme" hidden aria-label="Tema">
+      <h1 class="view-title">Tema</h1>
+      <div class="two-col">
+        <div class="card">
+          <h2>Tema atual</h2>
+          <div class="theme-preview" aria-hidden="true">
+            <div class="tp-header">STATESIDE MONEY</div>
+            <div class="tp-body"><div class="tp-post"></div><div class="tp-post"></div><div class="tp-sidebar"></div></div>
+          </div>
+          <p class="muted">custom (Modificado) · versão demonstrativa</p>
+          <div class="shortcut-row">
+            <button class="btn-outline" data-demo="Esta ação de personalização é apenas ilustrativa no protótipo.">Personalizar</button>
+            <button class="btn-outline" data-demo="Edição de HTML não disponível no protótipo.">Editar HTML</button>
+            <button class="btn-outline" data-demo="Nenhuma cópia real é criada neste protótipo.">Cópia de segurança do tema</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Organização dos elementos (Layout)</h2>
+          <div id="theme-layout"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Gadgets e componentes</h2>
+        <div id="theme-gadgets" class="gadget-grid"></div>
+      </div>
+      <div class="card notice-card">
+        <h2>Limitações de integração</h2>
+        <p class="muted">Este protótipo não se conecta à API do Blogger. Tema, layout e gadgets são representações visuais para validação de design. A integração real será feita pelo GPT-6 no projeto original.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: DOMÍNIO -->
+    <section class="view" id="view-settings-domain" hidden aria-label="Domínio">
+      <h1 class="view-title">Configurações · Domínio</h1>
+      <div class="card">
+        <h2>Endereço do blog</h2>
+        <p class="setting-line"><span>Endereço Blogspot</span><strong>statesidemoney.blogspot.com</strong></p>
+        <p class="setting-line"><span>Domínio personalizado</span><strong>www.statesidemoney.com</strong></p>
+        <p class="setting-line"><span>Redirecionamento</span><strong>Ativo (demonstração)</strong></p>
+        <p class="setting-line"><span>HTTPS</span><strong>Disponível e ativado</strong></p>
+        <p class="muted small">Valores fictícios — nenhuma alteração é salva.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: ADSENSE -->
+    <section class="view" id="view-settings-adsense" hidden aria-label="AdSense">
+      <h1 class="view-title">Configurações · AdSense</h1>
+      <div class="card">
+        <h2>Rentabilização</h2>
+        <p class="setting-line"><span>Conta vinculada</span><strong>Sim (demonstração)</strong></p>
+        <p class="setting-line"><span>Anúncios automáticos</span><strong>Ativados</strong></p>
+        <p class="setting-line"><span>ads.txt personalizado</span><strong>Desativado</strong></p>
+        <p class="setting-line"><span>Gadgets AdSense no layout</span><strong>2 posições configuradas</strong></p>
+        <p class="muted small">Dados ilustrativos. Nenhum ganho real é exibido.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: SEO -->
+    <section class="view" id="view-settings-seo" hidden aria-label="SEO e canibalização">
+      <h1 class="view-title">SEO e canibalização</h1>
+      <p class="demo-banner">⚠ Demonstração — diagnósticos fictícios gerados para validação visual</p>
+      <div class="card-grid stats-grid" id="seo-stats"></div>
+      <div id="seo-clusters"></div>
+      <div class="card">
+        <h2>Histórico de análises</h2>
+        <ul class="activity-list" id="seo-history"></ul>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: BACKUP -->
+    <section class="view" id="view-settings-backup" hidden aria-label="Backup e recuperação">
+      <h1 class="view-title">Backup e recuperação</h1>
+      <p class="demo-banner">⚠ Fluxo demonstrativo — nenhuma operação real é executada</p>
+      <div class="card">
+        <ol class="backup-steps" id="backup-steps">
+          <li data-step="1"><strong>1. Criar backup</strong><p>Gera um snapshot fictício do conteúdo.</p></li>
+          <li data-step="2"><strong>2. Validar backup</strong><p>Verifica integridade do arquivo simulado.</p></li>
+          <li data-step="3"><strong>3. Revisar alterações</strong><p>Compara com o estado anterior.</p></li>
+          <li data-step="4"><strong>4. Aprovar operação</strong><p>Confirma a ação com responsável.</p></li>
+          <li data-step="5"><strong>5. Recuperar backup</strong><p>Restaura o snapshot (somente visual).</p></li>
+        </ol>
+        <div class="shortcut-row">
+          <button class="btn-primary" id="btn-backup-start">Iniciar fluxo de backup</button>
+          <button class="btn-outline" id="btn-backup-reset">Reiniciar</button>
+        </div>
+        <div class="backup-progress" id="backup-progress" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2>Backups anteriores (fictícios)</h2>
+        <ul class="activity-list" id="backup-history"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" id="fab-new" aria-label="Novo artigo (demonstração)">＋</button>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="icon-btn" id="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+/* ============================================================
+   Blogger SEO Intelligence — Protótipo
+   JavaScript puro · dados 100% fictícios
+   ============================================================ */
+"use strict";
+
+/* ---------------- Dados fictícios ---------------- */
+const BLOG = { name: "STATESIDE MONEY" };
+
+const CATEGORIES = ["Crédito", "Impostos", "Investimentos", "Orçamento", "Hipoteca", "Poupança", "Mercado"];
+const STATUS_ART = ["Publicado", "Publicado", "Publicado", "Rascunho", "Agendado"];
+
+const ARTICLE_TITLES = [
+  "U.S. Consumer Credit Jumped in September: What Fed Data Says",
+  "2027 Tax Brackets & Standard Deduction: What the IRS Changed",
+  "U.S. Productivity Rose 3.6% in Q3: What It Means for Workers",
+  "Why $118 Billion Is Moving Into U.S. Money Market Funds",
+  "Credit Card Debt Hits $1.16 Trillion in Q3 2026",
+  "Mortgage Rates Fall to 7.18% as Homebuyer Demand Stays Strong",
+  "2026 Holiday Spending Forecast: 4.5% Growth, Only 1.1% Real",
+  "401(k) Losses: What a 4.4% Fall Means for Retirement Savers",
+  "Personal Borrowing Hits a New High: What the Latest Data Shows",
+  "November Jobs Report: Where Hiring Grew and Where It Shrunk",
+  "How to Build an Emergency Fund in 6 Months",
+  "Emergency Fund Basics: How Much Do You Really Need?",
+  "High-Yield Savings Accounts: Best Rates of December 2026",
+  "Money Market Funds vs. Savings Accounts: Which Wins in 2026?",
+  "CD Ladders Explained: A Beginner's Guide",
+  "How to Improve Your Credit Score in 90 Days",
+  "Credit Score Ranges: What Counts as Good in 2026?",
+  "Free Credit Score Tools Compared: Which One Is Accurate?",
+  "What Is a Good APR for a Credit Card Right Now?",
+  "Balance Transfer Cards: How to Pay Off Debt Faster",
+  "2027 Federal Tax Brackets Explained for Beginners",
+  "Standard Deduction 2027: What Changed and Who Benefits",
+  "Child Tax Credit 2027: Eligibility and Amounts",
+  "How to File Taxes for Free in 2027",
+  "Freelancer Tax Guide: Deductions You Should Not Miss",
+  "30-Year vs. 15-Year Mortgage: The Real Cost Difference",
+  "How to Get Pre-Approved for a Mortgage in 2026",
+  "FHA vs. Conventional Loans: Which Fits Your Budget?",
+  "First-Time Homebuyer Programs by State",
+  "How Much House Can You Afford on $75,000 a Year?",
+  "Index Funds for Beginners: Start With $100",
+  "S&P 500 Outlook 2027: Analyst Predictions Summarized",
+  "Dividend Investing Basics: Building Passive Income",
+  "Roth IRA vs. Traditional IRA: The Complete Comparison",
+  "How to Rebalance Your Portfolio in 2026",
+  "50/30/20 Budget Rule: Does It Still Work?",
+  "Zero-Based Budgeting: A Step-by-Step Guide",
+  "Best Budgeting Apps of 2026 (Free and Paid)",
+  "How to Cut Grocery Costs Without Coupons",
+  "Weekly Budget Template: Download and Customize",
+  "Holiday Budget Planner: Avoid January Debt",
+  "Inflation and Your Savings: What 3% Really Means",
+  "CPI Report November 2026: Key Takeaways",
+  "How Tariffs Affect Consumer Prices in 2026",
+  "Gas Prices Today: National Average and Trends",
+  "Recession Indicators: What Economists Watch",
+  "Side Hustles That Pay $1,000 a Month in 2026",
+  "How to Start Freelancing With No Experience",
+  "Passive Income Ideas That Actually Work",
+  "Negotiating a Raise: Scripts That Work",
+  "Student Loan Forgiveness Updates for 2026",
+  "How to Pay Off $20,000 in Credit Card Debt",
+  "Free Credit Report: How to Get Yours Every Week",
+  "Debt Snowball vs. Debt Avalanche: Which Is Faster?"
+];
+
+function seededDate(i) {
+  // Datas fictícias distribuídas entre set e dez/2026
+  const base = new Date(2026, 8, 15); // 15/set/2026
+  const d = new Date(base.getTime() + i * 2.3 * 86400000);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+const POSTS = ARTICLE_TITLES.map((title, i) => ({
+  id: i + 1,
+  title,
+  category: CATEGORIES[i % CATEGORIES.length],
+  status: STATUS_ART[i % STATUS_ART.length],
+  date: seededDate(i),
+  views: 120 + ((i * 137) % 980),
+  comments: (i * 7) % 5,
+  words: 800 + ((i * 331) % 1400)
+}));
+
+const PAGES = [
+  { id: 1, title: "About Stateside Money", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 1240 },
+  { id: 2, title: "Privacy Policy", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 890 },
+  { id: 3, title: "Terms of Use", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 610 },
+  { id: 4, title: "Contact", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 432 },
+  { id: 5, title: "Flight Finder: Compare Flights on Google, Skyscanner & Kayak (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 237 },
+  { id: 6, title: "Currency Converter: Daily Exchange Rates for 30+ Currencies (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 186 },
+  { id: 7, title: "Credit Score Estimator: Estimate Your Credit Score Range (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 280 },
+  { id: 8, title: "Financial Literacy Quiz: Test Your Money Knowledge (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 283 },
+  { id: 9, title: "Loan Calculator: Estimate Monthly Payments & Total Interest", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 351 },
+  { id: 10, title: "Disclosure & Affiliate Disclaimer", type: "Conteúdo", status: "Rascunho", date: "30 de nov. de 2026", views: 0 }
+];
+
+const SEO_CLUSTERS = [
+  {
+    id: 1, severity: "alta", intent: "Comercial / comparativa",
+    keywords: ["emergency fund", "emergency savings", "how much emergency fund"],
+    posts: [
+      { title: "How to Build an Emergency Fund in 6 Months", overlap: 87 },
+      { title: "Emergency Fund Basics: How Much Do You Really Need?", overlap: 82 }
+    ],
+    recommendation: "Fundir os dois artigos em um guia definitivo ou diferenciar: um prático (como construir) e outro de referência (quanto guardar). Redirecionar o de menor tráfego após a fusão."
+  },
+  {
+    id: 2, severity: "alta", intent: "Informacional",
+    keywords: ["credit score", "improve credit score", "good credit score range"],
+    posts: [
+      { title: "How to Improve Your Credit Score in 90 Days", overlap: 91 },
+      { title: "Credit Score Ranges: What Counts as Good in 2026?", overlap: 78 },
+      { title: "Free Credit Score Tools Compared: Which One Is Accurate?", overlap: 64 }
+    ],
+    recommendation: "Alta sobreposição de intenção informacional. Sugerido: consolidar 'ranges' dentro do guia principal e manter a comparação de ferramentas com foco transacional (melhores apps)."
+  },
+  {
+    id: 3, severity: "media", intent: "Informacional / notícia",
+    keywords: ["2027 tax brackets", "standard deduction 2027", "child tax credit"],
+    posts: [
+      { title: "2027 Federal Tax Brackets Explained for Beginners", overlap: 74 },
+      { title: "Standard Deduction 2027: What Changed and Who Benefits", overlap: 69 }
+    ],
+    recommendation: "Sobreposição moderada. Diferenciar com ângulos distintos: faixas (o que mudou) vs. dedução (quem beneficia). Adicionar links cruzados com âncoras distintas."
+  },
+  {
+    id: 4, severity: "media", intent: "Comercial",
+    keywords: ["high yield savings", "money market fund", "best savings rates"],
+    posts: [
+      { title: "High-Yield Savings Accounts: Best Rates of December 2026", overlap: 71 },
+      { title: "Money Market Funds vs. Savings Accounts: Which Wins in 2026?", overlap: 66 },
+      { title: "CD Ladders Explained: A Beginner's Guide", overlap: 41 }
+    ],
+    recommendation: "Intenções complementares mas palavras-chave compartilhadas. Manter os três, reforçando internal links e CTAs diferenciados (comparador vs. explicação vs. tutorial)."
+  },
+  {
+    id: 5, severity: "baixa", intent: "Transacional",
+    keywords: ["pay off credit card debt", "debt snowball", "balance transfer"],
+    posts: [
+      { title: "How to Pay Off $20,000 in Credit Card Debt", overlap: 58 },
+      { title: "Debt Snowball vs. Debt Avalanche: Which Is Faster?", overlap: 52 }
+    ],
+    recommendation: "Baixa canibalização real — intenções complementares (estudo de caso vs. método). Apenas padronizar títulos H2 para evitar competição em snippets."
+  }
+];
+
+const SEO_HISTORY = [
+  { text: "Análise completa: 54 artigos, 5 clusters detectados", time: "04/12/2026" },
+  { text: "Análise completa: 51 artigos, 4 clusters detectados", time: "27/11/2026" },
+  { text: "Análise completa: 48 artigos, 6 clusters detectados", time: "20/11/2026" },
+  { text: "Primeira análise de canibalização executada", time: "13/11/2026" }
+];
+
+const BACKUP_HISTORY = [
+  { text: "backup-2026-11-30.xml · 2,1 MB · validado", time: "30/11/2026" },
+  { text: "backup-2026-11-15.xml · 2,0 MB · validado", time: "15/11/2026" },
+  { text: "backup-2026-11-01.xml · 1,9 MB · validado", time: "01/11/2026" }
+];
+
+const THEME_LAYOUT = [
+  { section: "Barra lateral (superior)", gadgets: [{ name: "About the Author", on: true }, { name: "Search This Blog", on: true }] },
+  { section: "Cabeçalho", gadgets: [{ name: "Header (STATESIDE MONEY)", on: true }] },
+  { section: "Lista de páginas (superior)", gadgets: [{ name: "Páginas", on: false }] },
+  { section: "Anúncios", gadgets: [{ name: "AdSense 1", on: false }, { name: "AdSense 2", on: false }] },
+  { section: "Corpo da página", gadgets: [{ name: "Publicação em destaque", on: false }, { name: "Blog Posts", on: true }, { name: "Popular Guides", on: true }] },
+  { section: "Barra lateral (inferior)", gadgets: [{ name: "Arquivo", on: false }, { name: "Labels", on: true }, { name: "Denunciar abuso", on: false }] },
+  { section: "Rodapé", gadgets: [{ name: "Atribuição", on: true }] }
+];
+
+/* ---------------- Estado ---------------- */
+const state = {
+  view: "dashboard",
+  posts: { search: "", category: "", status: "", sort: "date-desc", page: 1, perPage: 8 },
+  pages: { search: "", type: "", status: "", sort: "date-desc", page: 1, perPage: 5 },
+  navHistory: []
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+/* ---------------- Utilitários ---------------- */
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function openModal(title, html) {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = html;
+  $("#modal-backdrop").hidden = false;
+  $("#modal-close").focus();
+}
+function closeModal() { $("#modal-backdrop").hidden = true; }
+
+const THUMB_COLORS = ["#ef6c00", "#00897b", "#5e35b1", "#3949ab", "#c62828", "#546e7a"];
+function thumbStyle(i) { return `background:${THUMB_COLORS[i % THUMB_COLORS.length]}`; }
+
+/* ---------------- Navegação ---------------- */
+const VIEW_IDS = ["dashboard", "posts", "pages", "theme", "settings-domain", "settings-adsense", "settings-seo", "settings-backup"];
+
+function showView(view, pushHistory = true) {
+  if (!VIEW_IDS.includes(view)) view = "dashboard";
+  state.view = view;
+  VIEW_IDS.forEach(id => { $("#view-" + id).hidden = id !== view; });
+
+  // Destaque no menu
+  $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view || (view.startsWith("settings") && b.dataset.view === "settings")));
+  $$(".sub-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  const settingsOpen = view.startsWith("settings");
+  $("#sub-settings").hidden = !settingsOpen;
+
+  if (pushHistory) state.navHistory.push(view);
+  if (window.innerWidth <= 860) closeSidebar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openSidebar() {
+  $("#sidebar").classList.add("open");
+  $("#overlay").hidden = false;
+  $("#btn-menu").setAttribute("aria-expanded", "true");
+}
+function closeSidebar() {
+  $("#sidebar").classList.remove("open");
+  $("#overlay").hidden = true;
+  $("#btn-menu").setAttribute("aria-expanded", "false");
+}
+
+/* ---------------- Visão geral ---------------- */
+function renderDashboard() {
+  $("#dash-blog-title").textContent = BLOG.name;
+  const pub = POSTS.filter(p => p.status === "Publicado").length;
+  const draft = POSTS.filter(p => p.status === "Rascunho").length;
+  const sched = POSTS.filter(p => p.status === "Agendado").length;
+  const totalViews = POSTS.reduce((s, p) => s + p.views, 0);
+
+  $("#dash-stats").innerHTML = [
+    ["Artigos publicados", pub], ["Rascunhos", draft], ["Agendados", sched],
+    ["Páginas", PAGES.length], ["Visualizações (mês)", "8.670"], ["Total de views", totalViews.toLocaleString("pt-BR")]
+  ].map(([l, v]) => `<div class="card stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+
+  $("#dash-activity").innerHTML = [
+    ["Artigo publicado: " + POSTS[0].title, "hoje"],
+    ["Análise SEO executada: 5 clusters encontrados", "hoje"],
+    ["Rascunho atualizado: " + POSTS[3].title, "ontem"],
+    ["Página atualizada: Privacy Policy", "2 dias"],
+    ["Backup validado: backup-2026-11-30.xml", "4 dias"]
+  ].map(([t, time]) => `<li><span>${t}</span><span class="time-tag">${time}</span></li>`).join("");
+
+  $("#dash-alerts").innerHTML = [
+    "2 pares de artigos competem por 'emergency fund'",
+    "Sobreposição alta em 'credit score' (3 artigos)",
+    "1 artigo agendado para publicação em breve",
+    "Página 'Disclosure' ainda em rascunho"
+  ].map(t => `<li><span>${t}</span></li>`).join("");
+
+  $("#dash-analysis").innerHTML = `
+    <p class="muted">Última análise: <strong>hoje, 19:42</strong> · Cobertura: 54/54 artigos · Duração simulada: 3,2 s</p>
+    <div class="progress-track"><div class="progress-fill" style="width:86%"></div></div>
+    <p class="muted small">Saúde editorial geral: <strong>86%</strong> · 5 clusters de canibalização sob monitoramento</p>`;
+}
+
+/* ---------------- Artigos ---------------- */
+function filteredPosts() {
+  const s = state.posts;
+  let list = POSTS.filter(p =>
+    (!s.search || p.title.toLowerCase().includes(s.search.toLowerCase())) &&
+    (!s.category || p.category === s.category) &&
+    (!s.status || p.status === s.status)
+  );
+  const byDateDesc = (a, b) => b.id - a.id;
+  switch (s.sort) {
+    case "date-asc": list = [...list].sort((a, b) => a.id - b.id); break;
+    case "title": list = [...list].sort((a, b) => a.title.localeCompare(b.title)); break;
+    case "views": list = [...list].sort((a, b) => b.views - a.views); break;
+    default: list = [...list].sort(byDateDesc);
+  }
+  return list;
+}
+
+function renderPosts() {
+  const list = filteredPosts();
+  const s = state.posts;
+  const totalPages = Math.max(1, Math.ceil(list.length / s.perPage));
+  if (s.page > totalPages) s.page = totalPages;
+  const slice = list.slice((s.page - 1) * s.perPage, s.page * s.perPage);
+
+  $("#posts-count").textContent = `${list.length} de ${POSTS.length}`;
+
+  const box = $("#posts-list");
+  if (!slice.length) {
+    box.innerHTML = `<div class="empty-state"><p>😕 Nenhum artigo encontrado.</p><p class="muted">Ajuste a pesquisa ou os filtros.</p></div>`;
+  } else {
+    box.innerHTML = slice.map(p => `
+      <article class="item-card" tabindex="0" role="button" data-id="${p.id}" aria-label="Ver detalhes de ${p.title}">
+        <div class="item-thumb" style="${thumbStyle(p.id)}" aria-hidden="true">${p.title.charAt(0)}</div>
+        <div class="item-main">
+          <div class="item-title">${p.title}</div>
+          <div class="item-meta">
+            <span class="status-pill status-${p.status}">${p.status}</span>
+            <span>${p.date}</span>
+            <span class="chip">${p.category}</span>
+          </div>
+        </div>
+        <div class="item-side">
+          <div class="views">${p.views}</div>
+          <div>👁 views</div>
+        </div>
+      </article>`).join("");
+  }
+  renderPagination("#posts-pagination", s.page, totalPages, (pg) => { s.page = pg; renderPosts(); });
+}
+
+/* ---------------- Páginas ---------------- */
+function filteredPages() {
+  const s = state.pages;
+  let list = PAGES.filter(p =>
+    (!s.search || p.title.toLowerCase().includes(s.search.toLowerCase())) &&
+    (!s.type || p.type === s.type) &&
+    (!s.status || p.status === s.status)
+  );
+  if (s.sort === "title") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+  return list;
+}
+
+function renderPages() {
+  const list = filteredPages();
+  const s = state.pages;
+  const totalPages = Math.max(1, Math.ceil(list.length / s.perPage));
+  if (s.page > totalPages) s.page = totalPages;
+  const slice = list.slice((s.page - 1) * s.perPage, s.page * s.perPage);
+
+  $("#pages-count").textContent = `${list.length} de ${PAGES.length}`;
+  const box = $("#pages-list");
+  if (!slice.length) {
+    box.innerHTML = `<div class="empty-state"><p>😕 Nenhuma página encontrada.</p></div>`;
+  } else {
+    box.innerHTML = slice.map(p => `
+      <article class="item-card" tabindex="0" role="button" data-id="${p.id}" aria-label="Ver detalhes de ${p.title}">
+        <div class="item-thumb" style="${thumbStyle(p.id + 2)}" aria-hidden="true">${p.title.charAt(0)}</div>
+        <div class="item-main">
+          <div class="item-title">${p.title}</div>
+          <div class="item-meta">
+            <span class="status-pill status-${p.status}">${p.status}</span>
+            <span>${p.date}</span>
+            <span class="chip">${p.type}</span>
+          </div>
+        </div>
+        <div class="item-side">
+          <div class="views">${p.views}</div>
+          <div>👁 views</div>
+        </div>
+      </article>`).join("");
+  }
+  renderPagination("#pages-pagination", s.page, totalPages, (pg) => { s.page = pg; renderPages(); });
+}
+
+/* ---------------- Paginação ---------------- */
+function renderPagination(sel, current, total, onGo) {
+  const nav = $(sel);
+  if (total <= 1) { nav.innerHTML = ""; return; }
+  let html = `<button ${current === 1 ? "disabled" : ""} data-pg="${current - 1}" aria-label="Página anterior">‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="${i === current ? "current" : ""}" data-pg="${i}" aria-label="Página ${i}" ${i === current ? 'aria-current="page"' : ""}>${i}</button>`;
+  }
+  html += `<button ${current === total ? "disabled" : ""} data-pg="${current + 1}" aria-label="Próxima página">›</button>`;
+  nav.innerHTML = html;
+  nav.querySelectorAll("button:not(:disabled)").forEach(b =>
+    b.addEventListener("click", () => onGo(Number(b.dataset.pg)))
+  );
+}
+
+/* ---------------- Modal de detalhes ---------------- */
+function showPostDetail(id) {
+  const p = POSTS.find(x => x.id === id);
+  if (!p) return;
+  openModal("Detalhes do artigo", `
+    <div class="detail-row"><span>Título</span><strong>${p.title}</strong></div>
+    <div class="detail-row"><span>Categoria</span><strong>${p.category}</strong></div>
+    <div class="detail-row"><span>Situação</span><strong class="status-pill status-${p.status}">${p.status}</strong></div>
+    <div class="detail-row"><span>Data</span><strong>${p.date}</strong></div>
+    <div class="detail-row"><span>Visualizações</span><strong>${p.views}</strong></div>
+    <div class="detail-row"><span>Comentários</span><strong>${p.comments}</strong></div>
+    <div class="detail-row"><span>Extensão</span><strong>${p.words} palavras</strong></div>
+    <p class="muted small" style="margin-top:14px">Ações de edição são ilustrativas neste protótipo.</p>
+    <div class="shortcut-row">
+      <button class="btn-outline" data-demo="Edição não disponível no protótipo.">Editar</button>
+      <button class="btn-outline" data-demo="Visualização pública não disponível no protótipo.">Visualizar</button>
+      <button class="btn-outline" data-demo="Nenhuma alteração real é feita.">Excluir</button>
+    </div>`);
+}
+function showPageDetail(id) {
+  const p = PAGES.find(x => x.id === id);
+  if (!p) return;
+  openModal("Detalhes da página", `
+    <div class="detail-row"><span>Título</span><strong>${p.title}</strong></div>
+    <div class="detail-row"><span>Tipo</span><strong>${p.type}</strong></div>
+    <div class="detail-row"><span>Situação</span><strong class="status-pill status-${p.status}">${p.status}</strong></div>
+    <div class="detail-row"><span>Última atualização</span><strong>${p.date}</strong></div>
+    <div class="detail-row"><span>Visualizações</span><strong>${p.views}</strong></div>
+    <p class="muted small" style="margin-top:14px">Ações ilustrativas — dados fictícios.</p>
+    <div class="shortcut-row">
+      <button class="btn-outline" data-demo="Edição não disponível no protótipo.">Editar</button>
+      <button class="btn-outline" data-demo="Visualização pública não disponível no protótipo.">Visualizar</button>
+    </div>`);
+}
+
+/* ---------------- Tema ---------------- */
+function renderTheme() {
+  $("#theme-layout").innerHTML = THEME_LAYOUT.map(sec => `
+    <div class="layout-section">
+      <h3>${sec.section}</h3>
+      ${sec.gadgets.map(g => `<span class="gadget-chip ${g.on ? "" : "off"}">${g.on ? "👁" : "🚫"} ${g.name}</span>`).join("")}
+    </div>`).join("");
+  const all = THEME_LAYOUT.flatMap(s => s.gadgets);
+  $("#theme-gadgets").innerHTML = all.map(g =>
+    `<span class="gadget-chip ${g.on ? "" : "off"}">${g.on ? "👁" : "🚫"} ${g.name}</span>`).join("");
+}
+
+/* ---------------- SEO ---------------- */
+function renderSEO() {
+  const sevCount = { alta: 0, media: 0, baixa: 0 };
+  SEO_CLUSTERS.forEach(c => sevCount[c.severity]++);
+  $("#seo-stats").innerHTML = [
+    ["Clusters detectados", SEO_CLUSTERS.length],
+    ["Risco alto", sevCount.alta],
+    ["Risco médio", sevCount.media],
+    ["Risco baixo", sevCount.baixa],
+    ["Artigos analisados", POSTS.length]
+  ].map(([l, v]) => `<div class="card stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+
+  $("#seo-clusters").innerHTML = SEO_CLUSTERS.map(c => `
+    <div class="card cluster-card severity-${c.severity}">
+      <h2>Cluster #${c.id} · Risco ${c.severity.toUpperCase()} <span class="chip">Intenção: ${c.intent}</span></h2>
+      <div class="cluster-keywords">${c.keywords.map(k => `<span class="chip kw-chip">${k}</span>`).join("")}</div>
+      <ul class="cluster-posts">
+        ${c.posts.map(p => `<li><span>${p.title}</span><span class="chip">sobreposição ${p.overlap}%</span></li>`).join("")}
+      </ul>
+      <div class="recommend-box"><strong>Recomendação:</strong> ${c.recommendation}</div>
+      <div class="shortcut-row">
+        <button class="btn-outline" data-demo="Plano de diferenciação gerado (demonstração).">Gerar plano de diferenciação</button>
+        <button class="btn-outline" data-demo="Exportação indisponível no protótipo.">Exportar diagnóstico</button>
+      </div>
+    </div>`).join("");
+
+  $("#seo-history").innerHTML = SEO_HISTORY.map(h =>
+    `<li><span>${h.text}</span><span class="time-tag">${h.time}</span></li>`).join("");
+}
+
+/* ---------------- Backup ---------------- */
+function setBackupStep(step) {
+  $$("#backup-steps li").forEach(li => {
+    const n = Number(li.dataset.step);
+    li.classList.toggle("done", n < step);
+    li.classList.toggle("active", n === step);
+  });
+}
+function resetBackup() {
+  $$("#backup-steps li").forEach(li => li.classList.remove("done", "active"));
+  $("#backup-progress").innerHTML = "";
+}
+function runBackupFlow() {
+  const steps = [
+    "Criando snapshot fictício do conteúdo…",
+    "Validando integridade do backup simulado…",
+    "Comparando com o estado anterior…",
+    "Aguardando aprovação…",
+    "Recuperando backup (demonstração visual)…"
+  ];
+  let i = 0;
+  resetBackup();
+  const prog = $("#backup-progress");
+  prog.innerHTML = `<span class="spinner"></span>${steps[0]}`;
+  setBackupStep(1);
+  const timer = setInterval(() => {
+    i++;
+    if (i >= steps.length) {
+      clearInterval(timer);
+      $$("#backup-steps li").forEach(li => { li.classList.remove("active"); li.classList.add("done"); });
+      prog.innerHTML = "✅ Fluxo concluído (somente demonstração — nenhum dado real foi afetado).";
+      toast("Backup demonstrativo concluído");
+      return;
+    }
+    setBackupStep(i + 1);
+    prog.innerHTML = `<span class="spinner"></span>${steps[i]}`;
+  }, 1300);
+}
+function renderBackupHistory() {
+  $("#backup-history").innerHTML = BACKUP_HISTORY.map(b =>
+    `<li><span>${b.text}</span><span class="time-tag">${b.time}</span></li>`).join("");
+}
+
+/* ---------------- Eventos ---------------- */
+function bindEvents() {
+  // Menu
+  $("#btn-menu").addEventListener("click", () =>
+    $("#sidebar").classList.contains("open") ? closeSidebar() : openSidebar());
+  $("#overlay").addEventListener("click", closeSidebar);
+
+  // Navegação
+  document.addEventListener("click", (e) => {
+    const nav = e.target.closest(".nav-item, .sub-item");
+    if (nav) { showView(nav.dataset.view); return; }
+
+    const goto = e.target.closest("[data-goto]");
+    if (goto) { showView(goto.dataset.goto); return; }
+
+    const demo = e.target.closest("[data-demo]");
+    if (demo) { toast(demo.dataset.demo); return; }
+  });
+
+  // FAB / Novo artigo
+  const newPost = () => toast("Editor de artigos não disponível neste protótipo.");
+  $("#fab-new").addEventListener("click", newPost);
+  $("#btn-new-post").addEventListener("click", newPost);
+
+  // Modal
+  $("#modal-close").addEventListener("click", closeModal);
+  $("#modal-backdrop").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("#modal-backdrop").hidden) closeModal();
+      else if (window.innerWidth <= 860) closeSidebar();
+    }
+    // Navegação por teclado: Enter/Espaço em cards de lista
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement?.classList?.contains("item-card")) {
+      e.preventDefault();
+      document.activeElement.click();
+    }
+  });
+
+  // Filtros de artigos
+  const rebindPosts = () => { state.posts.page = 1; renderPosts(); };
+  $("#posts-search").addEventListener("input", (e) => { state.posts.search = e.target.value; rebindPosts(); });
+  $("#posts-category").addEventListener("change", (e) => { state.posts.category = e.target.value; rebindPosts(); });
+  $("#posts-status").addEventListener("change", (e) => { state.posts.status = e.target.value; rebindPosts(); });
+  $("#posts-sort").addEventListener("change", (e) => { state.posts.sort = e.target.value; rebindPosts(); });
+  $("#posts-list").addEventListener("click", (e) => {
+    const card = e.target.closest(".item-card"); if (card) showPostDetail(Number(card.dataset.id));
+  });
+
+  // Filtros de páginas
+  const rebindPages = () => { state.pages.page = 1; renderPages(); };
+  $("#pages-search").addEventListener("input", (e) => { state.pages.search = e.target.value; rebindPages(); });
+  $("#pages-type").addEventListener("change", (e) => { state.pages.type = e.target.value; rebindPages(); });
+  $("#pages-status").addEventListener("change", (e) => { state.pages.status = e.target.value; rebindPages(); });
+  $("#pages-sort").addEventListener("change", (e) => { state.pages.sort = e.target.value; rebindPages(); });
+  $("#pages-list").addEventListener("click", (e) => {
+    const card = e.target.closest(".item-card"); if (card) showPageDetail(Number(card.dataset.id));
+  });
+
+  // Backup
+  $("#btn-backup-start").addEventListener("click", runBackupFlow);
+  $("#btn-backup-reset").addEventListener("click", () => { resetBackup(); toast("Fluxo reiniciado"); });
+}
+
+/* ---------------- Selects de categoria ---------------- */
+function fillCategorySelect() {
+  const sel = $("#posts-category");
+  CATEGORIES.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+/* ---------------- PWA ---------------- */
+function registerSW() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  }
+}
+
+/* ---------------- Inicialização ---------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#blog-name").innerHTML = `${BLOG.name} <span class="caret">▾</span>`;
+  renderDashboard();
+  fillCategorySelect();
+  renderPosts();
+  renderPages();
+  renderTheme();
+  renderSEO();
+  renderBackupHistory();
+  bindEvents();
+  showView("dashboard");
+  registerSW();
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f57c00">
+<title>Blogger SEO Intelligence — Protótipo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ======= TOPBAR ======= -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <div class="brand">
+      <span class="logo-b" aria-hidden="true">B</span>
+      <span class="brand-name">Blogger SEO Intelligence</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" aria-label="Ajuda (demonstração)">?</button>
+      <span class="avatar" aria-hidden="true">LS</span>
+    </div>
+  </header>
+
+  <!-- ======= SIDEBAR ======= -->
+  <div class="overlay" id="overlay" hidden></div>
+  <nav class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-head">
+      <span class="globe" aria-hidden="true">🌐</span>
+      <span>Público ›</span>
+    </div>
+    <div class="blog-name" id="blog-name">STATESIDE MONEY <span class="caret">▾</span></div>
+    <p class="demo-tag">Protótipo · dados fictícios</p>
+
+    <button class="btn-primary btn-new" id="btn-new-post">＋ NOVO ARTIGO</button>
+
+    <ul class="nav-list">
+      <li><button class="nav-item" data-view="dashboard"><span class="nav-ico">▦</span> Visão geral</button></li>
+      <li><button class="nav-item" data-view="posts"><span class="nav-ico">🗎</span> Artigos</button></li>
+      <li><button class="nav-item" data-view="pages"><span class="nav-ico">▤</span> Páginas</button></li>
+      <li><button class="nav-item" data-view="theme"><span class="nav-ico">🎨</span> Tema</button></li>
+      <li class="has-sub">
+        <button class="nav-item" data-view="settings" aria-expanded="false"><span class="nav-ico">⚙</span> Configurações <span class="caret">▾</span></button>
+        <ul class="sub-nav" id="sub-settings" hidden>
+          <li><button class="sub-item" data-view="settings-domain">Domínio</button></li>
+          <li><button class="sub-item" data-view="settings-adsense">AdSense</button></li>
+          <li><button class="sub-item" data-view="settings-seo">SEO e canibalização</button></li>
+          <li><button class="sub-item" data-view="settings-backup">Backup e recuperação</button></li>
+        </ul>
+      </li>
+    </ul>
+    <p class="sidebar-footer">Protótipo independente.<br>Nenhuma conexão com o Blogger real.</p>
+  </nav>
+
+  <!-- ======= MAIN ======= -->
+  <main class="main" id="main">
+
+    <!-- VISÃO GERAL -->
+    <section class="view" id="view-dashboard" aria-label="Visão geral">
+      <h1 class="view-title" id="dash-blog-title">STATESIDE MONEY</h1>
+      <p class="muted">Painel editorial · dados de demonstração</p>
+
+      <div class="card-grid stats-grid" id="dash-stats"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Atividade recente</h2>
+          <ul class="activity-list" id="dash-activity"></ul>
+        </div>
+        <div class="card">
+          <h2>Alertas editoriais</h2>
+          <ul class="alert-list" id="dash-alerts"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Estado da análise editorial</h2>
+        <div class="analysis-box" id="dash-analysis"></div>
+      </div>
+
+      <div class="card">
+        <h2>Atalhos</h2>
+        <div class="shortcut-row">
+          <button class="btn-outline" data-goto="posts">Ver artigos</button>
+          <button class="btn-outline" data-goto="settings-seo">Análise de canibalização</button>
+          <button class="btn-outline" data-goto="settings-backup">Fazer backup</button>
+          <button class="btn-outline" data-goto="theme">Personalizar tema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTIGOS -->
+    <section class="view" id="view-posts" hidden aria-label="Artigos">
+      <div class="list-header">
+        <h1 class="view-title">Artigos</h1>
+        <span class="count-pill" id="posts-count"></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="posts-search" placeholder="Pesquisar artigos" aria-label="Pesquisar artigos">
+        </div>
+        <select id="posts-category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+        <select id="posts-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+          <option value="Agendado">Agendado</option>
+        </select>
+        <select id="posts-sort" aria-label="Ordenar">
+          <option value="date-desc">Mais recentes</option>
+          <option value="date-asc">Mais antigos</option>
+          <option value="title">Título (A–Z)</option>
+          <option value="views">Mais visualizados</option>
+        </select>
+      </div>
+
+      <div class="item-list" id="posts-list"></div>
+      <nav class="pagination" id="posts-pagination" aria-label="Paginação de artigos"></nav>
+    </section>
+
+    <!-- PÁGINAS -->
+    <section class="view" id="view-pages" hidden aria-label="Páginas">
+      <div class="list-header">
+        <h1 class="view-title">Páginas</h1>
+        <span class="count-pill" id="pages-count"></span>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="pages-search" placeholder="Pesquisar páginas" aria-label="Pesquisar páginas">
+        </div>
+        <select id="pages-type" aria-label="Filtrar por tipo">
+          <option value="">Todos os tipos</option>
+          <option value="Ferramenta">Ferramenta</option>
+          <option value="Institucional">Institucional</option>
+          <option value="Conteúdo">Conteúdo</option>
+        </select>
+        <select id="pages-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+        </select>
+        <select id="pages-sort" aria-label="Ordenar páginas">
+          <option value="date-desc">Mais recentes</option>
+          <option value="title">Título (A–Z)</option>
+        </select>
+      </div>
+      <div class="item-list" id="pages-list"></div>
+      <nav class="pagination" id="pages-pagination" aria-label="Paginação de páginas"></nav>
+    </section>
+
+    <!-- TEMA -->
+    <section class="view" id="view-theme" hidden aria-label="Tema">
+      <h1 class="view-title">Tema</h1>
+      <div class="two-col">
+        <div class="card">
+          <h2>Tema atual</h2>
+          <div class="theme-preview" aria-hidden="true">
+            <div class="tp-header">STATESIDE MONEY</div>
+            <div class="tp-body"><div class="tp-post"></div><div class="tp-post"></div><div class="tp-sidebar"></div></div>
+          </div>
+          <p class="muted">custom (Modificado) · versão demonstrativa</p>
+          <div class="shortcut-row">
+            <button class="btn-outline" data-demo="Esta ação de personalização é apenas ilustrativa no protótipo.">Personalizar</button>
+            <button class="btn-outline" data-demo="Edição de HTML não disponível no protótipo.">Editar HTML</button>
+            <button class="btn-outline" data-demo="Nenhuma cópia real é criada neste protótipo.">Cópia de segurança do tema</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Organização dos elementos (Layout)</h2>
+          <div id="theme-layout"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Gadgets e componentes</h2>
+        <div id="theme-gadgets" class="gadget-grid"></div>
+      </div>
+      <div class="card notice-card">
+        <h2>Limitações de integração</h2>
+        <p class="muted">Este protótipo não se conecta à API do Blogger. Tema, layout e gadgets são representações visuais para validação de design. A integração real será feita pelo GPT-6 no projeto original.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: DOMÍNIO -->
+    <section class="view" id="view-settings-domain" hidden aria-label="Domínio">
+      <h1 class="view-title">Configurações · Domínio</h1>
+      <div class="card">
+        <h2>Endereço do blog</h2>
+        <p class="setting-line"><span>Endereço Blogspot</span><strong>statesidemoney.blogspot.com</strong></p>
+        <p class="setting-line"><span>Domínio personalizado</span><strong>www.statesidemoney.com</strong></p>
+        <p class="setting-line"><span>Redirecionamento</span><strong>Ativo (demonstração)</strong></p>
+        <p class="setting-line"><span>HTTPS</span><strong>Disponível e ativado</strong></p>
+        <p class="muted small">Valores fictícios — nenhuma alteração é salva.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: ADSENSE -->
+    <section class="view" id="view-settings-adsense" hidden aria-label="AdSense">
+      <h1 class="view-title">Configurações · AdSense</h1>
+      <div class="card">
+        <h2>Rentabilização</h2>
+        <p class="setting-line"><span>Conta vinculada</span><strong>Sim (demonstração)</strong></p>
+        <p class="setting-line"><span>Anúncios automáticos</span><strong>Ativados</strong></p>
+        <p class="setting-line"><span>ads.txt personalizado</span><strong>Desativado</strong></p>
+        <p class="setting-line"><span>Gadgets AdSense no layout</span><strong>2 posições configuradas</strong></p>
+        <p class="muted small">Dados ilustrativos. Nenhum ganho real é exibido.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: SEO -->
+    <section class="view" id="view-settings-seo" hidden aria-label="SEO e canibalização">
+      <h1 class="view-title">SEO e canibalização</h1>
+      <p class="demo-banner">⚠ Demonstração — diagnósticos fictícios gerados para validação visual</p>
+      <div class="card-grid stats-grid" id="seo-stats"></div>
+      <div id="seo-clusters"></div>
+      <div class="card">
+        <h2>Histórico de análises</h2>
+        <ul class="activity-list" id="seo-history"></ul>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: BACKUP -->
+    <section class="view" id="view-settings-backup" hidden aria-label="Backup e recuperação">
+      <h1 class="view-title">Backup e recuperação</h1>
+      <p class="demo-banner">⚠ Fluxo demonstrativo — nenhuma operação real é executada</p>
+      <div class="card">
+        <ol class="backup-steps" id="backup-steps">
+          <li data-step="1"><strong>1. Criar backup</strong><p>Gera um snapshot fictício do conteúdo.</p></li>
+          <li data-step="2"><strong>2. Validar backup</strong><p>Verifica integridade do arquivo simulado.</p></li>
+          <li data-step="3"><strong>3. Revisar alterações</strong><p>Compara com o estado anterior.</p></li>
+          <li data-step="4"><strong>4. Aprovar operação</strong><p>Confirma a ação com responsável.</p></li>
+          <li data-step="5"><strong>5. Recuperar backup</strong><p>Restaura o snapshot (somente visual).</p></li>
+        </ol>
+        <div class="shortcut-row">
+          <button class="btn-primary" id="btn-backup-start">Iniciar fluxo de backup</button>
+          <button class="btn-outline" id="btn-backup-reset">Reiniciar</button>
+        </div>
+        <div class="backup-progress" id="backup-progress" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2>Backups anteriores (fictícios)</h2>
+        <ul class="activity-list" id="backup-history"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" id="fab-new" aria-label="Novo artigo (demonstração)">＋</button>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="icon-btn" id="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
