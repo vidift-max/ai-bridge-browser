@@ -1,0 +1,3679 @@
+Pensou por 6m 33s
+
+### Transferência — Blogger SEO Intelligence
+
+A transferência será tratada como material de auditoria, não como autorização para alterar o projeto. Reabri os três artefatos originais no ambiente disponível e conferi os hashes.
+
+Integridade dos três artefatos confirmada
+
+### 1\. Estrutura original do ZIP
+
+O arquivo contém 11 itens, totalizando 122.148 bytes descompactados:
+
+| Nº  | Caminho interno                             | Tamanho      |
+| --- | ------------------------------------------- | ------------ |
+| 1   | blogger-seo-intelligence/README.md          | 3.613 bytes  |
+| 2   | blogger-seo-intelligence/app.js             | 28.542 bytes |
+| 3   | blogger-seo-intelligence/icons/icon-192.png | 948 bytes    |
+| 4   | blogger-seo-intelligence/icons/icon-512.png | 2.733 bytes  |
+| 5   | blogger-seo-intelligence/icons/icon.svg     | 560 bytes    |
+| 6   | blogger-seo-intelligence/index.html         | 12.621 bytes |
+| 7   | blogger-seo-intelligence/manifest.json      | 766 bytes    |
+| 8   | blogger-seo-intelligence/offline.html       | 974 bytes    |
+| 9   | blogger-seo-intelligence/service-worker.js  | 1.109 bytes  |
+| 10  | blogger-seo-intelligence/standalone.html    | 55.677 bytes |
+| 11  | blogger-seo-intelligence/styles.css         | 14.605 bytes |
+
+Os arquivos de texto e código são README, JavaScript, HTML, JSON, CSS e Service Worker. Os três recursos gráficos são dois PNGs e um SVG.
+
+Hashes preservados e reconferidos:
+
+* ZIP: `bef2dd59b04c4ea0122a105fb3b84c94cc77ecf35855a4b1951b7d5e8d8653af`
+
+* Markdown: `256724d27c213a1d922cbb0e46b30a71e9e45d21e99277fdc3ab67c3b10da575`
+
+* JSON: `0b89bee0e9fddbe54ac3567fa291a263f44ffdd4e113a11dc324789acb1ec0c1`
+
+A seguir, a transferência será dividida em blocos numerados. O conteúdo dos arquivos será transcrito a partir dos originais, sem reconstrução ou correção de código.
+
+### 2\. Relatório técnico integral — bloco 1 de 3
+
+Linhas 1–150 de 431, na ordem original. O texto abaixo é a transcrição do Markdown, inclusive as observações e os valores registrados no relatório.
+
+````markdown
+# Auditoria complementar — Blogger SEO Intelligence (protótipo Kimi)
+
+**Data:** 05/12/2026
+**ZIP de origem:** `blogger-seo-intelligence.zip`
+**Repositório original:** `vidift-max/blogger-cannibalization-mcp`
+**PR consultada:** #14 — `feat/blogger-native-ui-integration`
+**Escopo:** reabrir os arquivos de origem, corrigir divergências da entrega anterior, confirmar os três artefatos e detalhar o Lote 1. Nenhum repositório, PR, banco, Render ou aplicação publicada foi alterado.
+
+---
+
+## 1. Entrega e integridade dos artefatos
+
+### Arquivo 1 — protótipo extraído
+
+- ZIP de origem: 37.428 bytes.
+- SHA-256 do ZIP de origem: `4c3b1bf09e0b2351c5195fb3b84c94cc0e197be449eb8cc5f666d6e82697fc4`.
+- 11 arquivos.
+- 122.148 bytes descompactados.
+- `ZipFile.testzip()` no ZIP original: PASS.
+- `ZipFile.testzip()` no ZIP de entrega: PASS.
+- Comparação dos nomes de todos os membros: idênticos.
+- Comparação byte a byte de cada membro: idêntica.
+- O ZIP de entrega contém os mesmos 11 arquivos e seus bytes originais. Nenhum arquivo foi editado ou omitido.
+
+SHA-256 do ZIP de entrega: `bef2dd59b04c4ea0122a105fb3b84c94cc77ecf35855a4b1951b7d5e8d8653af`.
+
+### Arquivo 2 — relatório técnico
+
+Este documento Markdown contém o inventário, a avaliação funcional estática, os limites de execução visual, a comparação com a PR #14, a avaliação PWA e o Lote 1 detalhado.
+
+### Arquivo 3 — inventário JSON
+
+O JSON inclui, para cada arquivo: caminho dentro do ZIP, caminho relativo, nome, extensão, MIME estimado, tamanho original, tamanho comprimido, método de compressão, CRC32, SHA-256, flag de arquivo vazio e dimensões PNG quando aplicável.
+
+SHA-256 do inventário JSON: `0b89bee0e9fddbe54ac3567fa291a263f44ffdd4e113a11dc324789acb1ec0c1`.
+
+---
+
+## 2. Árvore completa do protótipo
+
+```text
+blogger-seo-intelligence/
+├── README.md
+├── app.js
+├── index.html
+├── manifest.json
+├── offline.html
+├── service-worker.js
+├── standalone.html
+├── styles.css
+└── icons/
+    ├── icon-192.png
+    ├── icon-512.png
+    └── icon.svg
+````
+
+Contagem: 11 arquivos, dois diretórios lógicos (raiz e `icons/`). O ZIP não contém entradas explícitas de diretório; a estrutura é inferida dos caminhos dos arquivos.
+
+### Inventário por arquivo
+
+| Caminho            | Bytes  | Papel e observações                                                                                                                         |
+| ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| README.md          | 3.463  | Instruções de execução e instalação PWA; declara dados fictícios, ausência de persistência e de testes automatizados.                       |
+| app.js             | 28.305 | Dados mockados, renderização de telas, navegação, busca, filtros, ordenação, paginação, modais, SEO ilustrativo e fluxo de backup simulado. |
+| index.html         | 12.416 | Estrutura principal, views, navegação, formulários e referências aos assets externos.                                                       |
+| manifest.json      | 762    | Nome, start URL, scope, display standalone, orientação, cores, idioma e três ícones.                                                        |
+| offline.html       | 967    | Página de fallback offline.                                                                                                                 |
+| service-worker.js  | 1.103  | Instalação, pré-cache, ativação, remoção de caches e interceptação GET.                                                                     |
+| standalone.html    | 55.223 | Versão autocontida para avaliação, com CSS e JavaScript incorporados.                                                                       |
+| styles.css         | 14.595 | Estilos da interface, navegação, listas, cards, modais e media queries.                                                                     |
+| icons/icon-192.png | 948    | PNG 192×192.                                                                                                                                |
+| icons/icon-512.png | 2.733  | PNG 512×512.                                                                                                                                |
+| icons/icon.svg     | 560    | Ícone vetorial.                                                                                                                             |
+
+O JSON anexo é a fonte estruturada para os hashes individuais e metadados completos.
+
+### 3\. Correções factuais em relação ao primeiro relatório
+
+A reabertura do `app.js` confirma os seguintes valores:
+
+| Dado                                  | Valor correto no código |
+| ------------------------------------- | ----------------------- |
+| Artigos fictícios (ARTICLE_TITLES)    | 54                      |
+| Páginas fictícias (PAGES)             | 10                      |
+| Clusters SEO fictícios (SEO_CLUSTERS) | 5                       |
+| Itens por página na lista de artigos  | 8                       |
+| Itens por página na lista de páginas  | 5                       |
+
+O primeiro relatório afirmou 17 clusters e 10 itens por página. Essas duas afirmações estavam incorretas e ficam substituídas pelos valores acima. O relatório atual é a versão corrigida.
+
+### 4\. Avaliação visual — o que foi e não foi executado
+
+### Resultado honesto
+
+Não foi possível abrir o HTML em um navegador funcional nesta sessão. Foi tentada a execução do Chromium headless apontando para `standalone.html`, com captura de tela. O processo não concluiu e excedeu o tempo limite; não foi gerado arquivo PNG. Portanto:
+
+* HTML aberto em navegador: NOT VERIFIED.
+
+* Aparência real renderizada examinada: NÃO.
+
+* Capturas de tela das áreas: NÃO GERADAS.
+
+* Layout responsivo validado visualmente: NOT VERIFIED.
+
+* Filtros, busca, ordenação e paginação clicados/executados no browser: NÃO.
+
+* Nenhum screenshot foi inventado ou substituído por mockup.
+
+### O que foi examinado
+
+Foi feita inspeção estática dos arquivos HTML, CSS e JavaScript. Foi verificado que:
+
+* `index.html` contém as views `dashboard`, `posts`, `pages`, `theme`, `settings`, `settings-domain`, `settings-adsense`, `settings-seo` e `settings-backup`.
+
+* `styles.css` possui breakpoints em 900 px, 860 px e 480 px, além de `prefers-reduced-motion`.
+
+* `app.js` possui listeners de `input`, `change`, `click` e `keydown`.
+
+* As funções `filteredPosts()`, `filteredPages()`, `renderPosts()`, `renderPages()` e `renderPagination()` implementam a lógica local.
+
+* `node --check app.js`: PASS (sintaxe JavaScript).
+
+* `localStorage`, `sessionStorage`, `indexedDB`, `fetch()` e `XMLHttpRequest` não foram encontrados no `app.js`.
+
+### Os filtros funcionam?
+
+A implementação está presente, mas o funcionamento interativo não foi testado em navegador.
+
+Evidências estáticas em `app.js`:
+
+* Busca por título via `input`.
+
+* Artigos: filtro de categoria e situação.
+
+* Páginas: filtro de tipo e situação.
+
+* Artigos: ordenação por data ascendente/descendente, título e visualizações.
+
+* Páginas: ordenação por título.
+
+* Paginação calculada pelo tamanho do resultado; filtro reinicia página para 1.
+
+* Paginação dos artigos configurada para 8 por página; páginas para 5.
+
+Classificação correta: IMPLEMENTAÇÃO ESTÁTICA CONFIRMADA / EXECUÇÃO NO BROWSER NOT VERIFIED.
+
+### Problemas de UX visíveis no código, não observados em screenshot
+
+* A lista de artigos usa 8 itens por página e a lista de páginas 5, diferente da paginação de 10 itens indicada como requisito do produto original.
+
+* A navegação do protótipo usa drawer até 860 px; entre 861 px e desktop, a sidebar permanece no layout. A adequação em tablet Android, especialmente paisagem, precisa ser medida.
+
+* Os modais focam o botão fechar ao abrir, mas o código não demonstra focus trap nem restauração explícita do foco anterior ao fechar.
+
+* `showView()` rola a página para o topo com comportamento smooth; a preferência de movimento reduzido precisa ser conferida no comportamento real, não apenas na existência de media query.
+
+* A tela SEO exibe clusters pré-fabricados e a tela de backup anima etapas fictícias; a apresentação visual pode induzir interpretação errada se os rótulos de demonstração não permanecerem claros.
+
+### 5\. Comparação com a PR #14 — estado consultado
+
+A PR #14 foi consultada diretamente no GitHub em 05/12/2026.
+
+* Estado: aberta, draft, não merged.
+
+* Base: `v2-saas-alpha`.
+
+* Head: `feat/blogger-native-ui-integration`.
+
+````
+
+**Nota de fidelidade:** a tabela do relatório acima foi mantida exatamente como está na fonte, mesmo que alguns tamanhos nela sejam diferentes dos tamanhos confirmados pela listagem direta do ZIP. Essa divergência não foi corrigida silenciosamente nesta transcrição.
+
+## 3. Relatório técnico integral — bloco 2 de 3
+
+**Linhas 151–300 de 431**, na ordem original.
+
+```markdown
+- Head SHA: `c7f3d1f57d12f5a6dee0307b615b3d731eb7683e`.
+- Base SHA: `342e99c90a9110e11c41c4670cf8f715769560f0`.
+- Metadados da PR: 13 arquivos alterados, 2.445 adições e 189 remoções.
+- A descrição da PR diz que a validação de CI, revisão em navegador móvel e validação OAuth/sincronização com conta de teste ainda são pendentes.
+
+Arquivos da PR relevantes para a comparação:
+
+- `public/index.html`
+- `public/blogger-shell.css`
+- `public/blogger-shell.js`
+- `public/demo.html`
+- `src/blogger.js`
+- `src/routes.js`
+- `test/blogger-shell-resilience.test.js`
+- `test/blogger-workspace-ui.test.js`
+
+### Diferenças de arquitetura visual
+
+**Kimi:** a sidebar e o conteúdo estão definidos no `index.html`; a aplicação é autônoma, com estado local em arrays e funções JS.
+
+**PR #14:** `public/blogger-shell.js` injeta a shell (`.bc-shell`), sidebar, topbar, skip link, região live e backdrop em torno do conteúdo existente. `public/blogger-shell.css` controla a largura da sidebar (252 px), workspace e drawer responsivo. O conteúdo original usa tabs/panels e integra rotas reais.
+
+A PR usa breakpoint de drawer em `max-width: 1024px`, enquanto a Kimi usa breakpoint de menu em `max-width: 860px`. A solução original trata tablets com mais margem para a navegação recolhida.
+
+A PR inclui evidências em testes de:
+- estado ARIA e comportamento do drawer;
+- foco e teclado;
+- preferência de movimento reduzido;
+- modo de impressão;
+- carregamento dos assets da shell;
+- presença de rotas reais de sincronização/análise;
+- edição por proposta, backup e aprovação separada;
+- proteções de versão, CSRF e ownership.
+
+Esses testes são testes de código/contrato; não substituem validação visual manual ou OAuth com conta de teste. A própria PR mantém essas validações pendentes.
+
+### Comparação funcional essencial
+
+| Área | Protótipo Kimi | PR #14 | Conclusão |
+|---|---|---|---|
+| Sidebar | Implementada localmente, drawer até 860 px | Shell injetada, drawer até 1024 px, foco e ARIA mais abrangentes | Preservar a shell da PR |
+| Visão geral | Indicadores e atividade fictícios | Estado real do blog/conta e dados retornados pela aplicação | Não substituir por mocks |
+| Artigos | 54 mocks; busca/filtros/ordenação/paginação local | Conteúdo sincronizado pela Blogger API e inventário da aplicação | Não portar dados nem lógica mock |
+| Páginas | 10 mocks | Consulta real ao Blogger; código da PR separa páginas de artigos locais | Não portar dados mock |
+| Tema | Gadgets e layout ilustrativos | A PR declara indisponibilidades da API em vez de simular acesso | Não portar simulador |
+| Configurações | Painéis ilustrativos | Painéis e rotas do produto; backup administrativo separado | Preservar implementação real |
+| SEO | 5 clusters fixos | Análise do projeto original, com limitações heurísticas declaradas | Não portar clusters fixos |
+| Backup | Temporizador sem artefato | Rota administrativa de backup e fluxo protegido já existente no projeto | Não portar fluxo falso |
+| Acessibilidade | Teclado básico e ARIA pontual | Skip link, live region, drawer com foco/inert/ARIA e testes | Preservar PR |
+| PWA | Manifest e service worker de demonstração | Não foi comprovada PWA de produção na PR consultada | Projeto separado, não copiar SW |
+
+---
+
+## 6. PWA — conclusão técnica
+
+| Item | Evidência | Resultado |
+|---|---|---|
+| Manifest | `manifest.json` existe e define `standalone`, `start_url`, `scope`, cores e idioma | PASS estático |
+| Ícone SVG | Referenciado pelo manifest e pré-cacheado | PASS de presença |
+| PNG 192 | Arquivo existe, dimensões verificadas | PASS de presença/dimensão |
+| PNG 512 | Arquivo existe, dimensões verificadas | PASS de presença/dimensão |
+| Service worker | Registro condicional se `serviceWorker` existe e protocolo não é `file:` | PASS estático |
+| Pré-cache | Shell HTML/CSS/JS, manifest, offline e SVG; PNGs não incluídos | PARCIAL |
+| Cache dinâmico | Guarda respostas GET não cacheadas | RISCO |
+| Atualização | Nome de cache versionado e limpeza de cache no `activate` | PARCIAL |
+| Offline | Página fallback presente | PARCIAL |
+| Instalação Chrome Android | Não executada | NOT VERIFIED |
+| Lighthouse PWA | Não executado | NOT VERIFIED |
+
+### Riscos específicos do service worker Kimi
+
+1. O handler intercepta todos os GET sem allowlist explícita de mesma origem e assets públicos.
+2. Respostas GET dinâmicas podem ser copiadas para Cache Storage, sem distinção explícita entre conteúdo público e privado.
+3. Em falha de rede, `offline.html` é retornado como fallback genérico, inclusive para requisições que não sejam navegação HTML.
+4. No `activate`, remove todos os caches da origem cujo nome não seja o cache deste protótipo. Isso pode apagar caches de outros módulos se compartilharem a origem.
+5. Os PNGs 192/512 não estão no array de pré-cache.
+6. O `catch(() => {})` do registro silencia a falha, dificultando diagnóstico.
+7. Não existe fluxo de aviso/aceitação de atualização para o usuário.
+
+**Veredito PWA:** existe preparação técnica real, mas não uma PWA validada ou segura para incorporar diretamente em uma aplicação autenticada. Não reutilizar o `service-worker.js` atual.
+
+---
+
+## 7. Lote 1 — dez melhorias visuais avaliadas individualmente
+
+O Lote 1 é um plano de avaliação/adaptação. Nenhuma mudança foi aplicada. Os dez itens abaixo não significam que dez mudanças serão necessariamente aceitas: cada item tem critério de descarte se não demonstrar benefício.
+
+### 1. Identidade do ícone e marca
+
+1. **Problema:** o protótipo usa marca genérica “B”; a consistência com a identidade do produto precisa ser decidida, não presumida.
+2. **Kimi:** `icons/icon.svg`, `icon-192.png` e `icon-512.png`; marca laranja simples.
+3. **Original:** `.bc-brand-mark` na shell da PR também usa “B” em bloco laranja.
+4. **Aproveitar:** somente se o SVG Kimi oferecer melhor legibilidade em tamanhos pequenos ou melhor consistência entre favicon/instalação. Não há benefício demonstrado em trocar uma marca “B” por outra.
+5. **Arquivos:** origem `icons/icon.svg`, `icons/icon-192.png`, `icons/icon-512.png`; destino candidato `public/` (somente após definir caminhos e finalidade), `public/index.html` se houver referência.
+6. **Risco:** baixo a médio; ícones maskable podem cortar conteúdo se a zona segura estiver errada.
+7. **Teste:** comparar ícone em 16, 32, 192 e 512 px, validar PNG/SVG, safe zone maskable e contraste. Sem aprovação visual, manter o original.
+
+**Decisão atual:** não integrar; manter como alternativa de identidade.
+
+### 2. Tokens de cor e contraste
+
+1. **Problema:** Kimi usa `#f57c00` / `#e65100`; PR usa `#f57c24`, ink `#202124`, muted `#687078`, line `#e7e9ec`.
+2. **Kimi:** variáveis e estados em `styles.css`; laranja mais saturado.
+3. **Original:** tokens `--bc-orange`, `--bc-ink`, `--bc-muted`, `--bc-line`, `--bc-bg` em `public/blogger-shell.css`; `public/index.html` define `--bi-orange:#f57c24`.
+4. **Aproveitar:** consolidar tokens em uma única fonte se a inspeção mostrar valores divergentes entre componentes. Benefício: estados coerentes e menor drift visual; não trocar a paleta só por gosto.
+5. **Arquivos:** `styles.css` (origem); `public/blogger-shell.css` e CSS inline de `public/index.html` (destino).
+6. **Risco:** médio; pode reduzir contraste ou afetar botões/estados.
+7. **Teste:** cálculo de contraste WCAG para texto normal/grande e controles, screenshots comparativos após ambiente de browser disponível, regressão de estados hover/focus/disabled.
+
+**Decisão atual:** avaliar consolidação de tokens; sem troca cromática automática.
+
+### 3. Tipografia e hierarquia de títulos
+
+1. **Problema:** o protótipo possui escala e títulos próprios; a equivalência com o conteúdo denso do workspace não foi validada visualmente.
+2. **Kimi:** `styles.css` aplica hierarquia de headings, labels, chips e metadados.
+3. **Original:** `public/index.html` define `.bi-head h1` 26 px, cards, `.bi-muted` 13 px e tipografia base na shell.
+4. **Aproveitar:** apenas regras de hierarquia que melhorem leitura de títulos longos e metadados, sem reduzir densidade de informação. Benefício: escaneabilidade em listas.
+5. **Arquivos:** `styles.css`, `index.html` (origem); `public/index.html`, `public/blogger-shell.css` (destino).
+6. **Risco:** médio; títulos longos podem quebrar linhas e aumentar altura de cards.
+7. **Teste:** títulos longos, nomes de blogs, textos com acentos, zoom 200%, largura 360/768/1024 px e leitura por teclado.
+
+**Decisão atual:** candidato para teste de densidade, sem portar estilos em bloco.
+
+### 4. Largura e comportamento da sidebar em tablet
+
+1. **Problema:** o breakpoint Kimi recolhe a sidebar somente até 860 px. Tablets em retrato/paisagem podem cair em modos distintos.
+2. **Kimi:** `styles.css` define media queries em 900, 860 e 480 px; drawer em `max-width:860px`.
+3. **Original:** `public/blogger-shell.css` usa sidebar de 252 px e drawer em `max-width:1024px`, com safe areas e `100dvh`; JS controla `inert`, `aria-hidden`, backdrop e foco.
+4. **Aproveitar:** não portar o drawer Kimi. O breakpoint 1024 px da PR é mais adequado como hipótese inicial para tablet. Só ajustar após medir largura útil e confirmar que o conteúdo não fica espremido.
+5. **Arquivos:** `styles.css` (origem); `public/blogger-shell.css`, `public/blogger-shell.js` (destino).
+6. **Risco:** alto; navegação pode ficar inacessível ou sobrepor conteúdo.
+7. **Teste:** 800×1280 retrato, 1024×768 paisagem, 1280×800, rotação, abrir/fechar drawer, backdrop, Escape, foco e scroll lock.
+
+**Decisão atual:** preservar a shell da PR; validar em tablet real antes de qualquer ajuste.
+
+### 5. Cards de métricas da visão geral
+
+1. **Problema:** Kimi usa cards com números fictícios; a hierarquia pode inspirar organização, mas dados de demonstração não podem migrar.
+2. **Kimi:** `renderDashboard()` em `app.js` monta indicadores e blocos de atividade/alertas.
+3. **Original:** `public/index.html` apresenta `.bi-grid`, `.bi-stat`, resumo do blog selecionado e métricas alimentadas pela aplicação.
+4. **Aproveitar:** somente hierarquia/agrupamento de rótulo e valor se facilitar leitura de métricas reais. Benefício: leitura rápida sem duplicar painel.
+5. **Arquivos:** `app.js`, `index.html`, `styles.css` (origem); `public/index.html` (destino).
+6. **Risco:** médio; pode destacar números incompletos ou confundir total sincronizado com total do Blogger.
+7. **Teste:** blog vazio, blog grande, sincronização parcial, erro de API, valores desconhecidos e nomes longos. Confirmar que toda métrica tem fonte/estado.
+
+**Decisão atual:** nenhuma cópia de card ou dado; apenas avaliar hierarquia.
+
+### 6. Densidade e legibilidade das linhas de artigos
+
+1. **Problema:** Kimi mostra thumb, título, status, data, categoria e views em cada card; não foi provado que essa composição melhora a lista real.
+````
+
+### 4\. Relatório técnico integral — bloco 3 de 3
+
+Linhas 301–431 de 431. Este bloco conclui a transcrição integral do relatório.
+
+```markdown
+2. **Kimi:** `renderPosts()` em `app.js`; `.item-card`, `.item-thumb`, `.item-main`, `.item-meta`, `.item-side` em `styles.css`.
+3. **Original:** `public/index.html` contém `articleList`, com itens provenientes da sincronização e controles de revisão/propostas.
+4. **Aproveitar:** a disposição em duas zonas (título/metadados e métrica lateral) somente se reduzir tempo de localização sem ocultar URL/status de sincronização. Não portar thumbnails decorativas geradas por índice.
+5. **Arquivos:** `app.js`, `styles.css` (origem); `public/index.html`, CSS inline/`public/blogger-shell.css` (destino).
+6. **Risco:** médio/alto; pode esconder ações ou estado real, especialmente em tablet.
+7. **Teste:** título de 120 caracteres, status, artigo sem URL, lista vazia, carregamento, erro e largura tablet. Validar foco/área clicável.
+
+**Decisão atual:** candidato de UX; requer comparação real no browser.
+
+### 7. Chips de status, categoria e metadados
+
+1. **Problema:** badges Kimi usam status/categoria como metadados visuais; estados reais do sistema têm semântica e risco diferente.
+2. **Kimi:** `status-pill`, `chip`, `gadget-chip` e `kw-chip` em `styles.css` e templates de `app.js`.
+3. **Original:** `.bi-tab`, `.bi-status`, `.bi-note`, `.bi-empty`, `.bi-dot` e mensagens reais em `public/index.html`.
+4. **Aproveitar:** padrão de chips compactos apenas para metadados não críticos. Estados de erro, aprovação, publicação, restauração e indisponibilidade devem continuar distinguíveis por texto e cor acessível.
+5. **Arquivos:** `styles.css`, `app.js` (origem); `public/index.html` (destino).
+6. **Risco:** médio; cor isolada pode não ser acessível ou pode confundir “status de sincronização” com “status editorial”.
+7. **Teste:** contraste, forced-colors, daltonismo simulado, leitor de tela, status sem cor e textos longos.
+
+**Decisão atual:** reaproveitamento condicionado; preservar semântica e rótulos da aplicação original.
+
+### 8. Estados vazios, carregamento e mensagens de erro
+
+1. **Problema:** o protótipo oferece estados vazios/toasts; é necessário distinguir estado sem dados de falha de rede ou falta de autorização.
+2. **Kimi:** `toast()`, empty-state, loading indicators em `app.js` e `styles.css`.
+3. **Original:** `.bi-empty`, `.bi-status`, `role=status`, `aria-live` e mensagens específicas de API em `public/index.html`.
+4. **Aproveitar:** padrão de layout para vazio/carregamento somente se preservar mensagens acionáveis e causa real. Benefício: usuário sabe se precisa sincronizar, ajustar filtro ou reautenticar.
+5. **Arquivos:** `app.js`, `styles.css`, `index.html` (origem); `public/index.html` (destino).
+6. **Risco:** alto se um erro real for mascarado como “nenhum resultado”.
+7. **Teste:** lista vazia, filtro sem resultados, sessão expirada, API indisponível, falha por blog, timeout e leitor de tela.
+
+**Decisão atual:** não portar mensagens genéricas; avaliar apenas a apresentação visual.
+
+### 9. Modais e detalhes de conteúdo
+
+1. **Problema:** modal Kimi exibe detalhes e ações demonstrativas; o fluxo original exige revisão de conteúdo e aprovação protegida.
+2. **Kimi:** `openModal()`, `closeModal()`, `showPostDetail()` e `showPageDetail()` em `app.js`; `.modal-backdrop` e `.modal` em `styles.css`.
+3. **Original:** a PR tem preview lado a lado de conteúdo antigo/proposto, `sandbox=""` nos iframes e endpoints de propostas, aprovação/rejeição/restauração.
+4. **Aproveitar:** apenas dimensões, espaçamento e comportamento visual do contêiner se melhorarem comparação. Não copiar as ações Editar/Excluir/Visualizar fictícias.
+5. **Arquivos:** `app.js`, `styles.css`, `index.html` (origem); `public/index.html` e testes de workspace (destino).
+6. **Risco:** alto; foco, teclado, isolamento de conteúdo HTML e aprovação são sensíveis.
+7. **Teste:** abrir/fechar, Escape, foco inicial e retorno, Tab trap, conteúdo longo, viewport pequeno, iframe sandbox, CSRF e fluxo de aprovação separado.
+
+**Decisão atual:** não integrar o modal Kimi como componente funcional; revisar somente padrões de layout.
+
+### 10. Densidade de conteúdo, espaçamento e adaptação de painéis
+
+1. **Problema:** o protótipo usa cartões e gaps próprios; em tablet pode aumentar scroll vertical, mas não há screenshot para confirmar.
+2. **Kimi:** regras gerais de `.card`, `.dashboard-grid`, `.content-grid`, `.page-header`, media queries e estilos dos painéis em `styles.css`.
+3. **Original:** `.bc-workspace` usa padding fluido `clamp`, `.bc-content` limita largura a 1200 px e `.bi-card` tem padding de 20 px; media queries móveis em `public/index.html`.
+4. **Aproveitar:** somente ajustes de espaçamento que aumentem conteúdo visível sem reduzir alvo de toque ou contraste. Benefício: menos rolagem em tablet e melhor uso do espaço.
+5. **Arquivos:** `styles.css` (origem); `public/blogger-shell.css`, `public/index.html` (destino).
+6. **Risco:** médio; cards podem colidir, quebrar ou ficar excessivamente compactos.
+7. **Teste:** 360, 768, 800, 1024, 1280 e 1440 px; retrato/paisagem; zoom 200%; textos longos; scroll horizontal; impressão.
+
+**Decisão atual:** só aprovar com evidência comparativa em browser.
+
+### Resumo do Lote 1
+
+| # | Candidato | Decisão preliminar |
+|---:|---|---|
+| 1 | Ícone/marca | Não integrar sem vantagem comprovada |
+| 2 | Tokens de cor | Avaliar consolidação |
+| 3 | Tipografia | Testar hierarquia/densidade |
+| 4 | Sidebar/tablet | Preservar PR; validar breakpoint |
+| 5 | Cards de métricas | Avaliar apenas organização |
+| 6 | Linhas de artigos | Candidato a teste comparativo |
+| 7 | Chips/status | Condicional à semântica/contraste |
+| 8 | Estados vazios/erros | Não substituir mensagens reais |
+| 9 | Modais | Não portar; avaliar somente layout |
+| 10 | Espaçamento/painéis | Condicional a screenshot/teste |
+
+O Lote 1 não deve virar dez commits por obrigação. São exatamente dez itens de avaliação, e cada item só pode ser promovido a melhoria se passar pelo teste indicado e não duplicar algo já resolvido.
+
+---
+
+## 8. Lote 2 — PWA segura (dez itens)
+
+O Lote 2 permanece separado e condicionado a uma decisão explícita de produto:
+
+1. Definir escopo offline permitido para uma aplicação autenticada.
+2. Especificar manifest, `start_url`, `scope`, nome, cores e ícones.
+3. Validar safe zone e legibilidade dos ícones maskable.
+4. Criar allowlist de assets estáticos same-origin.
+5. Excluir APIs, OAuth, sessões, respostas privadas e conteúdo personalizado do cache.
+6. Restringir fallback offline a navegações HTML elegíveis.
+7. Restringir limpeza de cache a um namespace exclusivo do produto.
+8. Implementar aviso e ciclo controlado de atualização.
+9. Definir logout, troca de usuário e limpeza de dados/cache.
+10. Validar instalação, atualização, offline, segurança e regressão em Chrome Android/desktop e Lighthouse.
+
+Nenhum desses itens foi implementado nesta auditoria.
+
+---
+
+## 9. Matriz de validação antes de qualquer integração
+
+| Área | Teste necessário | Critério |
+|---|---|---|
+| Visual | Capturas de tela comparativas em browser | Ganho visual mensurável, sem regressão |
+| Responsividade | Tablet retrato/paisagem e desktop | Sem overflow, sidebar utilizável |
+| Navegação | toque, mouse, Tab, Shift+Tab, Escape, Back | Foco e painel coerentes |
+| Busca | termos parciais, acentos, sem resultados | Resultado e contagem corretos |
+| Filtros | combinações de busca/categoria/status/tipo | Interseção correta |
+| Ordenação | data, título, views | Ordem determinística |
+| Paginação | primeira/última página e filtros que reduzem resultados | Sem página inválida |
+| Acessibilidade | leitor de tela, forced-colors, reduced motion | Estados anunciados e foco visível |
+| Propostas | criar, revisar, rejeitar, aprovar e restaurar | Guards de versão e CSRF mantidos |
+| Segurança | XSS, ownership, cache, sessão e logout | Sem execução/vazamento de conteúdo |
+
+---
+
+## 10. Veredito
+
+**Protótipo Kimi: aproveitável como referência visual e demonstração local. Não está pronto para integração direta como aplicação ou camada funcional.**
+
+O código confirma 54 artigos e 10 páginas fictícios, cinco clusters SEO mockados, pesquisa/filtros/ordenação/paginação locais e navegação entre painéis. A execução em browser não foi comprovada nesta sessão. As operações de edição/publicação e backup são demonstrativas. O service worker é inseguro para reutilização direta numa aplicação autenticada.
+
+**Projeto original:** a PR #14 já possui uma shell mais robusta em acessibilidade e tablet, além de integração com rotas e fluxos reais. Preservar essa implementação como fonte de verdade. O Lote 1 é uma avaliação de dez oportunidades visuais, não autorização para reconstruir recursos já existentes. O Lote 2 exige desenho e testes PWA separados.
+
+## 11. Limitações e evidências
+
+- ZIP de origem foi reaberto e seus 11 membros foram lidos.
+- O ZIP de entrega foi comparado membro a membro com o original: nomes e bytes idênticos.
+- Ambos os ZIPs passaram no teste CRC.
+- `node --check app.js` passou.
+- O código da PR #14 foi consultado por meio do conector GitHub; PR aberta, draft e não merged na consulta.
+- O Chromium headless não concluiu a captura de tela. Não há screenshots entregáveis.
+- Não foi executado Chrome Android, Lighthouse, OAuth, Blogger real, Render, banco ou fluxo de backup/restauração real.
+- Nenhum repositório foi modificado; nenhum commit, merge ou deploy foi feito.
+```
+
+431 de 431 linhas transcritas
+
+### 5\. Inventário JSON integral
+
+11 registros completos, preservando os campos e valores do inventário original. Não foram recalculados nem substituídos os metadados individuais.
+
+```json
+{
+  "archive": {
+    "filename": "blogger-seo-intelligence.zip",
+    "size_bytes": 37428,
+    "sha256": "4c3b1bf09e0b2351c5195fb3b84c94cc0e197be449eb8cc5f666d6e82697fc4",
+    "zip_entries": 11,
+    "explicit_directory_entries": 0,
+    "crc_test": "PASS",
+    "extracted_uncompressed_bytes": 122148,
+    "source_vs_extracted_zip_member_names_match": true,
+    "source_vs_extracted_zip_member_bytes_match": true,
+    "extracted_zip_crc_test": "PASS"
+  },
+  "counts": {
+    "files": 11,
+    "logical_directories": 2,
+    "html": 3,
+    "css": 1,
+    "javascript": 1,
+    "json": 1,
+    "markdown": 1,
+    "service_workers": 1,
+    "image_files": 3
+  },
+  "files": [
+    {
+      "path_in_zip": "blogger-seo-intelligence/README.md",
+      "relative_path": "README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "mime_type": "text/markdown",
+      "size_bytes": 3613,
+      "compressed_size_bytes": 1801,
+      "compression_method": "deflate",
+      "crc32_hex": "091a4103",
+      "sha256": "786aac3429055034720e17f1aef9f37a9a2f908703d41a0340f8333a3b514611",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/app.js",
+      "relative_path": "app.js",
+      "filename": "app.js",
+      "extension": ".js",
+      "mime_type": "text/javascript",
+      "size_bytes": 28542,
+      "compressed_size_bytes": 8673,
+      "compression_method": "deflate",
+      "crc32_hex": "948c6384",
+      "sha256": "09044f42b6840ef8ce69e44ac5a24480246cc068f736175845933048bf32b1b9",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/index.html",
+      "relative_path": "index.html",
+      "filename": "index.html",
+      "extension": ".html",
+      "mime_type": "text/html",
+      "size_bytes": 12621,
+      "compressed_size_bytes": 3314,
+      "compression_method": "deflate",
+      "crc32_hex": "4ff8d1ce",
+      "sha256": "bda1df9f893cf416dcf982f53c6d09a9942acf94c8da86b88eeaef95da1f269c",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/manifest.json",
+      "relative_path": "manifest.json",
+      "filename": "manifest.json",
+      "extension": ".json",
+      "mime_type": "application/json",
+      "size_bytes": 766,
+      "compressed_size_bytes": 337,
+      "compression_method": "deflate",
+      "crc32_hex": "f0e15c55",
+      "sha256": "b5d9388f906e75bcadc5eaa1e6ff0b0f2c5bdf3f6a60b4b228d546205cf94cb2",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/offline.html",
+      "relative_path": "offline.html",
+      "filename": "offline.html",
+      "extension": ".html",
+      "mime_type": "text/html",
+      "size_bytes": 974,
+      "compressed_size_bytes": 585,
+      "compression_method": "deflate",
+      "crc32_hex": "dc329f52",
+      "sha256": "070cce873f1fe9f1358a4c7fba7c2f5763f42da1b2eaa0066c9c476383ddd549",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/service-worker.js",
+      "relative_path": "service-worker.js",
+      "filename": "service-worker.js",
+      "extension": ".js",
+      "mime_type": "text/javascript",
+      "size_bytes": 1109,
+      "compressed_size_bytes": 558,
+      "compression_method": "deflate",
+      "crc32_hex": "a683bc8f",
+      "sha256": "0f8e7188473199242368fc2c9b3014ecbdb4a4a00141ff3a293da4d020cbe7ef",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/standalone.html",
+      "relative_path": "standalone.html",
+      "filename": "standalone.html",
+      "extension": ".html",
+      "mime_type": "text/html",
+      "size_bytes": 55677,
+      "compressed_size_bytes": 14925,
+      "compression_method": "deflate",
+      "crc32_hex": "db1b51b9",
+      "sha256": "8da3f4ca476df86498e692c16d360bd02fa1c73e541adba3ec500581b1d12bac",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/styles.css",
+      "relative_path": "styles.css",
+      "filename": "styles.css",
+      "extension": ".css",
+      "mime_type": "text/css",
+      "size_bytes": 14605,
+      "compressed_size_bytes": 3671,
+      "compression_method": "deflate",
+      "crc32_hex": "cce6388a",
+      "sha256": "699b02ee66934935dad3eb6e0cd4c8bea40c2bb8d52d0d570c600c51e1de79da",
+      "is_empty": false
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/icons/icon-192.png",
+      "relative_path": "icons/icon-192.png",
+      "filename": "icon-192.png",
+      "extension": ".png",
+      "mime_type": "image/png",
+      "size_bytes": 948,
+      "compressed_size_bytes": 656,
+      "compression_method": "deflate",
+      "crc32_hex": "b9757dae",
+      "sha256": "9c9ea10ab3a8baaa67097c37a8b31975dc1efec0e8556fb13af3c63328711ccf",
+      "is_empty": false,
+      "image_dimensions_px": {
+        "width": 192,
+        "height": 192
+      }
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/icons/icon-512.png",
+      "relative_path": "icons/icon-512.png",
+      "filename": "icon-512.png",
+      "extension": ".png",
+      "mime_type": "image/png",
+      "size_bytes": 2733,
+      "compressed_size_bytes": 1015,
+      "compression_method": "deflate",
+      "crc32_hex": "4129cd4e",
+      "sha256": "453b4f5b6b234442d410358a86bb5605ae161ac0b13f91321d25e6c92864205e",
+      "is_empty": false,
+      "image_dimensions_px": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "path_in_zip": "blogger-seo-intelligence/icons/icon.svg",
+      "relative_path": "icons/icon.svg",
+      "filename": "icon.svg",
+      "extension": ".svg",
+      "mime_type": "image/svg+xml",
+      "size_bytes": 560,
+      "compressed_size_bytes": 201,
+      "compression_method": "deflate",
+      "crc32_hex": "0fa32c62",
+      "sha256": "97778d6dda81fd880c9eff60a5fe1e4b5cb6e2ecffbc53ac003a6294dc514bfd",
+      "is_empty": false
+    }
+  ],
+  "static_code_facts": {
+    "article_records": 54,
+    "page_records": 10,
+    "seo_clusters": 5,
+    "article_page_size": 8,
+    "page_page_size": 5,
+    "service_worker_cache_name": "blogger-seo-intel-v1",
+    "service_worker_precache": [
+      "./",
+      "./index.html",
+      "./styles.css",
+      "./app.js",
+      "./manifest.json",
+      "./offline.html",
+      "./icons/icon.svg"
+    ],
+    "runtime_storage_apis_found": false,
+    "network_request_apis_found": false
+  }
+}
+```
+
+### 6\. Arquivos originais — parte 1 de 3
+
+Esta parte contém quatro arquivos textuais pequenos e o recurso vetorial. Conteúdo transcrito diretamente do ZIP.
+
+### 6.1 `README.md` — integral
+
+````markdown
+# Blogger SEO Intelligence — Protótipo Visual
+
+Protótipo funcional, independente e **sem conexão com o Blogger real**, construído em
+HTML5 + CSS3 + JavaScript puro, inspirado na interface do Google Blogger.
+
+## Como executar
+
+### Opção 1 — avaliação rápida no tablet
+Abra o arquivo `standalone.html` no Chrome do tablet Android. Ele contém tudo embutido
+(CSS + JS inline) e funciona sem servidor.
+
+### Opção 2 — projeto completo (recomendado)
+Sirva a pasta por HTTP local ou hospede-a. Exemplos:
+
+```bash
+# Python
+cd blogger-seo-intelligence
+python3 -m http.server 8080
+# abra http://localhost:8080
+````
+
+```bash
+# Node
+npx serve blogger-seo-intelligence
+```
+
+### Instalação como PWA
+
+Para instalar como app (modo standalone) é necessário servir por HTTPS (ou `localhost`). O `file://` permite usar a interface, mas não permite o registro do service worker nem a instalação efetiva como PWA. Os ícones PNG (192/512) já estão incluídos em `icons/`.
+
+### Estrutura
+
+| Arquivo           | Função                                       |
+| ----------------- | -------------------------------------------- |
+| index.html        | Estrutura da aplicação                       |
+| styles.css        | Estilos organizados por componentes          |
+| app.js            | Dados fictícios + toda a lógica de interação |
+| manifest.json     | Metadados PWA                                |
+| service-worker.js | Cache offline (requer HTTPS)                 |
+| offline.html      | Fallback offline                             |
+| icons/            | Ícone SVG + PNG 192/512                      |
+| standalone.html   | Versão autônoma para avaliação rápida        |
+
+### Funcionalidades implementadas
+
+* Menu lateral hambúrguer (com overlay e tecla Esc).
+
+* Navegação entre as 5 áreas: Visão geral, Artigos, Páginas, Tema, Configurações.
+
+* Configurações com 4 sub-áreas: Domínio, AdSense, SEO e canibalização, Backup.
+
+* Painel Visão geral: indicadores, atividade recente, alertas, estado da análise.
+
+* Artigos: 54 artigos fictícios, pesquisa, filtro por categoria/situação, ordenação (data, título, views), paginação funcional, modal de detalhes.
+
+* Páginas: 10 páginas fictícias, pesquisa, filtro por tipo/situação, ordenação, paginação, modal de detalhes.
+
+* Tema: prévia visual, organização de layout com gadgets (ligados/desligados), nota de limitações de integração.
+
+* SEO e canibalização: 5 clusters fictícios com palavras-chave compartilhadas, intenção de busca, % de sobreposição, recomendações e histórico de análises.
+
+* Backup e recuperação: fluxo visual em 5 etapas (criar → validar → revisar → aprovar → recuperar) com indicadores de progresso.
+
+* Toasts de confirmação, estados vazios, indicadores de carregamento.
+
+* Navegação por teclado (Tab, Enter/Espaço em cards, Esc para fechar).
+
+* PWA: manifest, service worker, fallback offline, ícones.
+
+### Funcionalidades apenas demonstrativas
+
+* Todos os diagnósticos de canibalização (dados fictícios identificados como demonstração).
+
+* Fluxo de backup (nenhum arquivo real é criado ou restaurado).
+
+* Ações Editar/Visualizar/Excluir e botões "Gerar plano"/"Exportar".
+
+* Configurações de Domínio e AdSense (somente leitura ilustrativa).
+
+* Personalização de tema e edição de HTML.
+
+### Limitações conhecidas
+
+* Nenhuma persistência: o estado reinicia ao recarregar a página.
+
+* O service worker não é registrado via `file://` (limitação do navegador).
+
+* Sem gráficos de estatísticas detalhados (mantido escopo do briefing).
+
+* Não há testes automatizados — protótipo destinado à validação visual.
+
+### Segurança
+
+Sem credenciais, sem tokens, sem requisições externas, sem scripts de terceiros, sem acesso ao Blogger real. Todos os dados são fictícios e identificados como tal.
+
+````
+
+### 6.2 `manifest.json` — integral
+
+```json
+{
+  "name": "Blogger SEO Intelligence",
+  "short_name": "Blogger SEO",
+  "description": "Protótipo de painel editorial com inteligência SEO para blogs no Blogger (demonstração).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f5f5",
+  "theme_color": "#f57c00",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+````
+
+### 6.3 `offline.html` — integral
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline — Blogger SEO Intelligence</title>
+<style>
+  body{font-family:Roboto,Arial,sans-serif;background:#f5f5f5;color:#212121;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
+  .box{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:32px;max-width:420px;text-align:center}
+  .logo{display:inline-block;background:#f57c00;color:#fff;width:52px;height:52px;border-radius:12px;font-size:28px;font-weight:700;line-height:52px;margin-bottom:12px}
+  a{color:#e65100}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="logo">B</div>
+    <h1>Você está offline</h1>
+    <p>O protótipo Blogger SEO Intelligence não conseguiu carregar os recursos.<br>Verifique sua conexão e tente novamente.</p>
+    <p><a href="./index.html">Tentar de novo</a></p>
+  </div>
+</body>
+</html>
+```
+
+### 6.4 `service-worker.js` — integral
+
+```javascript
+/* Service Worker — Blogger SEO Intelligence (protótipo)
+   Estratégia: cache-first para os arquivos estáticos do protótipo.
+   Requer HTTPS (ou localhost) para registro efetivo. */
+"use strict";
+
+const CACHE = "blogger-seo-intel-v1";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./app.js",
+  "./manifest.json",
+  "./offline.html",
+  "./icons/icon.svg"
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(
+    caches.match(e.request).then(cached => cached ||
+      fetch(e.request).then(resp => {
+        const copy = resp.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy));
+        return resp;
+      }).catch(() => caches.match("./offline.html"))
+    )
+  );
+});
+```
+
+### 6.5 `icons/icon.svg` — integral
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#f57c00"/>
+  <rect x="126" y="146" width="260" height="220" rx="24" fill="#fff"/>
+  <rect x="126" y="146" width="260" height="52" rx="24" fill="#e65100"/>
+  <rect x="154" y="226" width="150" height="14" rx="7" fill="#b0bec5"/>
+  <rect x="154" y="254" width="204" height="14" rx="7" fill="#cfd8dc"/>
+  <rect x="154" y="282" width="180" height="14" rx="7" fill="#cfd8dc"/>
+  <rect x="154" y="310" width="120" height="14" rx="7" fill="#cfd8dc"/>
+</svg>
+```
+
+### 6.6 Recursos PNG — descrição técnica
+
+* `icons/icon-192.png`: PNG, 192 × 192 px, modo RGBA, 948 bytes.
+
+* `icons/icon-512.png`: PNG, 512 × 512 px, modo RGBA, 2.733 bytes.
+
+* Ambos são referenciados no manifest com `purpose: "any maskable"`.
+
+* O conceito visual do SVG é um quadrado laranja com cantos arredondados, um painel branco semelhante a uma janela de conteúdo, faixa superior laranja-escura e quatro linhas cinza simulando texto.
+
+* A descrição visual dos PNGs acima é baseada na estrutura do SVG e nos metadados disponíveis; não estou afirmando uma comparação pixel a pixel entre as três imagens.
+
+### 7\. Arquivos originais — parte 2 de 3
+
+### 7.1 `index.html` — integral
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f57c00">
+<title>Blogger SEO Intelligence — Protótipo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ======= TOPBAR ======= -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <div class="brand">
+      <span class="logo-b" aria-hidden="true">B</span>
+      <span class="brand-name">Blogger SEO Intelligence</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" aria-label="Ajuda (demonstração)">?</button>
+      <span class="avatar" aria-hidden="true">LS</span>
+    </div>
+  </header>
+
+  <!-- ======= SIDEBAR ======= -->
+  <div class="overlay" id="overlay" hidden></div>
+  <nav class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-head">
+      <span class="globe" aria-hidden="true">🌐</span>
+      <span>Público ›</span>
+    </div>
+    <div class="blog-name" id="blog-name">STATESIDE MONEY <span class="caret">▾</span></div>
+    <p class="demo-tag">Protótipo · dados fictícios</p>
+
+    <button class="btn-primary btn-new" id="btn-new-post">＋ NOVO ARTIGO</button>
+
+    <ul class="nav-list">
+      <li><button class="nav-item" data-view="dashboard"><span class="nav-ico">▦</span> Visão geral</button></li>
+      <li><button class="nav-item" data-view="posts"><span class="nav-ico">🗎</span> Artigos</button></li>
+      <li><button class="nav-item" data-view="pages"><span class="nav-ico">▤</span> Páginas</button></li>
+      <li><button class="nav-item" data-view="theme"><span class="nav-ico">🎨</span> Tema</button></li>
+      <li class="has-sub">
+        <button class="nav-item" data-view="settings" aria-expanded="false"><span class="nav-ico">⚙</span> Configurações <span class="caret">▾</span></button>
+        <ul class="sub-nav" id="sub-settings" hidden>
+          <li><button class="sub-item" data-view="settings-domain">Domínio</button></li>
+          <li><button class="sub-item" data-view="settings-adsense">AdSense</button></li>
+          <li><button class="sub-item" data-view="settings-seo">SEO e canibalização</button></li>
+          <li><button class="sub-item" data-view="settings-backup">Backup e recuperação</button></li>
+        </ul>
+      </li>
+    </ul>
+    <p class="sidebar-footer">Protótipo independente.<br>Nenhuma conexão com o Blogger real.</p>
+  </nav>
+
+  <!-- ======= MAIN ======= -->
+  <main class="main" id="main">
+
+    <!-- VISÃO GERAL -->
+    <section class="view" id="view-dashboard" aria-label="Visão geral">
+      <h1 class="view-title" id="dash-blog-title">STATESIDE MONEY</h1>
+      <p class="muted">Painel editorial · dados de demonstração</p>
+
+      <div class="card-grid stats-grid" id="dash-stats"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Atividade recente</h2>
+          <ul class="activity-list" id="dash-activity"></ul>
+        </div>
+        <div class="card">
+          <h2>Alertas editoriais</h2>
+          <ul class="alert-list" id="dash-alerts"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Estado da análise editorial</h2>
+        <div class="analysis-box" id="dash-analysis"></div>
+      </div>
+
+      <div class="card">
+        <h2>Atalhos</h2>
+        <div class="shortcut-row">
+          <button class="btn-outline" data-goto="posts">Ver artigos</button>
+          <button class="btn-outline" data-goto="settings-seo">Análise de canibalização</button>
+          <button class="btn-outline" data-goto="settings-backup">Fazer backup</button>
+          <button class="btn-outline" data-goto="theme">Personalizar tema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTIGOS -->
+    <section class="view" id="view-posts" hidden aria-label="Artigos">
+      <div class="list-header">
+        <h1 class="view-title">Artigos</h1>
+        <span class="count-pill" id="posts-count"></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="posts-search" placeholder="Pesquisar artigos" aria-label="Pesquisar artigos">
+        </div>
+        <select id="posts-category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+        <select id="posts-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+          <option value="Agendado">Agendado</option>
+        </select>
+        <select id="posts-sort" aria-label="Ordenar">
+          <option value="date-desc">Mais recentes</option>
+          <option value="date-asc">Mais antigos</option>
+          <option value="title">Título (A–Z)</option>
+          <option value="views">Mais visualizados</option>
+        </select>
+      </div>
+
+      <div class="item-list" id="posts-list"></div>
+      <nav class="pagination" id="posts-pagination" aria-label="Paginação de artigos"></nav>
+    </section>
+
+    <!-- PÁGINAS -->
+    <section class="view" id="view-pages" hidden aria-label="Páginas">
+      <div class="list-header">
+        <h1 class="view-title">Páginas</h1>
+        <span class="count-pill" id="pages-count"></span>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="pages-search" placeholder="Pesquisar páginas" aria-label="Pesquisar páginas">
+        </div>
+        <select id="pages-type" aria-label="Filtrar por tipo">
+          <option value="">Todos os tipos</option>
+          <option value="Ferramenta">Ferramenta</option>
+          <option value="Institucional">Institucional</option>
+          <option value="Conteúdo">Conteúdo</option>
+        </select>
+        <select id="pages-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+        </select>
+        <select id="pages-sort" aria-label="Ordenar páginas">
+          <option value="date-desc">Mais recentes</option>
+          <option value="title">Título (A–Z)</option>
+        </select>
+      </div>
+      <div class="item-list" id="pages-list"></div>
+      <nav class="pagination" id="pages-pagination" aria-label="Paginação de páginas"></nav>
+    </section>
+
+    <!-- TEMA -->
+    <section class="view" id="view-theme" hidden aria-label="Tema">
+      <h1 class="view-title">Tema</h1>
+      <div class="two-col">
+        <div class="card">
+          <h2>Tema atual</h2>
+          <div class="theme-preview" aria-hidden="true">
+            <div class="tp-header">STATESIDE MONEY</div>
+            <div class="tp-body"><div class="tp-post"></div><div class="tp-post"></div><div class="tp-sidebar"></div></div>
+          </div>
+          <p class="muted">custom (Modificado) · versão demonstrativa</p>
+          <div class="shortcut-row">
+            <button class="btn-outline" data-demo="Esta ação de personalização é apenas ilustrativa no protótipo.">Personalizar</button>
+            <button class="btn-outline" data-demo="Edição de HTML não disponível no protótipo.">Editar HTML</button>
+            <button class="btn-outline" data-demo="Nenhuma cópia real é criada neste protótipo.">Cópia de segurança do tema</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Organização dos elementos (Layout)</h2>
+          <div id="theme-layout"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Gadgets e componentes</h2>
+        <div id="theme-gadgets" class="gadget-grid"></div>
+      </div>
+      <div class="card notice-card">
+        <h2>Limitações de integração</h2>
+        <p class="muted">Este protótipo não se conecta à API do Blogger. Tema, layout e gadgets são representações visuais para validação de design. A integração real será feita pelo GPT-6 no projeto original.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: DOMÍNIO -->
+    <section class="view" id="view-settings-domain" hidden aria-label="Domínio">
+      <h1 class="view-title">Configurações · Domínio</h1>
+      <div class="card">
+        <h2>Endereço do blog</h2>
+        <p class="setting-line"><span>Endereço Blogspot</span><strong>statesidemoney.blogspot.com</strong></p>
+        <p class="setting-line"><span>Domínio personalizado</span><strong>www.statesidemoney.com</strong></p>
+        <p class="setting-line"><span>Redirecionamento</span><strong>Ativo (demonstração)</strong></p>
+        <p class="setting-line"><span>HTTPS</span><strong>Disponível e ativado</strong></p>
+        <p class="muted small">Valores fictícios — nenhuma alteração é salva.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: ADSENSE -->
+    <section class="view" id="view-settings-adsense" hidden aria-label="AdSense">
+      <h1 class="view-title">Configurações · AdSense</h1>
+      <div class="card">
+        <h2>Rentabilização</h2>
+        <p class="setting-line"><span>Conta vinculada</span><strong>Sim (demonstração)</strong></p>
+        <p class="setting-line"><span>Anúncios automáticos</span><strong>Ativados</strong></p>
+        <p class="setting-line"><span>ads.txt personalizado</span><strong>Desativado</strong></p>
+        <p class="setting-line"><span>Gadgets AdSense no layout</span><strong>2 posições configuradas</strong></p>
+        <p class="muted small">Dados ilustrativos. Nenhum ganho real é exibido.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: SEO -->
+    <section class="view" id="view-settings-seo" hidden aria-label="SEO e canibalização">
+      <h1 class="view-title">SEO e canibalização</h1>
+      <p class="demo-banner">⚠ Demonstração — diagnósticos fictícios gerados para validação visual</p>
+      <div class="card-grid stats-grid" id="seo-stats"></div>
+      <div id="seo-clusters"></div>
+      <div class="card">
+        <h2>Histórico de análises</h2>
+        <ul class="activity-list" id="seo-history"></ul>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÕES: BACKUP -->
+    <section class="view" id="view-settings-backup" hidden aria-label="Backup e recuperação">
+      <h1 class="view-title">Backup e recuperação</h1>
+      <p class="demo-banner">⚠ Fluxo demonstrativo — nenhuma operação real é executada</p>
+      <div class="card">
+        <ol class="backup-steps" id="backup-steps">
+          <li data-step="1"><strong>1. Criar backup</strong><p>Gera um snapshot fictício do conteúdo.</p></li>
+          <li data-step="2"><strong>2. Validar backup</strong><p>Verifica integridade do arquivo simulado.</p></li>
+          <li data-step="3"><strong>3. Revisar alterações</strong><p>Compara com o estado anterior.</p></li>
+          <li data-step="4"><strong>4. Aprovar operação</strong><p>Confirma a ação com responsável.</p></li>
+          <li data-step="5"><strong>5. Recuperar backup</strong><p>Restaura o snapshot (somente visual).</p></li>
+        </ol>
+        <div class="shortcut-row">
+          <button class="btn-primary" id="btn-backup-start">Iniciar fluxo de backup</button>
+          <button class="btn-outline" id="btn-backup-reset">Reiniciar</button>
+        </div>
+        <div class="backup-progress" id="backup-progress" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h2>Backups anteriores (fictícios)</h2>
+        <ul class="activity-list" id="backup-history"></ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" id="fab-new" aria-label="Novo artigo (demonstração)">＋</button>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="icon-btn" id="modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
+```
+
+### 7.2 `app.js` — bloco 1 de 3
+
+Linhas 1–200 de 593. Dados fictícios, registros de artigos e páginas, clusters SEO, histórico, estado e utilitários iniciais.
+
+```javascript
+/* ============================================================
+   Blogger SEO Intelligence — Protótipo
+   JavaScript puro · dados 100% fictícios
+   ============================================================ */
+"use strict";
+
+/* ---------------- Dados fictícios ---------------- */
+const BLOG = { name: "STATESIDE MONEY" };
+
+const CATEGORIES = ["Crédito", "Impostos", "Investimentos", "Orçamento", "Hipoteca", "Poupança", "Mercado"];
+const STATUS_ART = ["Publicado", "Publicado", "Publicado", "Rascunho", "Agendado"];
+
+const ARTICLE_TITLES = [
+  "U.S. Consumer Credit Jumped in September: What Fed Data Says",
+  "2027 Tax Brackets & Standard Deduction: What the IRS Changed",
+  "U.S. Productivity Rose 3.6% in Q3: What It Means for Workers",
+  "Why $118 Billion Is Moving Into U.S. Money Market Funds",
+  "Credit Card Debt Hits $1.16 Trillion in Q3 2026",
+  "Mortgage Rates Fall to 7.18% as Homebuyer Demand Stays Strong",
+  "2026 Holiday Spending Forecast: 4.5% Growth, Only 1.1% Real",
+  "401(k) Losses: What a 4.4% Fall Means for Retirement Savers",
+  "Personal Borrowing Hits a New High: What the Latest Data Shows",
+  "November Jobs Report: Where Hiring Grew and Where It Shrunk",
+  "How to Build an Emergency Fund in 6 Months",
+  "Emergency Fund Basics: How Much Do You Really Need?",
+  "High-Yield Savings Accounts: Best Rates of December 2026",
+  "Money Market Funds vs. Savings Accounts: Which Wins in 2026?",
+  "CD Ladders Explained: A Beginner's Guide",
+  "How to Improve Your Credit Score in 90 Days",
+  "Credit Score Ranges: What Counts as Good in 2026?",
+  "Free Credit Score Tools Compared: Which One Is Accurate?",
+  "What Is a Good APR for a Credit Card Right Now?",
+  "Balance Transfer Cards: How to Pay Off Debt Faster",
+  "2027 Federal Tax Brackets Explained for Beginners",
+  "Standard Deduction 2027: What Changed and Who Benefits",
+  "Child Tax Credit 2027: Eligibility and Amounts",
+  "How to File Taxes for Free in 2027",
+  "Freelancer Tax Guide: Deductions You Should Not Miss",
+  "30-Year vs. 15-Year Mortgage: The Real Cost Difference",
+  "How to Get Pre-Approved for a Mortgage in 2026",
+  "FHA vs. Conventional Loans: Which Fits Your Budget?",
+  "First-Time Homebuyer Programs by State",
+  "How Much House Can You Afford on $75,000 a Year?",
+  "Index Funds for Beginners: Start With $100",
+  "S&P 500 Outlook 2027: Analyst Predictions Summarized",
+  "Dividend Investing Basics: Building Passive Income",
+  "Roth IRA vs. Traditional IRA: The Complete Comparison",
+  "How to Rebalance Your Portfolio in 2026",
+  "50/30/20 Budget Rule: Does It Still Work?",
+  "Zero-Based Budgeting: A Step-by-Step Guide",
+  "Best Budgeting Apps of 2026 (Free and Paid)",
+  "How to Cut Grocery Costs Without Coupons",
+  "Weekly Budget Template: Download and Customize",
+  "Holiday Budget Planner: Avoid January Debt",
+  "Inflation and Your Savings: What 3% Really Means",
+  "CPI Report November 2026: Key Takeaways",
+  "How Tariffs Affect Consumer Prices in 2026",
+  "Gas Prices Today: National Average and Trends",
+  "Recession Indicators: What Economists Watch",
+  "Side Hustles That Pay $1,000 a Month in 2026",
+  "How to Start Freelancing With No Experience",
+  "Passive Income Ideas That Actually Work",
+  "Negotiating a Raise: Scripts That Work",
+  "Student Loan Forgiveness Updates for 2026",
+  "How to Pay Off $20,000 in Credit Card Debt",
+  "Free Credit Report: How to Get Yours Every Week",
+  "Debt Snowball vs. Debt Avalanche: Which Is Faster?"
+];
+
+function seededDate(i) {
+  // Datas fictícias distribuídas entre set e dez/2026
+  const base = new Date(2026, 8, 15); // 15/set/2026
+  const d = new Date(base.getTime() + i * 2.3 * 86400000);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+const POSTS = ARTICLE_TITLES.map((title, i) => ({
+  id: i + 1,
+  title,
+  category: CATEGORIES[i % CATEGORIES.length],
+  status: STATUS_ART[i % STATUS_ART.length],
+  date: seededDate(i),
+  views: 120 + ((i * 137) % 980),
+  comments: (i * 7) % 5,
+  words: 800 + ((i * 331) % 1400)
+}));
+
+const PAGES = [
+  { id: 1, title: "About Stateside Money", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 1240 },
+  { id: 2, title: "Privacy Policy", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 890 },
+  { id: 3, title: "Terms of Use", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 610 },
+  { id: 4, title: "Contact", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 432 },
+  { id: 5, title: "Flight Finder: Compare Flights on Google, Skyscanner & Kayak (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 237 },
+  { id: 6, title: "Currency Converter: Daily Exchange Rates for 30+ Currencies (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 186 },
+  { id: 7, title: "Credit Score Estimator: Estimate Your Credit Score Range (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 280 },
+  { id: 8, title: "Financial Literacy Quiz: Test Your Money Knowledge (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 283 },
+  { id: 9, title: "Loan Calculator: Estimate Monthly Payments & Total Interest", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 351 },
+  { id: 10, title: "Disclosure & Affiliate Disclaimer", type: "Conteúdo", status: "Rascunho", date: "30 de nov. de 2026", views: 0 }
+];
+
+const SEO_CLUSTERS = [
+  {
+    id: 1, severity: "alta", intent: "Comercial / comparativa",
+    keywords: ["emergency fund", "emergency savings", "how much emergency fund"],
+    posts: [
+      { title: "How to Build an Emergency Fund in 6 Months", overlap: 87 },
+      { title: "Emergency Fund Basics: How Much Do You Really Need?", overlap: 82 }
+    ],
+    recommendation: "Fundir os dois artigos em um guia definitivo ou diferenciar: um prático (como construir) e outro de referência (quanto guardar). Redirecionar o de menor tráfego após a fusão."
+  },
+  {
+    id: 2, severity: "alta", intent: "Informacional",
+    keywords: ["credit score", "improve credit score", "good credit score range"],
+    posts: [
+      { title: "How to Improve Your Credit Score in 90 Days", overlap: 91 },
+      { title: "Credit Score Ranges: What Counts as Good in 2026?", overlap: 78 },
+      { title: "Free Credit Score Tools Compared: Which One Is Accurate?", overlap: 64 }
+    ],
+    recommendation: "Alta sobreposição de intenção informacional. Sugerido: consolidar 'ranges' dentro do guia principal e manter a comparação de ferramentas com foco transacional (melhores apps)."
+  },
+  {
+    id: 3, severity: "media", intent: "Informacional / notícia",
+    keywords: ["2027 tax brackets", "standard deduction 2027", "child tax credit"],
+    posts: [
+      { title: "2027 Federal Tax Brackets Explained for Beginners", overlap: 74 },
+      { title: "Standard Deduction 2027: What Changed and Who Benefits", overlap: 69 }
+    ],
+    recommendation: "Sobreposição moderada. Diferenciar com ângulos distintos: faixas (o que mudou) vs. dedução (quem beneficia). Adicionar links cruzados com âncoras distintas."
+  },
+  {
+    id: 4, severity: "media", intent: "Comercial",
+    keywords: ["high yield savings", "money market fund", "best savings rates"],
+    posts: [
+      { title: "High-Yield Savings Accounts: Best Rates of December 2026", overlap: 71 },
+      { title: "Money Market Funds vs. Savings Accounts: Which Wins in 2026?", overlap: 66 },
+      { title: "CD Ladders Explained: A Beginner's Guide", overlap: 41 }
+    ],
+    recommendation: "Intenções complementares mas palavras-chave compartilhadas. Manter os três, reforçando internal links e CTAs diferenciados (comparador vs. explicação vs. tutorial)."
+  },
+  {
+    id: 5, severity: "baixa", intent: "Transacional",
+    keywords: ["pay off credit card debt", "debt snowball", "balance transfer"],
+    posts: [
+      { title: "How to Pay Off $20,000 in Credit Card Debt", overlap: 58 },
+      { title: "Debt Snowball vs. Debt Avalanche: Which Is Faster?", overlap: 52 }
+    ],
+    recommendation: "Baixa canibalização real — intenções complementares (estudo de caso vs. método). Apenas padronizar títulos H2 para evitar competição em snippets."
+  }
+];
+
+const SEO_HISTORY = [
+  { text: "Análise completa: 54 artigos, 5 clusters detectados", time: "04/12/2026" },
+  { text: "Análise completa: 51 artigos, 4 clusters detectados", time: "27/11/2026" },
+  { text: "Análise completa: 48 artigos, 6 clusters detectados", time: "20/11/2026" },
+  { text: "Primeira análise de canibalização executada", time: "13/11/2026" }
+];
+
+const BACKUP_HISTORY = [
+  { text: "backup-2026-11-30.xml · 2,1 MB · validado", time: "30/11/2026" },
+  { text: "backup-2026-11-15.xml · 2,0 MB · validado", time: "15/11/2026" },
+  { text: "backup-2026-11-01.xml · 1,9 MB · validado", time: "01/11/2026" }
+];
+
+const THEME_LAYOUT = [
+  { section: "Barra lateral (superior)", gadgets: [{ name: "About the Author", on: true }, { name: "Search This Blog", on: true }] },
+  { section: "Cabeçalho", gadgets: [{ name: "Header (STATESIDE MONEY)", on: true }] },
+  { section: "Lista de páginas (superior)", gadgets: [{ name: "Páginas", on: false }] },
+  { section: "Anúncios", gadgets: [{ name: "AdSense 1", on: false }, { name: "AdSense 2", on: false }] },
+  { section: "Corpo da página", gadgets: [{ name: "Publicação em destaque", on: false }, { name: "Blog Posts", on: true }, { name: "Popular Guides", on: true }] },
+  { section: "Barra lateral (inferior)", gadgets: [{ name: "Arquivo", on: false }, { name: "Labels", on: true }, { name: "Denunciar abuso", on: false }] },
+  { section: "Rodapé", gadgets: [{ name: "Atribuição", on: true }] }
+];
+
+/* ---------------- Estado ---------------- */
+const state = {
+  view: "dashboard",
+  posts: { search: "", category: "", status: "", sort: "date-desc", page: 1, perPage: 8 },
+  pages: { search: "", type: "", status: "", sort: "date-desc", page: 1, perPage: 5 },
+  navHistory: []
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+/* ---------------- Utilitários ---------------- */
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function openModal(title, html) {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = html;
+  $("#modal-backdrop").hidden = false;
+  $("#modal-close").focus();
+}
+function closeModal() { $("#modal-backdrop").hidden = true; }
+```
+
+### 7.2 `app.js` — bloco 2 de 3
+
+Linhas 201–400 de 593.
+
+```javascript
+
+const THUMB_COLORS = ["#ef6c00", "#00897b", "#5e35b1", "#3949ab", "#c62828", "#546e7a"];
+function thumbStyle(i) { return `background:${THUMB_COLORS[i % THUMB_COLORS.length]}`; }
+
+/* ---------------- Navegação ---------------- */
+const VIEW_IDS = ["dashboard", "posts", "pages", "theme", "settings-domain", "settings-adsense", "settings-seo", "settings-backup"];
+
+function showView(view, pushHistory = true) {
+  if (!VIEW_IDS.includes(view)) view = "dashboard";
+  state.view = view;
+  VIEW_IDS.forEach(id => { $("#view-" + id).hidden = id !== view; });
+
+  // Destaque no menu
+  $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view || (view.startsWith("settings") && b.dataset.view === "settings")));
+  $$(".sub-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  const settingsOpen = view.startsWith("settings");
+  $("#sub-settings").hidden = !settingsOpen;
+
+  if (pushHistory) state.navHistory.push(view);
+  if (window.innerWidth <= 860) closeSidebar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openSidebar() {
+  $("#sidebar").classList.add("open");
+  $("#overlay").hidden = false;
+  $("#btn-menu").setAttribute("aria-expanded", "true");
+}
+function closeSidebar() {
+  $("#sidebar").classList.remove("open");
+  $("#overlay").hidden = true;
+  $("#btn-menu").setAttribute("aria-expanded", "false");
+}
+
+/* ---------------- Visão geral ---------------- */
+function renderDashboard() {
+  $("#dash-blog-title").textContent = BLOG.name;
+  const pub = POSTS.filter(p => p.status === "Publicado").length;
+  const draft = POSTS.filter(p => p.status === "Rascunho").length;
+  const sched = POSTS.filter(p => p.status === "Agendado").length;
+  const totalViews = POSTS.reduce((s, p) => s + p.views, 0);
+
+  $("#dash-stats").innerHTML = [
+    ["Artigos publicados", pub], ["Rascunhos", draft], ["Agendados", sched],
+    ["Páginas", PAGES.length], ["Visualizações (mês)", "8.670"], ["Total de views", totalViews.toLocaleString("pt-BR")]
+  ].map(([l, v]) => `<div class="card stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+
+  $("#dash-activity").innerHTML = [
+    ["Artigo publicado: " + POSTS[0].title, "hoje"],
+    ["Análise SEO executada: 5 clusters encontrados", "hoje"],
+    ["Rascunho atualizado: " + POSTS[3].title, "ontem"],
+    ["Página atualizada: Privacy Policy", "2 dias"],
+    ["Backup validado: backup-2026-11-30.xml", "4 dias"]
+  ].map(([t, time]) => `<li><span>${t}</span><span class="time-tag">${time}</span></li>`).join("");
+
+  $("#dash-alerts").innerHTML = [
+    "2 pares de artigos competem por 'emergency fund'",
+    "Sobreposição alta em 'credit score' (3 artigos)",
+    "1 artigo agendado para publicação em breve",
+    "Página 'Disclosure' ainda em rascunho"
+  ].map(t => `<li><span>${t}</span></li>`).join("");
+
+  $("#dash-analysis").innerHTML = `
+    <p class="muted">Última análise: <strong>hoje, 19:42</strong> · Cobertura: 54/54 artigos · Duração simulada: 3,2 s</p>
+    <div class="progress-track"><div class="progress-fill" style="width:86%"></div></div>
+    <p class="muted small">Saúde editorial geral: <strong>86%</strong> · 5 clusters de canibalização sob monitoramento</p>`;
+}
+
+/* ---------------- Artigos ---------------- */
+function filteredPosts() {
+  const s = state.posts;
+  let list = POSTS.filter(p =>
+    (!s.search || p.title.toLowerCase().includes(s.search.toLowerCase())) &&
+    (!s.category || p.category === s.category) &&
+    (!s.status || p.status === s.status)
+  );
+  const byDateDesc = (a, b) => b.id - a.id;
+  switch (s.sort) {
+    case "date-asc": list = [...list].sort((a, b) => a.id - b.id); break;
+    case "title": list = [...list].sort((a, b) => a.title.localeCompare(b.title)); break;
+    case "views": list = [...list].sort((a, b) => b.views - a.views); break;
+    default: list = [...list].sort(byDateDesc);
+  }
+  return list;
+}
+
+function renderPosts() {
+  const list = filteredPosts();
+  const s = state.posts;
+  const totalPages = Math.max(1, Math.ceil(list.length / s.perPage));
+  if (s.page > totalPages) s.page = totalPages;
+  const slice = list.slice((s.page - 1) * s.perPage, s.page * s.perPage);
+
+  $("#posts-count").textContent = `${list.length} de ${POSTS.length}`;
+
+  const box = $("#posts-list");
+  if (!slice.length) {
+    box.innerHTML = `<div class="empty-state"><p>😕 Nenhum artigo encontrado.</p><p class="muted">Ajuste a pesquisa ou os filtros.</p></div>`;
+  } else {
+    box.innerHTML = slice.map(p => `
+      <article class="item-card" tabindex="0" role="button" data-id="${p.id}" aria-label="Ver detalhes de ${p.title}">
+        <div class="item-thumb" style="${thumbStyle(p.id)}" aria-hidden="true">${p.title.charAt(0)}</div>
+        <div class="item-main">
+          <div class="item-title">${p.title}</div>
+          <div class="item-meta">
+            <span class="status-pill status-${p.status}">${p.status}</span>
+            <span>${p.date}</span>
+            <span class="chip">${p.category}</span>
+          </div>
+        </div>
+        <div class="item-side">
+          <div class="views">${p.views}</div>
+          <div>👁 views</div>
+        </div>
+      </article>`).join("");
+  }
+  renderPagination("#posts-pagination", s.page, totalPages, (pg) => { s.page = pg; renderPosts(); });
+}
+
+/* ---------------- Páginas ---------------- */
+function filteredPages() {
+  const s = state.pages;
+  let list = PAGES.filter(p =>
+    (!s.search || p.title.toLowerCase().includes(s.search.toLowerCase())) &&
+    (!s.type || p.type === s.type) &&
+    (!s.status || p.status === s.status)
+  );
+  if (s.sort === "title") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+  return list;
+}
+
+function renderPages() {
+  const list = filteredPages();
+  const s = state.pages;
+  const totalPages = Math.max(1, Math.ceil(list.length / s.perPage));
+  if (s.page > totalPages) s.page = totalPages;
+  const slice = list.slice((s.page - 1) * s.perPage, s.page * s.perPage);
+
+  $("#pages-count").textContent = `${list.length} de ${PAGES.length}`;
+  const box = $("#pages-list");
+  if (!slice.length) {
+    box.innerHTML = `<div class="empty-state"><p>😕 Nenhuma página encontrada.</p></div>`;
+  } else {
+    box.innerHTML = slice.map(p => `
+      <article class="item-card" tabindex="0" role="button" data-id="${p.id}" aria-label="Ver detalhes de ${p.title}">
+        <div class="item-thumb" style="${thumbStyle(p.id + 2)}" aria-hidden="true">${p.title.charAt(0)}</div>
+        <div class="item-main">
+          <div class="item-title">${p.title}</div>
+          <div class="item-meta">
+            <span class="status-pill status-${p.status}">${p.status}</span>
+            <span>${p.date}</span>
+            <span class="chip">${p.type}</span>
+          </div>
+        </div>
+        <div class="item-side">
+          <div class="views">${p.views}</div>
+          <div>👁 views</div>
+        </div>
+      </article>`).join("");
+  }
+  renderPagination("#pages-pagination", s.page, totalPages, (pg) => { s.page = pg; renderPages(); });
+}
+
+/* ---------------- Paginação ---------------- */
+function renderPagination(sel, current, total, onGo) {
+  const nav = $(sel);
+  if (total <= 1) { nav.innerHTML = ""; return; }
+  let html = `<button ${current === 1 ? "disabled" : ""} data-pg="${current - 1}" aria-label="Página anterior">‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="${i === current ? "current" : ""}" data-pg="${i}" aria-label="Página ${i}" ${i === current ? 'aria-current="page"' : ""}>${i}</button>`;
+  }
+  html += `<button ${current === total ? "disabled" : ""} data-pg="${current + 1}" aria-label="Próxima página">›</button>`;
+  nav.innerHTML = html;
+  nav.querySelectorAll("button:not(:disabled)").forEach(b =>
+    b.addEventListener("click", () => onGo(Number(b.dataset.pg)))
+  );
+}
+
+/* ---------------- Modal de detalhes ---------------- */
+function showPostDetail(id) {
+  const p = POSTS.find(x => x.id === id);
+  if (!p) return;
+  openModal("Detalhes do artigo", `
+    <div class="detail-row"><span>Título</span><strong>${p.title}</strong></div>
+    <div class="detail-row"><span>Categoria</span><strong>${p.category}</strong></div>
+    <div class="detail-row"><span>Situação</span><strong class="status-pill status-${p.status}">${p.status}</strong></div>
+    <div class="detail-row"><span>Data</span><strong>${p.date}</strong></div>
+    <div class="detail-row"><span>Visualizações</span><strong>${p.views}</strong></div>
+    <div class="detail-row"><span>Comentários</span><strong>${p.comments}</strong></div>
+    <div class="detail-row"><span>Extensão</span><strong>${p.words} palavras</strong></div>
+    <p class="muted small" style="margin-top:14px">Ações de edição são ilustrativas neste protótipo.</p>
+    <div class="shortcut-row">
+      <button class="btn-outline" data-demo="Edição não disponível no protótipo.">Editar</button>
+      <button class="btn-outline" data-demo="Visualização pública não disponível no protótipo.">Visualizar</button>
+      <button class="btn-outline" data-demo="Nenhuma alteração real é feita.">Excluir</button>
+    </div>`);
+}
+function showPageDetail(id) {
+  const p = PAGES.find(x => x.id === id);
+  if (!p) return;
+```
+
+### 7.2 `app.js` — bloco 3 de 3
+
+Linhas 401–593 de 593. O arquivo JavaScript está integralmente transcrito.
+
+```javascript
+  openModal("Detalhes da página", `
+    <div class="detail-row"><span>Título</span><strong>${p.title}</strong></div>
+    <div class="detail-row"><span>Tipo</span><strong>${p.type}</strong></div>
+    <div class="detail-row"><span>Situação</span><strong class="status-pill status-${p.status}">${p.status}</strong></div>
+    <div class="detail-row"><span>Última atualização</span><strong>${p.date}</strong></div>
+    <div class="detail-row"><span>Visualizações</span><strong>${p.views}</strong></div>
+    <p class="muted small" style="margin-top:14px">Ações ilustrativas — dados fictícios.</p>
+    <div class="shortcut-row">
+      <button class="btn-outline" data-demo="Edição não disponível no protótipo.">Editar</button>
+      <button class="btn-outline" data-demo="Visualização pública não disponível no protótipo.">Visualizar</button>
+    </div>`);
+}
+
+/* ---------------- Tema ---------------- */
+function renderTheme() {
+  $("#theme-layout").innerHTML = THEME_LAYOUT.map(sec => `
+    <div class="layout-section">
+      <h3>${sec.section}</h3>
+      ${sec.gadgets.map(g => `<span class="gadget-chip ${g.on ? "" : "off"}">${g.on ? "👁" : "🚫"} ${g.name}</span>`).join("")}
+    </div>`).join("");
+  const all = THEME_LAYOUT.flatMap(s => s.gadgets);
+  $("#theme-gadgets").innerHTML = all.map(g =>
+    `<span class="gadget-chip ${g.on ? "" : "off"}">${g.on ? "👁" : "🚫"} ${g.name}</span>`).join("");
+}
+
+/* ---------------- SEO ---------------- */
+function renderSEO() {
+  const sevCount = { alta: 0, media: 0, baixa: 0 };
+  SEO_CLUSTERS.forEach(c => sevCount[c.severity]++);
+  $("#seo-stats").innerHTML = [
+    ["Clusters detectados", SEO_CLUSTERS.length],
+    ["Risco alto", sevCount.alta],
+    ["Risco médio", sevCount.media],
+    ["Risco baixo", sevCount.baixa],
+    ["Artigos analisados", POSTS.length]
+  ].map(([l, v]) => `<div class="card stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+
+  $("#seo-clusters").innerHTML = SEO_CLUSTERS.map(c => `
+    <div class="card cluster-card severity-${c.severity}">
+      <h2>Cluster #${c.id} · Risco ${c.severity.toUpperCase()} <span class="chip">Intenção: ${c.intent}</span></h2>
+      <div class="cluster-keywords">${c.keywords.map(k => `<span class="chip kw-chip">${k}</span>`).join("")}</div>
+      <ul class="cluster-posts">
+        ${c.posts.map(p => `<li><span>${p.title}</span><span class="chip">sobreposição ${p.overlap}%</span></li>`).join("")}
+      </ul>
+      <div class="recommend-box"><strong>Recomendação:</strong> ${c.recommendation}</div>
+      <div class="shortcut-row">
+        <button class="btn-outline" data-demo="Plano de diferenciação gerado (demonstração).">Gerar plano de diferenciação</button>
+        <button class="btn-outline" data-demo="Exportação indisponível no protótipo.">Exportar diagnóstico</button>
+      </div>
+    </div>`).join("");
+
+  $("#seo-history").innerHTML = SEO_HISTORY.map(h =>
+    `<li><span>${h.text}</span><span class="time-tag">${h.time}</span></li>`).join("");
+}
+
+/* ---------------- Backup ---------------- */
+function setBackupStep(step) {
+  $$("#backup-steps li").forEach(li => {
+    const n = Number(li.dataset.step);
+    li.classList.toggle("done", n < step);
+    li.classList.toggle("active", n === step);
+  });
+}
+function resetBackup() {
+  $$("#backup-steps li").forEach(li => li.classList.remove("done", "active"));
+  $("#backup-progress").innerHTML = "";
+}
+function runBackupFlow() {
+  const steps = [
+    "Criando snapshot fictício do conteúdo…",
+    "Validando integridade do backup simulado…",
+    "Comparando com o estado anterior…",
+    "Aguardando aprovação…",
+    "Recuperando backup (demonstração visual)…"
+  ];
+  let i = 0;
+  resetBackup();
+  const prog = $("#backup-progress");
+  prog.innerHTML = `<span class="spinner"></span>${steps[0]}`;
+  setBackupStep(1);
+  const timer = setInterval(() => {
+    i++;
+    if (i >= steps.length) {
+      clearInterval(timer);
+      $$("#backup-steps li").forEach(li => { li.classList.remove("active"); li.classList.add("done"); });
+      prog.innerHTML = "✅ Fluxo concluído (somente demonstração — nenhum dado real foi afetado).";
+      toast("Backup demonstrativo concluído");
+      return;
+    }
+    setBackupStep(i + 1);
+    prog.innerHTML = `<span class="spinner"></span>${steps[i]}`;
+  }, 1300);
+}
+function renderBackupHistory() {
+  $("#backup-history").innerHTML = BACKUP_HISTORY.map(b =>
+    `<li><span>${b.text}</span><span class="time-tag">${b.time}</span></li>`).join("");
+}
+
+/* ---------------- Eventos ---------------- */
+function bindEvents() {
+  // Menu
+  $("#btn-menu").addEventListener("click", () =>
+    $("#sidebar").classList.contains("open") ? closeSidebar() : openSidebar());
+  $("#overlay").addEventListener("click", closeSidebar);
+
+  // Navegação
+  document.addEventListener("click", (e) => {
+    const nav = e.target.closest(".nav-item, .sub-item");
+    if (nav) { showView(nav.dataset.view); return; }
+
+    const goto = e.target.closest("[data-goto]");
+    if (goto) { showView(goto.dataset.goto); return; }
+
+    const demo = e.target.closest("[data-demo]");
+    if (demo) { toast(demo.dataset.demo); return; }
+  });
+
+  // FAB / Novo artigo
+  const newPost = () => toast("Editor de artigos não disponível neste protótipo.");
+  $("#fab-new").addEventListener("click", newPost);
+  $("#btn-new-post").addEventListener("click", newPost);
+
+  // Modal
+  $("#modal-close").addEventListener("click", closeModal);
+  $("#modal-backdrop").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("#modal-backdrop").hidden) closeModal();
+      else if (window.innerWidth <= 860) closeSidebar();
+    }
+    // Navegação por teclado: Enter/Espaço em cards de lista
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement?.classList?.contains("item-card")) {
+      e.preventDefault();
+      document.activeElement.click();
+    }
+  });
+
+  // Filtros de artigos
+  const rebindPosts = () => { state.posts.page = 1; renderPosts(); };
+  $("#posts-search").addEventListener("input", (e) => { state.posts.search = e.target.value; rebindPosts(); });
+  $("#posts-category").addEventListener("change", (e) => { state.posts.category = e.target.value; rebindPosts(); });
+  $("#posts-status").addEventListener("change", (e) => { state.posts.status = e.target.value; rebindPosts(); });
+  $("#posts-sort").addEventListener("change", (e) => { state.posts.sort = e.target.value; rebindPosts(); });
+  $("#posts-list").addEventListener("click", (e) => {
+    const card = e.target.closest(".item-card"); if (card) showPostDetail(Number(card.dataset.id));
+  });
+
+  // Filtros de páginas
+  const rebindPages = () => { state.pages.page = 1; renderPages(); };
+  $("#pages-search").addEventListener("input", (e) => { state.pages.search = e.target.value; rebindPages(); });
+  $("#pages-type").addEventListener("change", (e) => { state.pages.type = e.target.value; rebindPages(); });
+  $("#pages-status").addEventListener("change", (e) => { state.pages.status = e.target.value; rebindPages(); });
+  $("#pages-sort").addEventListener("change", (e) => { state.pages.sort = e.target.value; rebindPages(); });
+  $("#pages-list").addEventListener("click", (e) => {
+    const card = e.target.closest(".item-card"); if (card) showPageDetail(Number(card.dataset.id));
+  });
+
+  // Backup
+  $("#btn-backup-start").addEventListener("click", runBackupFlow);
+  $("#btn-backup-reset").addEventListener("click", () => { resetBackup(); toast("Fluxo reiniciado"); });
+}
+
+/* ---------------- Selects de categoria ---------------- */
+function fillCategorySelect() {
+  const sel = $("#posts-category");
+  CATEGORIES.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+/* ---------------- PWA ---------------- */
+function registerSW() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  }
+}
+
+/* ---------------- Inicialização ---------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#blog-name").innerHTML = `${BLOG.name} <span class="caret">▾</span>`;
+  renderDashboard();
+  fillCategorySelect();
+  renderPosts();
+  renderPages();
+  renderTheme();
+  renderSEO();
+  renderBackupHistory();
+  bindEvents();
+  showView("dashboard");
+  registerSW();
+});
+```
+
+### 7.3 `styles.css` — integral
+
+```css
+/* ============================================================
+   Blogger SEO Intelligence — Protótipo
+   CSS organizado por componentes
+   ============================================================ */
+
+:root {
+  --primary: #f57c00;
+  --primary-dark: #e65100;
+  --accent: #00796b;
+  --danger: #c62828;
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --text: #212121;
+  --text-muted: #757575;
+  --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,.12);
+  --radius: 12px;
+  --sidebar-w: 264px;
+  --topbar-h: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+  background: var(--surface); display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; box-shadow: var(--shadow); z-index: 40;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.logo-b {
+  background: var(--primary); color: #fff; font-weight: 700;
+  width: 34px; height: 34px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.brand-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #8d6e63;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.icon-btn {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.icon-btn:hover, .icon-btn:focus-visible { background: rgba(0,0,0,.08); outline: none; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 16px 12px; overflow-y: auto; z-index: 35;
+  transition: transform .22s ease;
+}
+.sidebar-head { display: flex; gap: 8px; align-items: center; color: var(--text-muted); margin-bottom: 12px; padding: 0 8px; }
+.blog-name { font-size: 17px; font-weight: 600; padding: 4px 8px; }
+.caret { color: var(--text-muted); font-size: 12px; }
+.demo-tag { font-size: 11px; color: var(--primary-dark); padding: 0 8px 10px; font-weight: 600; }
+
+.btn-new { margin: 6px 4px 16px; }
+.nav-list { list-style: none; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 12px 12px; border: none; background: none; cursor: pointer;
+  font-size: 15px; color: var(--text); text-align: left; border-radius: 0 24px 24px 0;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: rgba(0,0,0,.05); }
+.nav-item.active { background: rgba(245,124,0,.14); color: var(--primary-dark); font-weight: 600; }
+.nav-ico { width: 22px; text-align: center; }
+.has-sub .nav-item { justify-content: flex-start; }
+.has-sub .nav-item .caret { margin-left: auto; }
+.sub-nav { list-style: none; padding-left: 34px; }
+.sub-item {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  padding: 9px 12px; cursor: pointer; font-size: 14px; color: var(--text-muted);
+  border-radius: 0 20px 20px 0;
+}
+.sub-item:hover { background: rgba(0,0,0,.05); }
+.sub-item.active { color: var(--primary-dark); font-weight: 600; background: rgba(245,124,0,.12); }
+.sidebar-footer { margin-top: 28px; padding: 0 8px; font-size: 12px; color: var(--text-muted); }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30;
+}
+
+/* ---------- Main ---------- */
+.main { padding: calc(var(--topbar-h) + 20px) 24px 90px calc(var(--sidebar-w) + 24px); max-width: 1280px; }
+.view-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 12px; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; margin-top: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.card h2 { font-size: 16px; margin-bottom: 12px; }
+.card-grid { display: grid; gap: 12px; }
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
+.stat-card { text-align: left; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--primary-dark); }
+.stat-label { color: var(--text-muted); font-size: 13px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+.activity-list, .alert-list { list-style: none; }
+.activity-list li, .alert-list li {
+  padding: 10px 4px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start;
+}
+.activity-list li:last-child, .alert-list li:last-child { border-bottom: none; }
+.alert-list li::before { content: "⚠"; color: var(--danger); }
+.time-tag { margin-left: auto; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+
+.analysis-box { display: flex; flex-direction: column; gap: 10px; }
+.progress-track { background: #eceff1; border-radius: 8px; height: 10px; overflow: hidden; }
+.progress-fill { background: var(--accent); height: 100%; border-radius: 8px; transition: width .6s ease; }
+
+.shortcut-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: var(--primary); color: #fff; border: none; cursor: pointer;
+  padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 600;
+  letter-spacing: .4px; transition: background .15s; min-height: 44px;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline {
+  background: none; border: 1px solid var(--border); color: var(--primary-dark);
+  padding: 10px 18px; border-radius: 22px; cursor: pointer; font-size: 14px;
+  min-height: 44px; transition: background .15s;
+}
+.btn-outline:hover { background: rgba(245,124,0,.08); }
+
+/* ---------- Listas (Artigos / Páginas) ---------- */
+.list-header { display: flex; align-items: center; gap: 12px; }
+.count-pill { background: #eceff1; border-radius: 14px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+}
+.search-box {
+  flex: 1 1 220px; display: flex; align-items: center; gap: 8px;
+  background: #eceff1; border-radius: 22px; padding: 0 14px; min-height: 44px;
+}
+.search-box input { border: none; background: none; flex: 1; font-size: 15px; outline: none; min-height: 44px; }
+select {
+  min-height: 44px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; font-size: 14px; background: #fff; color: var(--text); cursor: pointer;
+}
+
+.item-list { display: flex; flex-direction: column; gap: 10px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.item-card:hover, .item-card:focus-visible { box-shadow: var(--shadow); transform: translateY(-1px); outline: none; }
+.item-thumb {
+  width: 62px; height: 62px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #fff; font-weight: 700;
+}
+.item-main { flex: 1; min-width: 0; }
+.item-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.item-meta { color: var(--text-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-block; border: 1px solid var(--border); border-radius: 14px;
+  padding: 2px 10px; font-size: 12px; color: var(--text-muted); margin: 2px 4px 2px 0;
+}
+.status-pill { font-weight: 600; }
+.status-Publicado { color: var(--accent); }
+.status-Rascunho { color: #8d6e63; }
+.status-Agendado { color: #1565c0; }
+.item-side { text-align: right; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.item-side .views { font-weight: 700; color: var(--text); font-size: 16px; }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); }
+
+/* ---------- Paginação ---------- */
+.pagination { display: flex; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+.pagination button {
+  min-width: 44px; min-height: 44px; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text);
+}
+.pagination button.current { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Tema ---------- */
+.theme-preview { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.tp-header { background: #37474f; color: #fff; padding: 10px; font-weight: 700; font-size: 13px; text-align: center; }
+.tp-body { display: flex; gap: 8px; padding: 10px; background: #eceff1; }
+.tp-post { flex: 2; height: 70px; background: #fff; border-radius: 4px; }
+.tp-sidebar { flex: 1; height: 70px; background: #cfd8dc; border-radius: 4px; }
+
+.layout-section { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.layout-section h3 { font-size: 14px; margin-bottom: 8px; }
+.gadget-chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+  border-radius: 16px; padding: 5px 12px; margin: 3px; font-size: 13px; background: #fafafa;
+}
+.gadget-chip.off { opacity: .5; }
+.gadget-grid { display: flex; flex-wrap: wrap; }
+
+.notice-card { border-left: 4px solid var(--primary); }
+
+/* ---------- Configurações ---------- */
+.setting-line {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 12px 4px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.setting-line:last-of-type { border-bottom: none; }
+
+/* ---------- SEO ---------- */
+.demo-banner {
+  background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00;
+  border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 14px;
+}
+.cluster-card { cursor: default; }
+.cluster-keywords { display: flex; flex-wrap: wrap; margin: 8px 0; }
+.kw-chip { background: #e3f2fd; color: #1565c0; }
+.severity-alta { border-left: 4px solid var(--danger); }
+.severity-media { border-left: 4px solid #f9a825; }
+.severity-baixa { border-left: 4px solid var(--accent); }
+.cluster-posts { list-style: none; margin-top: 8px; }
+.cluster-posts li { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.recommend-box { background: #f1f8e9; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 14px; }
+
+/* ---------- Backup ---------- */
+.backup-steps { list-style: none; counter-reset: step; }
+.backup-steps li {
+  padding: 14px 14px 14px 18px; border-left: 3px solid var(--border); margin-bottom: 4px;
+  color: var(--text-muted); transition: all .3s;
+}
+.backup-steps li.done { border-left-color: var(--accent); color: var(--text); background: #f1f8e9; border-radius: 0 8px 8px 0; }
+.backup-steps li.active { border-left-color: var(--primary); color: var(--text); background: #fff3e0; border-radius: 0 8px 8px 0; }
+.backup-progress { margin-top: 14px; font-size: 14px; min-height: 24px; }
+.spinner {
+  display: inline-block; width: 16px; height: 16px; border: 2px solid #ffe0b2;
+  border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- FAB ---------- */
+.fab {
+  position: fixed; right: 22px; bottom: 24px; width: 56px; height: 56px;
+  border-radius: 50%; border: none; background: var(--primary); color: #fff;
+  font-size: 26px; cursor: pointer; box-shadow: var(--shadow); z-index: 25;
+  transition: transform .15s;
+}
+.fab:hover { transform: scale(1.06); }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal {
+  background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 560px;
+  max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,.3);
+  animation: modalIn .18s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 18px; }
+.modal-body .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; flex-wrap: wrap; }
+.modal-body .detail-row span:first-child { color: var(--text-muted); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(80px);
+  background: #323232; color: #fff; padding: 12px 22px; border-radius: 22px;
+  font-size: 14px; z-index: 60; opacity: 0; transition: all .25s ease; pointer-events: none;
+  max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+  .main { padding: calc(var(--topbar-h) + 14px) 14px 90px 14px; }
+  .sidebar { transform: translateX(-100%); box-shadow: none; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .brand-name { display: none; }
+  .item-side { display: none; }
+}
+@media (min-width: 861px) {
+  .sidebar { transform: none !important; }
+  #btn-menu { display: none; }
+  .overlay { display: none !important; }
+}
+@media (max-width: 480px) {
+  .item-thumb { width: 46px; height: 46px; font-size: 18px; }
+  .toolbar select { flex: 1 1 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+```
+
+### 7.4 `standalone.html` — bloco 1 de 3
+
+Linhas 1–220 de 1.179. Este arquivo é a versão autônoma do protótipo. Ele incorpora CSS e JavaScript dentro do HTML, em vez de carregá-los como arquivos separados.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f57c00">
+<title>Blogger SEO Intelligence — Protótipo</title>
+<!-- manifest omitido na versão autônoma -->
+
+<style>
+/* ============================================================
+   Blogger SEO Intelligence — Protótipo
+   CSS organizado por componentes
+   ============================================================ */
+
+:root {
+  --primary: #f57c00;
+  --primary-dark: #e65100;
+  --accent: #00796b;
+  --danger: #c62828;
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --text: #212121;
+  --text-muted: #757575;
+  --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,.12);
+  --radius: 12px;
+  --sidebar-w: 264px;
+  --topbar-h: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+  background: var(--surface); display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; box-shadow: var(--shadow); z-index: 40;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.logo-b {
+  background: var(--primary); color: #fff; font-weight: 700;
+  width: 34px; height: 34px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.brand-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #8d6e63;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.icon-btn {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.icon-btn:hover, .icon-btn:focus-visible { background: rgba(0,0,0,.08); outline: none; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 16px 12px; overflow-y: auto; z-index: 35;
+  transition: transform .22s ease;
+}
+.sidebar-head { display: flex; gap: 8px; align-items: center; color: var(--text-muted); margin-bottom: 12px; padding: 0 8px; }
+.blog-name { font-size: 17px; font-weight: 600; padding: 4px 8px; }
+.caret { color: var(--text-muted); font-size: 12px; }
+.demo-tag { font-size: 11px; color: var(--primary-dark); padding: 0 8px 10px; font-weight: 600; }
+
+.btn-new { margin: 6px 4px 16px; }
+.nav-list { list-style: none; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 12px 12px; border: none; background: none; cursor: pointer;
+  font-size: 15px; color: var(--text); text-align: left; border-radius: 0 24px 24px 0;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: rgba(0,0,0,.05); }
+.nav-item.active { background: rgba(245,124,0,.14); color: var(--primary-dark); font-weight: 600; }
+.nav-ico { width: 22px; text-align: center; }
+.has-sub .nav-item { justify-content: flex-start; }
+.has-sub .nav-item .caret { margin-left: auto; }
+.sub-nav { list-style: none; padding-left: 34px; }
+.sub-item {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  padding: 9px 12px; cursor: pointer; font-size: 14px; color: var(--text-muted);
+  border-radius: 0 20px 20px 0;
+}
+.sub-item:hover { background: rgba(0,0,0,.05); }
+.sub-item.active { color: var(--primary-dark); font-weight: 600; background: rgba(245,124,0,.12); }
+.sidebar-footer { margin-top: 28px; padding: 0 8px; font-size: 12px; color: var(--text-muted); }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30;
+}
+
+/* ---------- Main ---------- */
+.main { padding: calc(var(--topbar-h) + 20px) 24px 90px calc(var(--sidebar-w) + 24px); max-width: 1280px; }
+.view-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 12px; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; margin-top: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.card h2 { font-size: 16px; margin-bottom: 12px; }
+.card-grid { display: grid; gap: 12px; }
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
+.stat-card { text-align: left; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--primary-dark); }
+.stat-label { color: var(--text-muted); font-size: 13px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+.activity-list, .alert-list { list-style: none; }
+.activity-list li, .alert-list li {
+  padding: 10px 4px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start;
+}
+.activity-list li:last-child, .alert-list li:last-child { border-bottom: none; }
+.alert-list li::before { content: "⚠"; color: var(--danger); }
+.time-tag { margin-left: auto; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+
+.analysis-box { display: flex; flex-direction: column; gap: 10px; }
+.progress-track { background: #eceff1; border-radius: 8px; height: 10px; overflow: hidden; }
+.progress-fill { background: var(--accent); height: 100%; border-radius: 8px; transition: width .6s ease; }
+
+.shortcut-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: var(--primary); color: #fff; border: none; cursor: pointer;
+  padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 600;
+  letter-spacing: .4px; transition: background .15s; min-height: 44px;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline {
+  background: none; border: 1px solid var(--border); color: var(--primary-dark);
+  padding: 10px 18px; border-radius: 22px; cursor: pointer; font-size: 14px;
+  min-height: 44px; transition: background .15s;
+}
+.btn-outline:hover { background: rgba(245,124,0,.08); }
+
+/* ---------- Listas (Artigos / Páginas) ---------- */
+.list-header { display: flex; align-items: center; gap: 12px; }
+.count-pill { background: #eceff1; border-radius: 14px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+}
+.search-box {
+  flex: 1 1 220px; display: flex; align-items: center; gap: 8px;
+  background: #eceff1; border-radius: 22px; padding: 0 14px; min-height: 44px;
+}
+.search-box input { border: none; background: none; flex: 1; font-size: 15px; outline: none; min-height: 44px; }
+select {
+  min-height: 44px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; font-size: 14px; background: #fff; color: var(--text); cursor: pointer;
+}
+
+.item-list { display: flex; flex-direction: column; gap: 10px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.item-card:hover, .item-card:focus-visible { box-shadow: var(--shadow); transform: translateY(-1px); outline: none; }
+.item-thumb {
+  width: 62px; height: 62px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #fff; font-weight: 700;
+}
+.item-main { flex: 1; min-width: 0; }
+.item-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.item-meta { color: var(--text-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-block; border: 1px solid var(--border); border-radius: 14px;
+  padding: 2px 10px; font-size: 12px; color: var(--text-muted); margin: 2px 4px 2px 0;
+}
+.status-pill { font-weight: 600; }
+.status-Publicado { color: var(--accent); }
+.status-Rascunho { color: #8d6e63; }
+.status-Agendado { color: #1565c0; }
+.item-side { text-align: right; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.item-side .views { font-weight: 700; color: var(--text); font-size: 16px; }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); }
+
+/* ---------- Paginação ---------- */
+.pagination { display: flex; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+.pagination button {
+  min-width: 44px; min-height: 44px; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text);
+}
+.pagination button.current { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Tema ---------- */
+.theme-preview { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.tp-header { background: #37474f; color: #fff; padding: 10px; font-weight: 700; font-size: 13px; text-align: center; }
+.tp-body { display: flex; gap: 8px; padding: 10px; background: #eceff1; }
+.tp-post { flex: 2; height: 70px; background: #fff; border-radius: 4px; }
+.tp-sidebar { flex: 1; height: 70px; background: #cfd8dc; border-radius: 4px; }
+
+.layout-section { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.layout-section h3 { font-size: 14px; margin-bottom: 8px; }
+.gadget-chip {
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+  border-radius: 16px; padding: 5px 12px; margin: 3px; font-size: 13px; background: #fafafa;
+}
+.gadget-chip.off { opacity: .5; }
+.gadget-grid { display: flex; flex-wrap: wrap; }
+
+.notice-card { border-left: 4px solid var(--primary); }
+
+/* ---------- Configurações ---------- */
+.setting-line {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 12px 4px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.setting-line:last-of-type { border-bottom: none; }
+
+/* ---------- SEO ---------- */
+.demo-banner {
+  background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00;
+  border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 14px;
+}
+.cluster-card { cursor: default; }
+.cluster-keywords { display: flex; flex-wrap: wrap; margin: 8px 0; }
+.kw-chip { background: #e3f2fd; color: #1565c0; }
+.severity-alta { border-left: 4px solid var(--danger); }
+.severity-media { border-left: 4px solid #f9a825; }
+.severity-baixa { border-left: 4px solid var(--accent); }
+.cluster-posts { list-style: none; margin-top: 8px; }
+.cluster-posts li { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.recommend-box { background: #f1f8e9; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 14px; }
+
+/* ---------- Backup ---------- */
+.backup-steps { list-style: none; counter-reset: step; }
+.backup-steps li {
+  padding: 14px 14px 14px 18px; border-left: 3px solid var(--border); margin-bottom: 4px;
+  color: var(--text-muted); transition: all .3s;
+}
+.backup-steps li.done { border-left-color: var(--accent); color: var(--text); background: #f1f8e9; border-radius: 0 8px 8px 0; }
+.backup-steps li.active { border-left-color: var(--primary); color: var(--text); background: #fff3e0; border-radius: 0 8px 8px 0; }
+.backup-progress { margin-top: 14px; font-size: 14px; min-height: 24px; }
+.spinner {
+  display: inline-block; width: 16px; height: 16px; border: 2px solid #ffe0b2;
+  border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- FAB ---------- */
+.fab {
+  position: fixed; right: 22px; bottom: 24px; width: 56px; height: 56px;
+  border-radius: 50%; border: none; background: var(--primary); color: #fff;
+  font-size: 26px; cursor: pointer; box-shadow: var(--shadow); z-index: 25;
+  transition: transform .15s;
+}
+.fab:hover { transform: scale(1.06); }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal {
+  background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 560px;
+  max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,.3);
+  animation: modalIn .18s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 18px; }
+.modal-body .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; flex-wrap: wrap; }
+.modal-body .detail-row span:first-child { color: var(--text-muted); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(80px);
+  background: #323232; color: #fff; padding: 12px 22px; border-radius: 22px;
+  font-size: 14px; z-index: 60; opacity: 0; transition: all .25s ease; pointer-events: none;
+  max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+  .main { padding: calc(var(--topbar-h) + 14px) 14px 90px 14px; }
+  .sidebar { transform: translateX(-100%); box-shadow: none; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .brand-name { display: none; }
+  .item-side { display: none; }
+}
+@media (min-width: 861px) {
+  .sidebar { transform: none !important; }
+  #btn-menu { display: none; }
+  .overlay { display: none !important; }
+}
+@media (max-width: 480px) {
+  .item-thumb { width: 46px; height: 46px; font-size: 18px; }
+  .toolbar select { flex: 1 1 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+```
+
+Correção de transcrição: o bloco anterior identificado como `standalone.html` não respeitou o corte exato nas linhas 1–220. Desconsidere aquele bloco como transcrição desse arquivo. Abaixo está a extração corrigida, seguindo as linhas reais do original.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f57c00">
+<title>Blogger SEO Intelligence — Protótipo</title>
+<!-- manifest omitido na versão autônoma -->
+
+<style>
+/* ============================================================
+   Blogger SEO Intelligence — Protótipo
+   CSS organizado por componentes
+   ============================================================ */
+
+:root {
+  --primary: #f57c00;
+  --primary-dark: #e65100;
+  --accent: #00796b;
+  --danger: #c62828;
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --text: #212121;
+  --text-muted: #757575;
+  --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,.12);
+  --radius: 12px;
+  --sidebar-w: 264px;
+  --topbar-h: 56px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h);
+  background: var(--surface); display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; box-shadow: var(--shadow); z-index: 40;
+}
+.brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.logo-b {
+  background: var(--primary); color: #fff; font-weight: 700;
+  width: 34px; height: 34px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.brand-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #8d6e63;
+  color: #fff; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+}
+.icon-btn {
+  background: none; border: none; font-size: 20px; cursor: pointer;
+  width: 44px; height: 44px; border-radius: 50%; color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.icon-btn:hover, .icon-btn:focus-visible { background: rgba(0,0,0,.08); outline: none; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 16px 12px; overflow-y: auto; z-index: 35;
+  transition: transform .22s ease;
+}
+.sidebar-head { display: flex; gap: 8px; align-items: center; color: var(--text-muted); margin-bottom: 12px; padding: 0 8px; }
+.blog-name { font-size: 17px; font-weight: 600; padding: 4px 8px; }
+.caret { color: var(--text-muted); font-size: 12px; }
+.demo-tag { font-size: 11px; color: var(--primary-dark); padding: 0 8px 10px; font-weight: 600; }
+
+.btn-new { margin: 6px 4px 16px; }
+.nav-list { list-style: none; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 12px 12px; border: none; background: none; cursor: pointer;
+  font-size: 15px; color: var(--text); text-align: left; border-radius: 0 24px 24px 0;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: rgba(0,0,0,.05); }
+.nav-item.active { background: rgba(245,124,0,.14); color: var(--primary-dark); font-weight: 600; }
+.nav-ico { width: 22px; text-align: center; }
+.has-sub .nav-item { justify-content: flex-start; }
+.has-sub .nav-item .caret { margin-left: auto; }
+.sub-nav { list-style: none; padding-left: 34px; }
+.sub-item {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  padding: 9px 12px; cursor: pointer; font-size: 14px; color: var(--text-muted);
+  border-radius: 0 20px 20px 0;
+}
+.sub-item:hover { background: rgba(0,0,0,.05); }
+.sub-item.active { color: var(--primary-dark); font-weight: 600; background: rgba(245,124,0,.12); }
+.sidebar-footer { margin-top: 28px; padding: 0 8px; font-size: 12px; color: var(--text-muted); }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30;
+}
+
+/* ---------- Main ---------- */
+.main { padding: calc(var(--topbar-h) + 20px) 24px 90px calc(var(--sidebar-w) + 24px); max-width: 1280px; }
+.view-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 12px; }
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px; margin-top: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.card h2 { font-size: 16px; margin-bottom: 12px; }
+.card-grid { display: grid; gap: 12px; }
+.stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 16px; }
+.stat-card { text-align: left; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--primary-dark); }
+.stat-label { color: var(--text-muted); font-size: 13px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+.activity-list, .alert-list { list-style: none; }
+.activity-list li, .alert-list li {
+  padding: 10px 4px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start;
+}
+.activity-list li:last-child, .alert-list li:last-child { border-bottom: none; }
+.alert-list li::before { content: "⚠"; color: var(--danger); }
+.time-tag { margin-left: auto; color: var(--text-muted); font-size: 12px; white-space: nowrap; }
+
+.analysis-box { display: flex; flex-direction: column; gap: 10px; }
+.progress-track { background: #eceff1; border-radius: 8px; height: 10px; overflow: hidden; }
+.progress-fill { background: var(--accent); height: 100%; border-radius: 8px; transition: width .6s ease; }
+
+.shortcut-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: var(--primary); color: #fff; border: none; cursor: pointer;
+  padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 600;
+  letter-spacing: .4px; transition: background .15s; min-height: 44px;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline {
+  background: none; border: 1px solid var(--border); color: var(--primary-dark);
+  padding: 10px 18px; border-radius: 22px; cursor: pointer; font-size: 14px;
+  min-height: 44px; transition: background .15s;
+}
+.btn-outline:hover { background: rgba(245,124,0,.08); }
+
+/* ---------- Listas (Artigos / Páginas) ---------- */
+.list-header { display: flex; align-items: center; gap: 12px; }
+.count-pill { background: #eceff1; border-radius: 14px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+}
+.search-box {
+  flex: 1 1 220px; display: flex; align-items: center; gap: 8px;
+  background: #eceff1; border-radius: 22px; padding: 0 14px; min-height: 44px;
+}
+.search-box input { border: none; background: none; flex: 1; font-size: 15px; outline: none; min-height: 44px; }
+select {
+  min-height: 44px; border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; font-size: 14px; background: #fff; color: var(--text); cursor: pointer;
+}
+
+.item-list { display: flex; flex-direction: column; gap: 10px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; cursor: pointer;
+  transition: box-shadow .15s, transform .15s;
+}
+.item-card:hover, .item-card:focus-visible { box-shadow: var(--shadow); transform: translateY(-1px); outline: none; }
+.item-thumb {
+  width: 62px; height: 62px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; color: #fff; font-weight: 700;
+}
+.item-main { flex: 1; min-width: 0; }
+.item-title { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.item-meta { color: var(--text-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-block; border: 1px solid var(--border); border-radius: 14px;
+  padding: 2px 10px; font-size: 12px; color: var(--text-muted); margin: 2px 4px 2px 0;
+}
+.status-pill { font-weight: 600; }
+.status-Publicado { color: var(--accent); }
+.status-Rascunho { color: #8d6e63; }
+.status-Agendado { color: #1565c0; }
+.item-side { text-align: right; color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+.item-side .views { font-weight: 700; color: var(--text); font-size: 16px; }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--text-muted); background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); }
+
+/* ---------- Paginação ---------- */
+.pagination { display: flex; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+.pagination button {
+  min-width: 44px; min-height: 44px; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text);
+}
+.pagination button.current { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+.pagination button:disabled { opacity: .4; cursor: default; }
+
+/* ---------- Tema ---------- */
+.theme-preview { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+.tp-header { background: #37474f; color: #fff; padding: 10px; font-weight: 700; font-size: 13px; text-align: center; }
+.tp-body { display: flex; gap: 8px; padding: 10px; background: #eceff1; }
+.tp-post { flex: 2; height: 70px; background: #fff; border-radius: 4px; }
+.tp-sidebar { flex: 1; height: 70px; background: #cfd8dc; border-radius: 4px; }
+
+.layout-section { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+.layout-section h3 { font-size: 14px; margin-bottom: 8px; }
+.gadget-chip {
+```
+
+### 7.4 `standalone.html` — bloco 2 de 3
+
+Linhas 221–660 de 1.179. Inclui o restante do CSS, o HTML da interface e o início do JavaScript incorporado.
+
+```html
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border);
+  border-radius: 16px; padding: 5px 12px; margin: 3px; font-size: 13px; background: #fafafa;
+}
+.gadget-chip.off { opacity: .5; }
+.gadget-grid { display: flex; flex-wrap: wrap; }
+
+.notice-card { border-left: 4px solid var(--primary); }
+
+/* ---------- Configurações ---------- */
+.setting-line {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 12px 4px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+}
+.setting-line:last-of-type { border-bottom: none; }
+
+/* ---------- SEO ---------- */
+.demo-banner {
+  background: #fff8e1; border: 1px solid #ffe082; color: #8d6e00;
+  border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-size: 14px;
+}
+.cluster-card { cursor: default; }
+.cluster-keywords { display: flex; flex-wrap: wrap; margin: 8px 0; }
+.kw-chip { background: #e3f2fd; color: #1565c0; }
+.severity-alta { border-left: 4px solid var(--danger); }
+.severity-media { border-left: 4px solid #f9a825; }
+.severity-baixa { border-left: 4px solid var(--accent); }
+.cluster-posts { list-style: none; margin-top: 8px; }
+.cluster-posts li { padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.recommend-box { background: #f1f8e9; border-radius: 8px; padding: 10px 14px; margin-top: 10px; font-size: 14px; }
+
+/* ---------- Backup ---------- */
+.backup-steps { list-style: none; counter-reset: step; }
+.backup-steps li {
+  padding: 14px 14px 14px 18px; border-left: 3px solid var(--border); margin-bottom: 4px;
+  color: var(--text-muted); transition: all .3s;
+}
+.backup-steps li.done { border-left-color: var(--accent); color: var(--text); background: #f1f8e9; border-radius: 0 8px 8px 0; }
+.backup-steps li.active { border-left-color: var(--primary); color: var(--text); background: #fff3e0; border-radius: 0 8px 8px 0; }
+.backup-progress { margin-top: 14px; font-size: 14px; min-height: 24px; }
+.spinner {
+  display: inline-block; width: 16px; height: 16px; border: 2px solid #ffe0b2;
+  border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- FAB ---------- */
+.fab {
+  position: fixed; right: 22px; bottom: 24px; width: 56px; height: 56px;
+  border-radius: 50%; border: none; background: var(--primary); color: #fff;
+  font-size: 26px; cursor: pointer; box-shadow: var(--shadow); z-index: 25;
+  transition: transform .15s;
+}
+.fab:hover { transform: scale(1.06); }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal {
+  background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 560px;
+  max-height: 85vh; overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,.3);
+  animation: modalIn .18s ease;
+}
+@keyframes modalIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.modal-head h2 { font-size: 17px; }
+.modal-body { padding: 18px; }
+.modal-body .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; flex-wrap: wrap; }
+.modal-body .detail-row span:first-child { color: var(--text-muted); }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(80px);
+  background: #323232; color: #fff; padding: 12px 22px; border-radius: 22px;
+  font-size: 14px; z-index: 60; opacity: 0; transition: all .25s ease; pointer-events: none;
+  max-width: 90vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 860px) {
+  .main { padding: calc(var(--topbar-h) + 14px) 14px 90px 14px; }
+  .sidebar { transform: translateX(-100%); box-shadow: none; }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow); }
+  .brand-name { display: none; }
+  .item-side { display: none; }
+}
+@media (min-width: 861px) {
+  .sidebar { transform: none !important; }
+  #btn-menu { display: none; }
+  .overlay { display: none !important; }
+}
+@media (max-width: 480px) {
+  .item-thumb { width: 46px; height: 46px; font-size: 18px; }
+  .toolbar select { flex: 1 1 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ======= TOPBAR ======= -->
+  <header class="topbar">
+    <button class="icon-btn" id="btn-menu" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <div class="brand">
+      <span class="logo-b" aria-hidden="true">B</span>
+      <span class="brand-name">Blogger SEO Intelligence</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" aria-label="Ajuda (demonstração)">?</button>
+      <span class="avatar" aria-hidden="true">LS</span>
+    </div>
+  </header>
+
+  <!-- ======= SIDEBAR ======= -->
+  <div class="overlay" id="overlay" hidden></div>
+  <nav class="sidebar" id="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-head">
+      <span class="globe" aria-hidden="true">🌐</span>
+      <span>Público ›</span>
+    </div>
+    <div class="blog-name" id="blog-name">STATESIDE MONEY <span class="caret">▾</span></div>
+    <p class="demo-tag">Protótipo · dados fictícios</p>
+
+    <button class="btn-primary btn-new" id="btn-new-post">＋ NOVO ARTIGO</button>
+
+    <ul class="nav-list">
+      <li><button class="nav-item" data-view="dashboard"><span class="nav-ico">▦</span> Visão geral</button></li>
+      <li><button class="nav-item" data-view="posts"><span class="nav-ico">🗎</span> Artigos</button></li>
+      <li><button class="nav-item" data-view="pages"><span class="nav-ico">▤</span> Páginas</button></li>
+      <li><button class="nav-item" data-view="theme"><span class="nav-ico">🎨</span> Tema</button></li>
+      <li class="has-sub">
+        <button class="nav-item" data-view="settings" aria-expanded="false"><span class="nav-ico">⚙</span> Configurações <span class="caret">▾</span></button>
+        <ul class="sub-nav" id="sub-settings" hidden>
+          <li><button class="sub-item" data-view="settings-domain">Domínio</button></li>
+          <li><button class="sub-item" data-view="settings-adsense">AdSense</button></li>
+          <li><button class="sub-item" data-view="settings-seo">SEO e canibalização</button></li>
+          <li><button class="sub-item" data-view="settings-backup">Backup e recuperação</button></li>
+        </ul>
+      </li>
+    </ul>
+    <p class="sidebar-footer">Protótipo independente.<br>Nenhuma conexão com o Blogger real.</p>
+  </nav>
+
+  <!-- ======= MAIN ======= -->
+  <main class="main" id="main">
+
+    <!-- VISÃO GERAL -->
+    <section class="view" id="view-dashboard" aria-label="Visão geral">
+      <h1 class="view-title" id="dash-blog-title">STATESIDE MONEY</h1>
+      <p class="muted">Painel editorial · dados de demonstração</p>
+
+      <div class="card-grid stats-grid" id="dash-stats"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Atividade recente</h2>
+          <ul class="activity-list" id="dash-activity"></ul>
+        </div>
+        <div class="card">
+          <h2>Alertas editoriais</h2>
+          <ul class="alert-list" id="dash-alerts"></ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Estado da análise editorial</h2>
+        <div class="analysis-box" id="dash-analysis"></div>
+      </div>
+
+      <div class="card">
+        <h2>Atalhos</h2>
+        <div class="shortcut-row">
+          <button class="btn-outline" data-goto="posts">Ver artigos</button>
+          <button class="btn-outline" data-goto="settings-seo">Análise de canibalização</button>
+          <button class="btn-outline" data-goto="settings-backup">Fazer backup</button>
+          <button class="btn-outline" data-goto="theme">Personalizar tema</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARTIGOS -->
+    <section class="view" id="view-posts" hidden aria-label="Artigos">
+      <div class="list-header">
+        <h1 class="view-title">Artigos</h1>
+        <span class="count-pill" id="posts-count"></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="posts-search" placeholder="Pesquisar artigos" aria-label="Pesquisar artigos">
+        </div>
+        <select id="posts-category" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+        <select id="posts-status" aria-label="Filtrar por situação">
+          <option value="">Todas as situações</option>
+          <option value="Publicado">Publicado</option>
+          <option value="Rascunho">Rascunho</option>
+          <option value="Agendado">Agendado</option>
+        </select>
+        <select id="posts-sort" aria-label="Ordenar">
+          <option value="date-desc">Mais recentes</option>
+          <option value="date-asc">Mais antigos</option>
+          <option value="title">Título (A–Z)</option>
+          <option value="views">Mais visualizados</option>
+        </select>
+      </div>
+
+      <div class="item-list" id="posts-list"></div>
+      <nav class="pagination" id="posts-pagination" aria-label="Paginação de artigos"></nav>
+    </section>
+
+    <!-- PÁGINAS -->
+    <section class="view" id="view-pages" hidden aria-label="Páginas">
+      <div class="list-header">
+```
+
+### 7.4 `standalone.html` — bloco 3A
+
+Linhas 661–880 de 1.179. Continuação do JavaScript incorporado. O primeiro trecho começa no meio da construção do objeto `POSTS`, exatamente como ocorre no corte por linhas.
+
+```javascript
+  title,
+  category: CATEGORIES[i % CATEGORIES.length],
+  status: STATUS_ART[i % STATUS_ART.length],
+  date: seededDate(i),
+  views: 120 + ((i * 137) % 980),
+  comments: (i * 7) % 5,
+  words: 800 + ((i * 331) % 1400)
+}));
+
+const PAGES = [
+  { id: 1, title: "About Stateside Money", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 1240 },
+  { id: 2, title: "Privacy Policy", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 890 },
+  { id: 3, title: "Terms of Use", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 610 },
+  { id: 4, title: "Contact", type: "Institucional", status: "Publicado", date: "21 de out. de 2026", views: 432 },
+  { id: 5, title: "Flight Finder: Compare Flights on Google, Skyscanner & Kayak (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 237 },
+  { id: 6, title: "Currency Converter: Daily Exchange Rates for 30+ Currencies (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 186 },
+  { id: 7, title: "Credit Score Estimator: Estimate Your Credit Score Range (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 280 },
+  { id: 8, title: "Financial Literacy Quiz: Test Your Money Knowledge (Free)", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 283 },
+  { id: 9, title: "Loan Calculator: Estimate Monthly Payments & Total Interest", type: "Ferramenta", status: "Publicado", date: "21 de out. de 2026", views: 351 },
+  { id: 10, title: "Disclosure & Affiliate Disclaimer", type: "Conteúdo", status: "Rascunho", date: "30 de nov. de 2026", views: 0 }
+];
+
+const SEO_CLUSTERS = [
+  {
+    id: 1, severity: "alta", intent: "Comercial / comparativa",
+    keywords: ["emergency fund", "emergency savings", "how much emergency fund"],
+    posts: [
+      { title: "How to Build an Emergency Fund in 6 Months", overlap: 87 },
+      { title: "Emergency Fund Basics: How Much Do You Really Need?", overlap: 82 }
+    ],
+    recommendation: "Fundir os dois artigos em um guia definitivo ou diferenciar: um prático (como construir) e outro de referência (quanto guardar). Redirecionar o de menor tráfego após a fusão."
+  },
+  {
+    id: 2, severity: "alta", intent: "Informacional",
+    keywords: ["credit score", "improve credit score", "good credit score range"],
+    posts: [
+      { title: "How to Improve Your Credit Score in 90 Days", overlap: 91 },
+      { title: "Credit Score Ranges: What Counts as Good in 2026?", overlap: 78 },
+      { title: "Free Credit Score Tools Compared: Which One Is Accurate?", overlap: 64 }
+    ],
+    recommendation: "Alta sobreposição de intenção informacional. Sugerido: consolidar 'ranges' dentro do guia principal e manter a comparação de ferramentas com foco transacional (melhores apps)."
+  },
+  {
+    id: 3, severity: "media", intent: "Informacional / notícia",
+    keywords: ["2027 tax brackets", "standard deduction 2027", "child tax credit"],
+    posts: [
+      { title: "2027 Federal Tax Brackets Explained for Beginners", overlap: 74 },
+      { title: "Standard Deduction 2027: What Changed and Who Benefits", overlap: 69 }
+    ],
+    recommendation: "Sobreposição moderada. Diferenciar com ângulos distintos: faixas (o que mudou) vs. dedução (quem beneficia). Adicionar links cruzados com âncoras distintas."
+  },
+  {
+    id: 4, severity: "media", intent: "Comercial",
+    keywords: ["high yield savings", "money market fund", "best savings rates"],
+    posts: [
+      { title: "High-Yield Savings Accounts: Best Rates of December 2026", overlap: 71 },
+      { title: "Money Market Funds vs. Savings Accounts: Which Wins in 2026?", overlap: 66 },
+      { title: "CD Ladders Explained: A Beginner's Guide", overlap: 41 }
+    ],
+    recommendation: "Intenções complementares mas palavras-chave compartilhadas. Manter os três, reforçando internal links e CTAs diferenciados (comparador vs. explicação vs. tutorial)."
+  },
+  {
+    id: 5, severity: "baixa", intent: "Transacional",
+    keywords: ["pay off credit card debt", "debt snowball", "balance transfer"],
+    posts: [
+      { title: "How to Pay Off $20,000 in Credit Card Debt", overlap: 58 },
+      { title: "Debt Snowball vs. Debt Avalanche: Which Is Faster?", overlap: 52 }
+    ],
+    recommendation: "Baixa canibalização real — intenções complementares (estudo de caso vs. método). Apenas padronizar títulos H2 para evitar competição em snippets."
+  }
+];
+
+const SEO_HISTORY = [
+  { text: "Análise completa: 54 artigos, 5 clusters detectados", time: "04/12/2026" },
+  { text: "Análise completa: 51 artigos, 4 clusters detectados", time: "27/11/2026" },
+  { text: "Análise completa: 48 artigos, 6 clusters detectados", time: "20/11/2026" },
+  { text: "Primeira análise de canibalização executada", time: "13/11/2026" }
+];
+
+const BACKUP_HISTORY = [
+  { text: "backup-2026-11-30.xml · 2,1 MB · validado", time: "30/11/2026" },
+  { text: "backup-2026-11-15.xml · 2,0 MB · validado", time: "15/11/2026" },
+  { text: "backup-2026-11-01.xml · 1,9 MB · validado", time: "01/11/2026" }
+];
+
+const THEME_LAYOUT = [
+  { section: "Barra lateral (superior)", gadgets: [{ name: "About the Author", on: true }, { name: "Search This Blog", on: true }] },
+  { section: "Cabeçalho", gadgets: [{ name: "Header (STATESIDE MONEY)", on: true }] },
+  { section: "Lista de páginas (superior)", gadgets: [{ name: "Páginas", on: false }] },
+  { section: "Anúncios", gadgets: [{ name: "AdSense 1", on: false }, { name: "AdSense 2", on: false }] },
+  { section: "Corpo da página", gadgets: [{ name: "Publicação em destaque", on: false }, { name: "Blog Posts", on: true }, { name: "Popular Guides", on: true }] },
+  { section: "Barra lateral (inferior)", gadgets: [{ name: "Arquivo", on: false }, { name: "Labels", on: true }, { name: "Denunciar abuso", on: false }] },
+  { section: "Rodapé", gadgets: [{ name: "Atribuição", on: true }] }
+];
+
+/* ---------------- Estado ---------------- */
+const state = {
+  view: "dashboard",
+  posts: { search: "", category: "", status: "", sort: "date-desc", page: 1, perPage: 8 },
+  pages: { search: "", type: "", status: "", sort: "date-desc", page: 1, perPage: 5 },
+  navHistory: []
+};
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+/* ---------------- Utilitários ---------------- */
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function openModal(title, html) {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = html;
+  $("#modal-backdrop").hidden = false;
+  $("#modal-close").focus();
+}
+function closeModal() { $("#modal-backdrop").hidden = true; }
+
+const THUMB_COLORS = ["#ef6c00", "#00897b", "#5e35b1", "#3949ab", "#c62828", "#546e7a"];
+function thumbStyle(i) { return `background:${THUMB_COLORS[i % THUMB_COLORS.length]}`; }
+
+/* ---------------- Navegação ---------------- */
+const VIEW_IDS = ["dashboard", "posts", "pages", "theme", "settings-domain", "settings-adsense", "settings-seo", "settings-backup"];
+
+function showView(view, pushHistory = true) {
+  if (!VIEW_IDS.includes(view)) view = "dashboard";
+  state.view = view;
+  VIEW_IDS.forEach(id => { $("#view-" + id).hidden = id !== view; });
+
+  // Destaque no menu
+  $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view || (view.startsWith("settings") && b.dataset.view === "settings")));
+  $$(".sub-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  const settingsOpen = view.startsWith("settings");
+  $("#sub-settings").hidden = !settingsOpen;
+
+  if (pushHistory) state.navHistory.push(view);
+  if (window.innerWidth <= 860) closeSidebar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function openSidebar() {
+  $("#sidebar").classList.add("open");
+  $("#overlay").hidden = false;
+  $("#btn-menu").setAttribute("aria-expanded", "true");
+}
+function closeSidebar() {
+  $("#sidebar").classList.remove("open");
+  $("#overlay").hidden = true;
+  $("#btn-menu").setAttribute("aria-expanded", "false");
+}
+
+/* ---------------- Visão geral ---------------- */
+function renderDashboard() {
+  $("#dash-blog-title").textContent = BLOG.name;
+  const pub = POSTS.filter(p => p.status === "Publicado").length;
+  const draft = POSTS.filter(p => p.status === "Rascunho").length;
+  const sched = POSTS.filter(p => p.status === "Agendado").length;
+  const totalViews = POSTS.reduce((s, p) => s + p.views, 0);
+
+  $("#dash-stats").innerHTML = [
+    ["Artigos publicados", pub], ["Rascunhos", draft], ["Agendados", sched],
+    ["Páginas", PAGES.length], ["Visualizações (mês)", "8.670"], ["Total de views", totalViews.toLocaleString("pt-BR")]
+  ].map(([l, v]) => `<div class="card stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+
+  $("#dash-activity").innerHTML = [
+    ["Artigo publicado: " + POSTS[0].title, "hoje"],
+    ["Análise SEO executada: 5 clusters encontrados", "hoje"],
+    ["Rascunho atualizado: " + POSTS[3].title, "ontem"],
+    ["Página atualizada: Privacy Policy", "2 dias"],
+    ["Backup validado: backup-2026-11-30.xml", "4 dias"]
+  ].map(([t, time]) => `<li><span>${t}</span><span class="time-tag">${time}</span></li>`).join("");
+
+  $("#dash-alerts").innerHTML = [
+    "2 pares de artigos competem por 'emergency fund'",
+    "Sobreposição alta em 'credit score' (3 artigos)",
+    "1 artigo agendado para publicação em breve",
+    "Página 'Disclosure' ainda em rascunho"
+  ].map(t => `<li><span>${t}</span></li>`).join("");
+
+  $("#dash-analysis").innerHTML = `
+    <p class="muted">Última análise: <strong>hoje, 19:42</strong> · Cobertura: 54/54 artigos · Duração simulada: 3,2 s</p>
+    <div class="progress-track"><div class="progress-fill" style="width:86%"></div></div>
+    <p class="muted small">Saúde editorial geral: <strong>86%</strong> · 5 clusters de canibalização sob monitoramento</p>`;
+}
+
+/* ---------------- Artigos ---------------- */
+function filteredPosts() {
+  const s = state.posts;
+  let list = POSTS.filter(p =>
+    (!s.search || p.title.toLowerCase().includes(s.search.toLowerCase())) &&
+    (!s.category || p.category === s.category) &&
+    (!s.status || p.status === s.status)
+  );
+  const byDateDesc = (a, b) => b.id - a.id;
+  switch (s.sort) {
+    case "date-asc": list = [...list].sort((a, b) => a.id - b.id); break;
+    case "title": list = [...list].sort((a, b) => a.title.localeCompare(b.title)); break;
+    case "views": list = [...list].sort((a, b) => b.views - a.views); break;
+    default: list = [...list].sort(byDateDesc);
+  }
+  return list;
+}
+
+function renderPosts() {
+  const list = filteredPosts();
+  const s = state.posts;
+  const totalPages = Math.max(1, Math.ceil(list.length / s.perPage));
+  if (s.page > totalPages) s.page = totalPages;
+  const slice = list.slice((s.page - 1) * s.perPage, s.page * s.perPage);
+
+  $("#posts-count").textContent = `${list.length} de ${POSTS.length}`;
+
+  const box = $("#posts-list");
+  if (!slice.length) {
+    box.innerHTML = `<div class="empty-state"><p>😕 Nenhum artigo encontrado.</p><p class="muted">Ajuste a pesquisa ou os filtros.</p></div>`;
+```
+
+### 7.4 `standalone.html` — bloco 3B
+
+Linhas 881–1.179 de 1.179. Este bloco conclui o HTML e o JavaScript autônomo.
+
+```javascript
+  } else {
+    box.innerHTML = slice.map(p => `
+      <article class="item-card" tabindex="0" role="button" data-id="${p.id}" aria-label="Ver detalhes de ${p.title}">
+        <div class="item-thumb" style="${thumbStyle(p.id)}" aria-hidden="true">${p.title.charAt(0)}</div>
+        <div class="item-main">
+          <div class="item-title">${p.title}</div>
+          <div class="item-meta">
+            <span class="status-pill status-${p.status}">${p.status}</span>
+            <span>${p.date}</span>
+            <span class="chip">${p.category}</span>
+          </div>
+        </div>
+        <div class="item-side">
+          <div class="views">${p.views}</div>
+          <div>👁 views</div>
+        </div>
+      </article>`).join("");
+  }
+  renderPagination("#posts-pagination", s.page, totalPages, (pg) => { s.page = pg; renderPosts(); });
+}
+
+/* ---------------- Páginas ---------------- */
+function filteredPages() {
+  const s = state.pages;
+  let list = PAGES.filter(p =>
+    (!s.search || p.title.toLowerCase().includes(s.search.toLowerCase())) &&
+    (!s.type || p.type === s.type) &&
+    (!s.status || p.status === s.status)
+  );
+  if (s.sort === "title") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+  return list;
+}
+
+function renderPages() {
+  const list = filteredPages();
+  const s = state.pages;
+  const totalPages = Math.max(1, Math.ceil(list.length / s.perPage));
+  if (s.page > totalPages) s.page = totalPages;
+  const slice = list.slice((s.page - 1) * s.perPage, s.page * s.perPage);
+
+  $("#pages-count").textContent = `${list.length} de ${PAGES.length}`;
+  const box = $("#pages-list");
+  if (!slice.length) {
+    box.innerHTML = `<div class="empty-state"><p>😕 Nenhuma página encontrada.</p></div>`;
+  } else {
+    box.innerHTML = slice.map(p => `
+      <article class="item-card" tabindex="0" role="button" data-id="${p.id}" aria-label="Ver detalhes de ${p.title}">
+        <div class="item-thumb" style="${thumbStyle(p.id + 2)}" aria-hidden="true">${p.title.charAt(0)}</div>
+        <div class="item-main">
+          <div class="item-title">${p.title}</div>
+          <div class="item-meta">
+            <span class="status-pill status-${p.status}">${p.status}</span>
+            <span>${p.date}</span>
+            <span class="chip">${p.type}</span>
+          </div>
+        </div>
+        <div class="item-side">
+          <div class="views">${p.views}</div>
+          <div>👁 views</div>
+        </div>
+      </article>`).join("");
+  }
+  renderPagination("#pages-pagination", s.page, totalPages, (pg) => { s.page = pg; renderPages(); });
+}
+
+/* ---------------- Paginação ---------------- */
+function renderPagination(sel, current, total, onGo) {
+  const nav = $(sel);
+  if (total <= 1) { nav.innerHTML = ""; return; }
+  let html = `<button ${current === 1 ? "disabled" : ""} data-pg="${current - 1}" aria-label="Página anterior">‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="${i === current ? "current" : ""}" data-pg="${i}" aria-label="Página ${i}" ${i === current ? 'aria-current="page"' : ""}>${i}</button>`;
+  }
+  html += `<button ${current === total ? "disabled" : ""} data-pg="${current + 1}" aria-label="Próxima página">›</button>`;
+  nav.innerHTML = html;
+  nav.querySelectorAll("button:not(:disabled)").forEach(b =>
+    b.addEventListener("click", () => onGo(Number(b.dataset.pg)))
+  );
+}
+
+/* ---------------- Modal de detalhes ---------------- */
+function showPostDetail(id) {
+  const p = POSTS.find(x => x.id === id);
+  if (!p) return;
+  openModal("Detalhes do artigo", `
+    <div class="detail-row"><span>Título</span><strong>${p.title}</strong></div>
+    <div class="detail-row"><span>Categoria</span><strong>${p.category}</strong></div>
+    <div class="detail-row"><span>Situação</span><strong class="status-pill status-${p.status}">${p.status}</strong></div>
+    <div class="detail-row"><span>Data</span><strong>${p.date}</strong></div>
+    <div class="detail-row"><span>Visualizações</span><strong>${p.views}</strong></div>
+    <div class="detail-row"><span>Comentários</span><strong>${p.comments}</strong></div>
+    <div class="detail-row"><span>Extensão</span><strong>${p.words} palavras</strong></div>
+    <p class="muted small" style="margin-top:14px">Ações de edição são ilustrativas neste protótipo.</p>
+    <div class="shortcut-row">
+      <button class="btn-outline" data-demo="Edição não disponível no protótipo.">Editar</button>
+      <button class="btn-outline" data-demo="Visualização pública não disponível no protótipo.">Visualizar</button>
+      <button class="btn-outline" data-demo="Nenhuma alteração real é feita.">Excluir</button>
+    </div>`);
+}
+function showPageDetail(id) {
+  const p = PAGES.find(x => x.id === id);
+  if (!p) return;
+  openModal("Detalhes da página", `
+    <div class="detail-row"><span>Título</span><strong>${p.title}</strong></div>
+    <div class="detail-row"><span>Tipo</span><strong>${p.type}</strong></div>
+    <div class="detail-row"><span>Situação</span><strong class="status-pill status-${p.status}">${p.status}</strong></div>
+    <div class="detail-row"><span>Última atualização</span><strong>${p.date}</strong></div>
+    <div class="detail-row"><span>Visualizações</span><strong>${p.views}</strong></div>
+    <p class="muted small" style="margin-top:14px">Ações ilustrativas — dados fictícios.</p>
+    <div class="shortcut-row">
+      <button class="btn-outline" data-demo="Edição não disponível no protótipo.">Editar</button>
+      <button class="btn-outline" data-demo="Visualização pública não disponível no protótipo.">Visualizar</button>
+    </div>`);
+}
+
+/* ---------------- Tema ---------------- */
+function renderTheme() {
+  $("#theme-layout").innerHTML = THEME_LAYOUT.map(sec => `
+    <div class="layout-section">
+      <h3>${sec.section}</h3>
+      ${sec.gadgets.map(g => `<span class="gadget-chip ${g.on ? "" : "off"}">${g.on ? "👁" : "🚫"} ${g.name}</span>`).join("")}
+    </div>`).join("");
+  const all = THEME_LAYOUT.flatMap(s => s.gadgets);
+  $("#theme-gadgets").innerHTML = all.map(g =>
+    `<span class="gadget-chip ${g.on ? "" : "off"}">${g.on ? "👁" : "🚫"} ${g.name}</span>`).join("");
+}
+
+/* ---------------- SEO ---------------- */
+function renderSEO() {
+  const sevCount = { alta: 0, media: 0, baixa: 0 };
+  SEO_CLUSTERS.forEach(c => sevCount[c.severity]++);
+  $("#seo-stats").innerHTML = [
+    ["Clusters detectados", SEO_CLUSTERS.length],
+    ["Risco alto", sevCount.alta],
+    ["Risco médio", sevCount.media],
+    ["Risco baixo", sevCount.baixa],
+    ["Artigos analisados", POSTS.length]
+  ].map(([l, v]) => `<div class="card stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`).join("");
+
+  $("#seo-clusters").innerHTML = SEO_CLUSTERS.map(c => `
+    <div class="card cluster-card severity-${c.severity}">
+      <h2>Cluster #${c.id} · Risco ${c.severity.toUpperCase()} <span class="chip">Intenção: ${c.intent}</span></h2>
+      <div class="cluster-keywords">${c.keywords.map(k => `<span class="chip kw-chip">${k}</span>`).join("")}</div>
+      <ul class="cluster-posts">
+        ${c.posts.map(p => `<li><span>${p.title}</span><span class="chip">sobreposição ${p.overlap}%</span></li>`).join("")}
+      </ul>
+      <div class="recommend-box"><strong>Recomendação:</strong> ${c.recommendation}</div>
+      <div class="shortcut-row">
+        <button class="btn-outline" data-demo="Plano de diferenciação gerado (demonstração).">Gerar plano de diferenciação</button>
+        <button class="btn-outline" data-demo="Exportação indisponível no protótipo.">Exportar diagnóstico</button>
+      </div>
+    </div>`).join("");
+
+  $("#seo-history").innerHTML = SEO_HISTORY.map(h =>
+    `<li><span>${h.text}</span><span class="time-tag">${h.time}</span></li>`).join("");
+}
+
+/* ---------------- Backup ---------------- */
+function setBackupStep(step) {
+  $$("#backup-steps li").forEach(li => {
+    const n = Number(li.dataset.step);
+    li.classList.toggle("done", n < step);
+    li.classList.toggle("active", n === step);
+  });
+}
+function resetBackup() {
+  $$("#backup-steps li").forEach(li => li.classList.remove("done", "active"));
+  $("#backup-progress").innerHTML = "";
+}
+function runBackupFlow() {
+  const steps = [
+    "Criando snapshot fictício do conteúdo…",
+    "Validando integridade do backup simulado…",
+    "Comparando com o estado anterior…",
+    "Aguardando aprovação…",
+    "Recuperando backup (demonstração visual)…"
+  ];
+  let i = 0;
+  resetBackup();
+  const prog = $("#backup-progress");
+  prog.innerHTML = `<span class="spinner"></span>${steps[0]}`;
+  setBackupStep(1);
+  const timer = setInterval(() => {
+    i++;
+    if (i >= steps.length) {
+      clearInterval(timer);
+      $$("#backup-steps li").forEach(li => { li.classList.remove("active"); li.classList.add("done"); });
+      prog.innerHTML = "✅ Fluxo concluído (somente demonstração — nenhum dado real foi afetado).";
+      toast("Backup demonstrativo concluído");
+      return;
+    }
+    setBackupStep(i + 1);
+    prog.innerHTML = `<span class="spinner"></span>${steps[i]}`;
+  }, 1300);
+}
+function renderBackupHistory() {
+  $("#backup-history").innerHTML = BACKUP_HISTORY.map(b =>
+    `<li><span>${b.text}</span><span class="time-tag">${b.time}</span></li>`).join("");
+}
+
+/* ---------------- Eventos ---------------- */
+function bindEvents() {
+  // Menu
+  $("#btn-menu").addEventListener("click", () =>
+    $("#sidebar").classList.contains("open") ? closeSidebar() : openSidebar());
+  $("#overlay").addEventListener("click", closeSidebar);
+
+  // Navegação
+  document.addEventListener("click", (e) => {
+    const nav = e.target.closest(".nav-item, .sub-item");
+    if (nav) { showView(nav.dataset.view); return; }
+
+    const goto = e.target.closest("[data-goto]");
+    if (goto) { showView(goto.dataset.goto); return; }
+
+    const demo = e.target.closest("[data-demo]");
+    if (demo) { toast(demo.dataset.demo); return; }
+  });
+
+  // FAB / Novo artigo
+  const newPost = () => toast("Editor de artigos não disponível neste protótipo.");
+  $("#fab-new").addEventListener("click", newPost);
+  $("#btn-new-post").addEventListener("click", newPost);
+
+  // Modal
+  $("#modal-close").addEventListener("click", closeModal);
+  $("#modal-backdrop").addEventListener("click", (e) => { if (e.target === e.currentTarget) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("#modal-backdrop").hidden) closeModal();
+      else if (window.innerWidth <= 860) closeSidebar();
+    }
+    // Navegação por teclado: Enter/Espaço em cards de lista
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement?.classList?.contains("item-card")) {
+      e.preventDefault();
+      document.activeElement.click();
+    }
+  });
+
+  // Filtros de artigos
+  const rebindPosts = () => { state.posts.page = 1; renderPosts(); };
+  $("#posts-search").addEventListener("input", (e) => { state.posts.search = e.target.value; rebindPosts(); });
+  $("#posts-category").addEventListener("change", (e) => { state.posts.category = e.target.value; rebindPosts(); });
+  $("#posts-status").addEventListener("change", (e) => { state.posts.status = e.target.value; rebindPosts(); });
+  $("#posts-sort").addEventListener("change", (e) => { state.posts.sort = e.target.value; rebindPosts(); });
+  $("#posts-list").addEventListener("click", (e) => {
+    const card = e.target.closest(".item-card"); if (card) showPostDetail(Number(card.dataset.id));
+  });
+
+  // Filtros de páginas
+  const rebindPages = () => { state.pages.page = 1; renderPages(); };
+  $("#pages-search").addEventListener("input", (e) => { state.pages.search = e.target.value; rebindPages(); });
+  $("#pages-type").addEventListener("change", (e) => { state.pages.type = e.target.value; rebindPages(); });
+  $("#pages-status").addEventListener("change", (e) => { state.pages.status = e.target.value; rebindPages(); });
+  $("#pages-sort").addEventListener("change", (e) => { state.pages.sort = e.target.value; rebindPages(); });
+  $("#pages-list").addEventListener("click", (e) => {
+    const card = e.target.closest(".item-card"); if (card) showPageDetail(Number(card.dataset.id));
+  });
+
+  // Backup
+  $("#btn-backup-start").addEventListener("click", runBackupFlow);
+  $("#btn-backup-reset").addEventListener("click", () => { resetBackup(); toast("Fluxo reiniciado"); });
+}
+
+/* ---------------- Selects de categoria ---------------- */
+function fillCategorySelect() {
+  const sel = $("#posts-category");
+  CATEGORIES.forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+/* ---------------- PWA ---------------- */
+function registerSW() {
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  }
+}
+
+/* ---------------- Inicialização ---------------- */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#blog-name").innerHTML = `${BLOG.name} <span class="caret">▾</span>`;
+  renderDashboard();
+  fillCategorySelect();
+  renderPosts();
+  renderPages();
+  renderTheme();
+  renderSEO();
+  renderBackupHistory();
+  bindEvents();
+  showView("dashboard");
+  registerSW();
+});
+
+</script>
+</body>
+</html>
+```
+
+### 8\. Resumo final da transferência
+
+Transcrição concluída
+
+### 8.1 Arquivos e conteúdos transferidos
+
+| Arquivo original   | Conteúdo entregue                     |
+| ------------------ | ------------------------------------- |
+| README.md          | Integral                              |
+| app.js             | 593 linhas, integral                  |
+| index.html         | Integral                              |
+| manifest.json      | Integral                              |
+| offline.html       | Integral                              |
+| service-worker.js  | Integral                              |
+| standalone.html    | 1.179 linhas, integral, em blocos     |
+| styles.css         | Integral                              |
+| icons/icon.svg     | Código SVG integral                   |
+| icons/icon-192.png | Dimensões, formato e descrição visual |
+| icons/icon-512.png | Dimensões, formato e descrição visual |
+
+Além desses conteúdos, foram transferidos:
+
+* Relatório Markdown: 431 de 431 linhas.
+
+* Inventário JSON: 11 de 11 registros.
+
+* Árvore completa dos arquivos.
+
+* Metadados de integridade e hashes individuais.
+
+* Comparação funcional e arquitetural com a PR #14.
+
+### 8.2 Imagens e ícones
+
+A inspeção visual dos PNGs confirma:
+
+* 192 × 192: fundo laranja, cartão branco centralizado, cabeçalho laranja-escuro e quatro linhas cinza.
+
+* 512 × 512: mesma composição, com cartão central proporcionalmente maior.
+
+* SVG: versão vetorial da mesma identidade visual, com cantos arredondados e formas geométricas.
+
+Os dois PNGs estão em formato RGBA. O SVG usa `viewBox="0 0 512 512"`.
+
+### 8.3 Comparação com a PR #14
+
+Referência: [PR #14 — Blogger Native UI Integration](https://github.com/vidift-max/blogger-cannibalization-mcp/pull/14?utm_source=chatgpt.com)
+
+Estado registrado na auditoria de 05/12/2026:
+
+| Campo      | Valor                                    |
+| ---------- | ---------------------------------------- |
+| Estado     | Open                                     |
+| Draft      | Sim                                      |
+| Merged     | Não                                      |
+| Base       | v2-saas-alpha                            |
+| Head       | feat/blogger-native-ui-integration       |
+| Head SHA   | c7f3d1f57d12f5a6dee0307b615b3d731eb7683e |
+| Base SHA   | 342e99c90a9110e11c41c4670cf8f715769560f0 |
+| Alterações | 13 arquivos, 2.445 adições, 189 remoções |
+
+Conclusões que devem ser preservadas pelo GPT-6:
+
+* A PR já possui uma shell de navegação integrada, com sidebar, topbar, skip link e região live.
+
+* A shell original possui drawer responsivo até 1024 px; o protótipo Kimi utiliza 860 px.
+
+* A PR possui controles de foco, teclado, ARIA e testes de acessibilidade mais abrangentes.
+
+* O projeto original já possui integração com rotas e fluxos reais de sincronização, análise e gestão.
+
+* O original trabalha com propostas, revisão, aprovação separada, restauração e proteções de versão, CSRF e ownership.
+
+* Os dados de artigos, páginas e SEO do protótipo são fictícios e não devem substituir os dados reais.
+
+* O fluxo de backup do protótipo é uma animação, não uma implementação de backup.
+
+* A PWA Kimi não deve ser copiada diretamente para uma aplicação autenticada.
+
+* A shell e os recursos reais da PR devem continuar sendo a fonte de verdade.
+
+* A PR ainda tinha validações de CI, navegador móvel e OAuth/sincronização pendentes na consulta registrada.
+
+Regra de integração: não reconstruir funcionalidades que já existem na PR. O protótipo serve como referência visual, não como substituto arquitetural.
+
+### 8.4 Os dez itens do Lote 1
+
+| Nº  | Melhoria avaliada                    | Diretriz                             |
+| --- | ------------------------------------ | ------------------------------------ |
+| 1   | Identidade do ícone e marca          | Não integrar sem vantagem comprovada |
+| 2   | Tokens de cor e contraste            | Avaliar consolidação                 |
+| 3   | Tipografia e hierarquia              | Testar hierarquia e densidade        |
+| 4   | Sidebar e tablet                     | Preservar a PR; validar breakpoint   |
+| 5   | Cards de métricas                    | Avaliar apenas organização           |
+| 6   | Linhas de artigos                    | Fazer teste comparativo              |
+| 7   | Chips de status e metadados          | Preservar semântica e contraste      |
+| 8   | Estados vazios, carregamento e erros | Não substituir mensagens reais       |
+| 9   | Modais e detalhes                    | Não portar como componente funcional |
+| 10  | Espaçamento e painéis                | Exigir evidência comparativa         |
+
+Nenhum dos dez itens foi implementado na auditoria.
+
+### 8.5 Os dez itens do Lote 2 — PWA
+
+* Definir escopo offline permitido para aplicação autenticada.
+
+* Especificar manifest, `start_url`, `scope`, nome, cores e ícones.
+
+* Validar safe zone e legibilidade dos ícones maskable.
+
+* Criar allowlist de assets estáticos same-origin.
+
+* Excluir APIs, OAuth, sessões, respostas privadas e conteúdo personalizado do cache.
+
+* Restringir fallback offline a navegações HTML elegíveis.
+
+* Restringir limpeza de cache a namespace exclusivo do produto.
+
+* Implementar aviso e ciclo controlado de atualização.
+
+* Definir logout, troca de usuário e limpeza de dados/cache.
+
+* Validar instalação, atualização, offline, segurança e regressão em Chrome Android/desktop e Lighthouse.
+
+Nenhum item do Lote 2 foi implementado.
+
+### 8.6 Divergência documental que precisa ser preservada
+
+Há uma inconsistência no relatório original: a tabela de inventário da seção 2 apresenta tamanhos diferentes dos registrados no ZIP e no JSON.
+
+Exemplo: a tabela do relatório indica 3.463 bytes para `README.md`, enquanto o ZIP e o inventário registram 3.613 bytes.
+
+Orientação: não corrigir retroativamente o relatório sem uma nova auditoria. Para os tamanhos efetivos dos arquivos, utilizar a listagem do ZIP e os metadados do inventário JSON.
+
+### 8.7 Estado de validação
+
+| Verificação                           | Resultado      |
+| ------------------------------------- | -------------- |
+| ZIP original e ZIP de entrega         | PASS           |
+| CRC dos dois ZIPs                     | PASS           |
+| Comparação byte a byte dos 11 membros | PASS           |
+| Hashes dos três artefatos             | Conferidos     |
+| JSON                                  | Parse válido   |
+| JavaScript app.js — node --check      | PASS           |
+| Execução visual em navegador          | NOT VERIFIED   |
+| Screenshots reais                     | Não gerados    |
+| Chrome Android                        | Não executado  |
+| Lighthouse                            | Não executado  |
+| OAuth e Blogger real                  | Não executados |
+| Backup/restauração real               | Não executados |
+
+### 8.8 Partes entregues e pendentes
+
+Entregues nesta transferência
+
+* Relatório técnico integral.
+
+* Inventário JSON integral.
+
+* Oito arquivos de texto/código do ZIP.
+
+* Descrição dos três recursos gráficos.
+
+* Comparação com a PR #14.
+
+* Lote 1 e Lote 2 completos.
+
+* Hashes e informações de integridade.
+
+Pendências da auditoria original
+
+* Execução visual real e screenshots.
+
+* Testes responsivos em tablet e desktop.
+
+* Testes funcionais em navegador.
+
+* Validação de instalação PWA.
+
+* Lighthouse.
+
+* Validação OAuth e sincronização com Blogger real.
+
+### 8.9 Instrução de continuidade para o GPT-6
+
+O próximo responsável deve tratar esta transferência como o registro de referência da auditoria Kimi.
+
+* Não reiniciar a auditoria sem necessidade.
+
+* Não presumir que os recursos demonstrativos são funcionalidades reais.
+
+* Não alterar funcionalidades já existentes na PR #14.
+
+* Não realizar commits, merge ou deploy.
+
+* Não modificar banco, aplicação ou serviço Render.
+
+* Antes de propor integração, comparar o código original da PR com o candidato visual.
+
+* Exigir evidências antes de marcar qualquer teste como PASS.
+
+Situação final: o conteúdo textual dos 11 arquivos, o relatório integral e os 11 registros JSON foram apresentados nesta transferência. Não há trecho de código ou registro do inventário marcado como pendente de transcrição. A única correção de apresentação necessária foi a substituição do bloco inicial incorreto de `standalone.html` pela transcrição corrigida.
+
+Nenhuma alteração foi feita no projeto original, na PR #14, no banco de dados ou no Render.
