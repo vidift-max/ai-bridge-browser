@@ -9,4 +9,4 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "ai-bridge-browser-db"
-database_id = "REPLACE_WITH_AI_BRIDGE_BROWSER_DB_ID"
+database_id = "1433a622-e760-401f-b637-3a4e3d18543d"
