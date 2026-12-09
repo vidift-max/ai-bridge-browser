@@ -320,7 +320,7 @@ public final class MainActivity extends Activity {
                 BrowserApiClient.HealthResult ready = client.checkReadiness();
                 result = "Conectado · API HTTP " + health.getHttpStatus()
                         + " · banco de dados: " + ready.getDatabase()
-                        + " · pronto para integração (somente diagnóstico).";
+                        + " · API e banco disponíveis (somente diagnóstico).";
             } catch (BrowserApiClient.BrowserApiException error) {
                 result = "Não foi possível confirmar a disponibilidade · "
                         + error.getErrorCode()
