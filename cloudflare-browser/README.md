@@ -1,6 +1,6 @@
 # AI Bridge Browser — Cloudflare Worker foundation
 
-Status: isolated health-check foundation; **not deployed**.
+Status: isolated health-check foundation; first deployment is pending.
 
 ## Strict project boundary
 
@@ -8,6 +8,10 @@ Status: isolated health-check foundation; **not deployed**.
 - D1 database: `ai-bridge-browser-db`
 - D1 binding: `DB`
 - Wrangler config: `cloudflare-browser/wrangler.toml`
+
+The D1 database ID for the dedicated `ai-bridge-browser-db` is configured in
+`wrangler.toml`. It is an identifier, not an API token. Do not replace it
+with an ID from another project.
 
 This Worker is exclusively for AI Bridge Browser. Do not connect it to
 `ai-phone-messenger-db`, AI Phone/Messenger migrations, command inbox,
@@ -24,20 +28,17 @@ No user data, credentials, cookies, browser sessions, messages, or commands are
 stored or processed. No remote tablet control, provider calls, AI-to-AI
 messaging, audio, WebSocket, or push functionality is implemented.
 
-## Before first deploy
+## Cloudflare Git integration
 
-1. In Cloudflare D1, open the existing database `ai-bridge-browser-db`.
-2. Copy its database ID (not an API token).
-3. Replace `REPLACE_WITH_AI_BRIDGE_BROWSER_DB_ID` in
-   `wrangler.toml` with that exact ID.
-4. Confirm the database name remains exactly `ai-bridge-browser-db`.
-5. Confirm the Worker name remains exactly `ai-bridge-browser-api`.
-6. Deploy only after reviewing the selected GitHub branch and root directory.
+- Repository: `vidift-max/ai-bridge-browser`
+- Production branch: `feat/ai-bridge-browser-cloudflare-health-foundation`
+- Root directory: `cloudflare-browser`
+- Build command: none
+- Deploy command: `npx wrangler deploy`
+- Preview builds: disabled initially
 
-For the Cloudflare Git integration, select branch
-`feat/ai-bridge-browser-cloudflare-health-foundation` and set the project root
-directory to `cloudflare-browser`. The build/deploy command is
-`npx wrangler deploy`.
+The Worker name in this repository is `ai-bridge-browser-api`. Keep it
+separate from the existing `ai-bridge-browser` Worker.
 
 Do not run D1 migrations yet. The database is intentionally left empty until
 the Browser API data contract and schema are designed and reviewed. Keep all
