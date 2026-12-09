@@ -56,7 +56,7 @@ test("GET /readyz hides D1 exception details", async () => {
     service: "ai-bridge-browser-api",
     database: "unavailable",
   });
-  assert.doesNotMatch(await response.text(), /private database detail/);
+  assert.doesNotMatch(await response.clone().text(), /private database detail/);
 });
 
 test("unknown paths return 404", async () => {
