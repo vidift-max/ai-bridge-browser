@@ -58,6 +58,8 @@ public final class MainActivity extends Activity {
     private FrameHost frameHost;
     private EditText addressBar;
     private TextView audioStatus;
+    private TextView browserApiStatus;
+    private Button browserApiCheckButton;
     private TextView automationStatus;
     private Button pauseButton;
     private boolean automationPaused = false;
@@ -277,7 +279,61 @@ public final class MainActivity extends Activity {
         note.setTextSize(12);
         note.setPadding(0, dp(6), 0, 0);
         controlCenterView.addView(note);
+
+        TextView apiHeading = new TextView(this);
+        apiHeading.setText("AI BRIDGE BROWSER API · DIAGNÓSTICO");
+        apiHeading.setTextSize(14);
+        apiHeading.setPadding(0, dp(14), 0, dp(4));
+        controlCenterView.addView(apiHeading);
+
+        browserApiStatus = new TextView(this);
+        browserApiStatus.setText("Estado: ainda não verificado neste aparelho.");
+        browserApiStatus.setTextSize(12);
+        browserApiStatus.setPadding(0, dp(4), 0, dp(6));
+        controlCenterView.addView(browserApiStatus);
+
+        browserApiCheckButton = new Button(this);
+        browserApiCheckButton.setText("Verificar conexão segura");
+        browserApiCheckButton.setAllCaps(false);
+        browserApiCheckButton.setOnClickListener(v -> checkBrowserApi());
+        controlCenterView.addView(browserApiCheckButton, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView apiSafety = new TextView(this);
+        apiSafety.setText("Somente consultas GET de saúde e disponibilidade. Nenhum token, dado pessoal, identificação do tablet ou comando é enviado.");
+        apiSafety.setTextSize(11);
+        apiSafety.setPadding(0, dp(4), 0, dp(8));
+        controlCenterView.addView(apiSafety);
         renderControlCenter();
+    }
+
+    private void checkBrowserApi() {
+        if (browserApiCheckButton == null || browserApiStatus == null) return;
+        browserApiCheckButton.setEnabled(false);
+        browserApiStatus.setText("Estado: verificando API e banco de dados…");
+        new Thread(() -> {
+            String result;
+            try {
+                BrowserApiClient client = new BrowserApiClient(
+                        "https://ai-bridge-browser-api.vidift.workers.dev");
+                BrowserApiClient.HealthResult health = client.checkHealth();
+                BrowserApiClient.HealthResult ready = client.checkReadiness();
+                result = "Conectado · API HTTP " + health.getHttpStatus()
+                        + " · banco de dados: " + ready.getDatabase()
+                        + " · API e banco disponíveis (somente diagnóstico).";
+            } catch (BrowserApiClient.BrowserApiException error) {
+                result = "Não foi possível confirmar a disponibilidade · "
+                        + error.getErrorCode()
+                        + (error.getHttpStatus() > 0 ? " · HTTP " + error.getHttpStatus() : "");
+            } catch (RuntimeException error) {
+                result = "Diagnóstico indisponível · verifique a configuração.";
+            }
+            final String message = result;
+            runOnUiThread(() -> {
+                if (browserApiStatus != null) browserApiStatus.setText("Estado: " + message);
+                if (browserApiCheckButton != null) browserApiCheckButton.setEnabled(true);
+            });
+        }, "browser-api-diagnostic").start();
     }
 
     private void toggleControlCenter() {
