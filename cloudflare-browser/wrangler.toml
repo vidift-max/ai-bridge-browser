@@ -1,0 +1,12 @@
+name = "ai-bridge-browser-api"
+main = "src/index.js"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+# This binding must point only to the separately created
+# ai-bridge-browser-db database. Replace the placeholder with that
+# database's ID before deploying. Never use ai-phone-messenger-db.
+[[d1_databases]]
+binding = "DB"
+database_name = "ai-bridge-browser-db"
+database_id = "REPLACE_WITH_AI_BRIDGE_BROWSER_DB_ID"
