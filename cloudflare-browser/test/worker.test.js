@@ -51,12 +51,13 @@ test("GET /readyz hides D1 exception details", async () => {
   };
   const response = await worker.fetch(request("/readyz"), { DB });
   assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), {
+  const body = await response.text();
+  assert.deepEqual(JSON.parse(body), {
     ok: false,
     service: "ai-bridge-browser-api",
     database: "unavailable",
   });
-  assert.doesNotMatch(await response.clone().text(), /private database detail/);
+  assert.doesNotMatch(body, /private database detail/);
 });
 
 test("unknown paths return 404", async () => {
