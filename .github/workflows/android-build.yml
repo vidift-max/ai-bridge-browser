@@ -26,4 +26,4 @@ jobs:
         with:
           gradle-version: "9.6.0"
       - name: Build debug APK
-        run: gradle :app:assembleDebug
+        run: gradle :app:testDebugUnitTest :app:assembleDebug
