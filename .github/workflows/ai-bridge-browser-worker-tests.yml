@@ -1,0 +1,30 @@
+name: AI Bridge Browser Worker Tests
+
+on:
+  push:
+    branches:
+      - feat/ai-bridge-browser-cloudflare-health-foundation
+    paths:
+      - "cloudflare-browser/**"
+      - ".github/workflows/ai-bridge-browser-worker-tests.yml"
+  pull_request:
+    paths:
+      - "cloudflare-browser/**"
+      - ".github/workflows/ai-bridge-browser-worker-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare-browser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Worker tests
+        run: npm test
