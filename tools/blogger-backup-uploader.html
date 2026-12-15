@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Envio do backup Blogger para GitHub</title>
+<style>
+body{font:16px system-ui;max-width:760px;margin:24px auto;padding:0 16px;background:#0b1220;color:#eef3fb}h1{font-size:24px}section{background:#142238;padding:18px;border-radius:14px;margin:14px 0}label{display:block;margin:12px 0 6px}input,button{font:inherit;padding:12px;border-radius:8px;width:100%;box-sizing:border-box}input{background:#fff;color:#111;border:0}button{background:#2878e8;color:white;border:0;font-weight:700;margin-top:16px}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050a12;padding:12px;border-radius:8px;min-height:60px}
+small{color:#b9c9dc}
+</style>
+<h1>Transferir backup Blogger</h1>
+<p>Esta página envia o ZIP extraído diretamente para o repositório GitHub, mantendo os caminhos internos. O token fica somente nesta página e não é enviado a nenhum servidor além de api.github.com.</p>
+<section>
+<label>Arquivo ZIP extraído (blogger-content-backupPG-EXTRACTED.zip)</label>
+<input id="zip" type="file" accept=".zip,application/zip">
+<label>Token GitHub (fine-grained, Contents: Read and write)</label>
+<input id="token" type="password" autocomplete="off" placeholder="Cole seu token aqui">
+<button id="go">Enviar os 19 arquivos</button>
+<small>Destino: vidift-max/ai-bridge-browser · v2-saas-alpha · integrations/claude-toolkit/evidence/Logs/Blogger/</small>
+</section>
+<pre id="log">Aguardando o arquivo ZIP e o token.</pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), log=s=>$('log').textContent+=s+"\n";
+const owner='vidift-max',repo='ai-bridge-browser',branch='v2-saas-alpha';
+const dest='integrations/claude-toolkit/evidence/Logs/Blogger/';
+const api='https://api.github.com/repos/'+owner+'/'+repo;
+async function req(url,token,method='GET',body){
+ const r=await fetch(url,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={message:t}}
+ if(!r.ok)throw Error((j.message||r.statusText)+' ('+r.status+')');return j;
+}
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('log').textContent='';
+ try{
+  const file=$('zip').files[0],token=$('token').value.trim();
+  if(!file||!token)throw Error('Selecione o ZIP e informe o token.');
+  if(!window.JSZip)throw Error('A biblioteca de leitura ZIP não carregou. Verifique a internet e recarregue.');
+  log('Lendo ZIP…');const z=await JSZip.loadAsync(file);
+  const entries=Object.values(z.files).filter(x=>!x.dir);
+  if(entries.length!==19)throw Error('Esperados 19 arquivos; encontrados '+entries.length+'. Nenhum envio foi iniciado.');
+  if(!entries.some(x=>x.name==='manifest.json'))throw Error('manifest.json não encontrado na raiz do ZIP.');
+  if(entries.some(x=>x.name.startsWith('/')||x.name.split('/').includes('..')))throw Error('O ZIP contém caminho inválido.');
+  log('19 arquivos encontrados. Verificando branch…');
+  const b=await req(api+'/branches/'+branch,token), parent=b.commit.sha;
+  const c=await req(api+'/git/commits/'+parent,token),baseTree=c.tree.sha;
+  const tree=[];
+  for(let i=0;i<entries.length;i++){
+   const e=entries[i],bytes=await e.async('uint8array');
+   let binary='';const chunk=0x8000;for(let p=0;p<bytes.length;p+=chunk)binary+=String.fromCharCode(...bytes.subarray(p,Math.min(p+chunk,bytes.length)));
+   const content=btoa(binary);
+   const blob=await req(api+'/git/blobs',token,'POST',{content,encoding:'base64'});
+   tree.push({path:dest+e.name,mode:'100644',type:'blob',sha:blob.sha});
+   log('Preparado '+(i+1)+'/19: '+e.name);
+  }
+  log('Criando árvore sem remover arquivos existentes…');
+  const tr=await req(api+'/git/trees',token,'POST',{base_tree:baseTree,tree});
+  const cm=await req(api+'/git/commits',token,'POST',{message:'Add extracted Blogger backup (19 files)',tree:tr.sha,parents:[parent]});
+  log('Commit criado. Atualizando branch…');
+  await req(api+'/git/refs/heads/'+branch,token,'PATCH',{sha:cm.sha});
+  log('SUCESSO: 19 arquivos enviados. Commit: '+cm.sha+'\nAbra: https://github.com/'+owner+'/'+repo+'/tree/'+branch+'/'+dest);
+  $('token').value='';
+ }catch(e){log('ERRO: '+e.message+'\nNada deve ser considerado enviado se não aparecer SUCESSO.')}
+ finally{$('go').disabled=false}
+};
+</script></html>
